@@ -22,7 +22,42 @@
   (`Chi2_scaled`, `CFI_robust`, `NNFI_robust`, `RMSEA_robust`, ...).
   `metrics = "robust"` selects only these indices (#378).
 
+* `performance_hosmer()` returns the observed and expected counts per group as
+  attributes `observed` and `expected` (#578).
+
 ## Bug fixes
+
+* `performance_hosmer()` returned wrong results for models with a
+  `cbind(successes, failures)` response, or with proportions and the number of
+  trials as weights, because it counted each row as one observation. It now
+  counts each trial, so the results match those for the data with one row per
+  trial.
+
+* `check_homogeneity()` now gives an informative error when a group formed by
+  the predictors has fewer than 2 observations, as with continuous predictors,
+  or when the model has no predictors. Before, the Bartlett test failed with
+  an unclear error, and the Fligner-Killeen test returned a p-value that was
+  not valid, because each value of a continuous predictor was treated as its
+  own group.
+
+* `performance_hosmer()` no longer fails with "'breaks' are not unique" when
+  fitted values are tied. It now uses each tied cut point once, bases the
+  degrees of freedom on the number of groups formed, and gives a message when
+  there are fewer groups than `n_bins`, which `verbose = FALSE` turns off
+  (#578).
+
+* `check_outliers()` now gives an error when none of the requested methods can
+  be used, e.g. for models from *fixest* or *nlme* (`gls()`, `lme()`), whose
+  default method (Pareto k) only works for Bayesian models. Before, it reported
+  "No outliers detected" although no check was run.
+
+* `check_outliers()` for `fixest_multi` objects now passes `method` and
+  `threshold` on to each model. Before, both arguments were ignored.
+
+* The documentation of `variance_decomposition()` no longer suggests
+  `robust = TRUE` for negative variance ratios, since it is already the
+  default. It now explains that a negative ratio can be interpreted as 0,
+  because it arises from a random effect variance close to zero (#204).
 
 * `performance_cv()` with `method = "loo"` no longer uses the hat-value
   shortcut for models where it is not exact (e.g. mixed models from *lme4*,
