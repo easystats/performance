@@ -21,13 +21,13 @@
 
 ## Bug fixes
 
-* `check_model()` no longer shows the Homogeneity of Variance panel for models
-  with a binary outcome. For these models, the panel's reference line is
-  curved, with its peak at a fitted probability of 0.5, even when the model is
-  correct, so earlier plots were misleading. Asking for the panel by name gives
-  a message pointing to the binned residuals panel, or an error when it is the
-  only check. Models with `cbind()` or proportion outcomes, and count models,
-  still show the panel (#1003).
+* `check_model()` no longer shows the Homogeneity of Variance panel for
+  binomial models with a binary outcome. For these models, the panel's
+  reference line is curved even when the model is correct, so earlier plots
+  were misleading. Asking for the panel by name gives a message pointing to the
+  binned residuals panel, or an error when no other requested check can be
+  shown. Models with `cbind()` or proportion outcomes, and count models, still
+  show the panel (#1003).
 
 * `performance_hosmer()` returned wrong results for models with a
   `cbind(successes, failures)` response, or with proportions and the number of

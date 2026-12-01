@@ -17,10 +17,15 @@ test_that("check_model tells when the homogeneity panel is requested for binary 
   )
   expect_named(checks, "BINNED_RESID")
 
-  expect_error(
-    check_model(m, check = "homogeneity"),
-    "homogeneity of variance plot is not shown"
-  )
+  for (check in list("homogeneity", c("homogeneity", "normality"))) {
+    expect_error(
+      expect_message(
+        check_model(m, check = check),
+        "homogeneity of variance plot is not shown"
+      ),
+      "None of the requested checks"
+    )
+  }
 })
 
 test_that("check_model keeps the homogeneity panel for binomial trials and counts", {
