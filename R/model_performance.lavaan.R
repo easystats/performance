@@ -215,8 +215,9 @@ model_performance.lavaan.mi <- function(model, metrics = "all", verbose = TRUE, 
       measures <- suppressWarnings(do.call(lavaan::fitmeasures, fun_args))
     }
     out <- .lavaan_fit_indices(measures)
-    # lavaan returns scaled and robust indices only for robust estimators
-    has_robust <- "chisq.scaled" %in% names(measures)
+    # lavaan returns scaled and robust indices only for robust estimators.
+    # Check them all: "fit.measures" may have selected only some of them.
+    has_robust <- any(names(.lavaan_robust_fit_map()) %in% names(measures))
   } else {
     if (verbose) {
       insight::format_warning(not_converged)

@@ -21,7 +21,7 @@ format.compare_performance <- function(x, digits = 2, ...) {
     x$BF[is.na(x$BF)] <- 1
     # x$BF <- insight::format_bf(x$BF, exact = TRUE)
   }
-  x <- .format_lavaan_robust(x)
+  x <- .format_lavaan_robust(x, ...)
   out <- insight::format_table(x, digits = digits, ...)
 
   # drop the empty "()" that format_table() adds for a missing weight
@@ -36,7 +36,7 @@ format.compare_performance <- function(x, digits = 2, ...) {
 #' @export
 format.performance_model <- function(x, digits = 2, ...) {
   # format p-values for meta-analysis
-  x <- .format_lavaan_robust(x)
+  x <- .format_lavaan_robust(x, ...)
   insight::format_table(x, digits = digits, ...)
 }
 
@@ -45,8 +45,19 @@ format.performance_model <- function(x, digits = 2, ...) {
 
 # insight::format_table() formats "Chi2" with "Chi2_df" and the p-values of
 # lavaan's standard test as "Chi2(df)" and "p (Chi2)". Do the same for the
-# scaled test and the robust RMSEA of models with a robust estimator.
-.format_lavaan_robust <- function(x) {
+# scaled test and the robust RMSEA of models with a robust estimator, with the
+# same p-value options as format_table().
+.format_lavaan_robust <- function(
+  x,
+  p_digits = 3,
+  stars = FALSE,
+  stars_only = FALSE,
+  ...
+) {
+  # "stars" can also name the columns that get stars, as in format_table()
+  if (is.character(stars)) {
+    stars <- "p" %in% stars
+  }
   if (all(c("Chi2_scaled", "Chi2_scaled_df") %in% colnames(x))) {
     dof <- unique(x$Chi2_scaled_df[!is.na(x$Chi2_scaled_df)])
     if (length(dof) == 1) {
@@ -58,7 +69,14 @@ format.performance_model <- function(x, digits = 2, ...) {
   for (p_column in c("p_Chi2_scaled", "p_RMSEA_robust")) {
     if (p_column %in% colnames(x)) {
       x[[p_column]] <- format(
-        insight::format_p(x[[p_column]], name = NULL, missing = ""),
+        insight::format_p(
+          x[[p_column]],
+          stars = stars,
+          stars_only = stars_only,
+          name = NULL,
+          missing = "",
+          digits = p_digits
+        ),
         justify = "left"
       )
       colnames(x)[colnames(x) == p_column] <- paste0(

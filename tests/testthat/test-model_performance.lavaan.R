@@ -140,6 +140,23 @@ test_that("model_performance.lavaan, robust estimators", {
   expect_true(any(grepl("p (RMSEA_robust)", printed, fixed = TRUE)))
   expect_true(any(grepl("< .001", printed, fixed = TRUE)))
 
+  # their p-values follow the formatting options, like the standard ones
+  out <- model_performance(model, metrics = "robust")
+  formatted <- format(out, p_digits = 5)
+  for (i in c("Chi2_scaled", "RMSEA_robust")) {
+    expect_identical(
+      trimws(formatted[[paste0("p (", i, ")")]]),
+      insight::format_p(out[[paste0("p_", i)]], digits = 5, name = NULL),
+      info = i
+    )
+  }
+
+  # robust indices selected with "fit.measures" are kept without "chisq.scaled"
+  measures <- lavaan::fitMeasures(model)
+  out <- model_performance(model, fit.measures = c("cfi.robust", "rmsea.robust"))
+  expect_identical(out$CFI_robust, unname(measures[["cfi.robust"]]))
+  expect_identical(out$RMSEA_robust, unname(measures[["rmsea.robust"]]))
+
   # models without a robust test statistic have no robust indices
   model <- lavaan::cfa(structure, data = HolzingerSwineford1939)
   expect_named(model_performance(model), unname(.lavaan_fit_map()))
