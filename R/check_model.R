@@ -21,8 +21,8 @@
 #' to all type of models (see 'Details'). `"reqq"` is a QQ-plot for random
 #' effects and only available for mixed models. `"linearity"` and `"ncv"`
 #' select the same residuals-versus-fitted plot. `"homogeneity"` selects a
-#' separate scale-location plot. By default, all possible checks are performed
-#' and plotted.
+#' separate scale-location plot, which is not available for models with a
+#' binary outcome. By default, all possible checks are performed and plotted.
 #' @param alpha,alpha_dot The alpha level of the confidence bands and dot-geoms.
 #' Scalar from 0 to 1.
 #' @param colors Character vector with color codes (hex-format). Must be of
@@ -122,7 +122,10 @@
 #' @section Homogeneity of Variance:
 #' This plot checks the assumption of equal variance (homoscedasticity). The
 #' desired pattern would be that dots spread equally above and below a straight,
-#' horizontal line and show no apparent deviation.
+#' horizontal line and show no apparent deviation. For models with a binary
+#' outcome, this plot is not shown, because its reference line is not expected
+#' to be flat even when the model fits well; use the binned residuals plot
+#' instead.
 #'
 #' @section Influential Observations:
 #' This plot is used to identify influential observations. If any points in this

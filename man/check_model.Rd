@@ -50,8 +50,8 @@ and plotted. May be one or more of \code{"all"}, \code{"vif"}, \code{"qq"}, \cod
 to all type of models (see 'Details'). \code{"reqq"} is a QQ-plot for random
 effects and only available for mixed models. \code{"linearity"} and \code{"ncv"}
 select the same residuals-versus-fitted plot. \code{"homogeneity"} selects a
-separate scale-location plot. By default, all possible checks are performed
-and plotted.}
+separate scale-location plot, which is not available for models with a
+binary outcome. By default, all possible checks are performed and plotted.}
 
 \item{detrend}{Logical. Should Q-Q/P-P plots be detrended? Defaults to
 \code{TRUE} for linear models or when \code{residual_type = "normal"}. Defaults to
@@ -187,7 +187,10 @@ Thus, it is always recommended to also look at
 
 This plot checks the assumption of equal variance (homoscedasticity). The
 desired pattern would be that dots spread equally above and below a straight,
-horizontal line and show no apparent deviation.
+horizontal line and show no apparent deviation. For models with a binary
+outcome, this plot is not shown, because its reference line is not expected
+to be flat even when the model fits well; use the binned residuals plot
+instead.
 }
 
 \section{Influential Observations}{
