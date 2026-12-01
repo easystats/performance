@@ -17,11 +17,10 @@ test_that("check_model tells when the homogeneity panel is requested for binary 
   )
   expect_named(checks, "BINNED_RESID")
 
-  expect_silent(check_model(
-    m,
-    check = c("homogeneity", "binned_residuals"),
-    verbose = FALSE
-  ))
+  expect_error(
+    check_model(m, check = "homogeneity"),
+    "homogeneity of variance plot is not shown"
+  )
 })
 
 test_that("check_model keeps the homogeneity panel for binomial trials and counts", {

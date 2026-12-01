@@ -306,6 +306,16 @@ check_model.default <- function(
 
   minfo <- insight::model_info(model, verbose = FALSE)
 
+  # the homogeneity plot is not drawn for binary outcomes, see
+  # `.check_assumptions_glm()`
+  if (
+    !minfo$is_bayesian &&
+      isTRUE(minfo$is_bernoulli) &&
+      all(check == "homogeneity")
+  ) {
+    insight::format_error(.msg_bernoulli_homogeneity())
+  }
+
   # validate argument
   if (!is.null(residual_type)) {
     insight::validate_argument(residual_type, c("normal", "simulated"))
@@ -796,6 +806,15 @@ check_model.brmsfit <- check_model.stanreg
 }
 
 
+.msg_bernoulli_homogeneity <- function() {
+  paste(
+    "The homogeneity of variance plot is not shown for models with a binary",
+    "outcome, because its reference line is not expected to be flat. Use the",
+    "binned residuals plot (`check = \"binned_residuals\"`) instead."
+  )
+}
+
+
 # names of the panels, other than VIF and PP_CHECK, that
 # `.check_assumptions_linear()` and `.check_assumptions_glm()` would return
 # for the requested checks
@@ -816,6 +835,9 @@ check_model.brmsfit <- check_model.stanreg
     panels$BINNED_RESID <- panels$OVERDISPERSION <- NULL
   } else {
     panels$NORM <- panels$NCV <- NULL
+    if (isTRUE(minfo$is_bernoulli)) {
+      panels$HOMOGENEITY <- NULL
+    }
     if (!isTRUE(minfo$is_binomial)) {
       panels$BINNED_RESID <- NULL
     }
@@ -1068,7 +1090,14 @@ check_model.DHARMa <- check_model.performance_simres
   }
 
   # homogeneity of variance --------------
-  if (any(c("all", "homogeneity") %in% check)) {
+  # for binary outcomes, the mean of sqrt(|standardized Pearson residuals|)
+  # depends on the fitted probability even when the model is correct, so the
+  # plot would suggest heteroscedasticity; binned residuals are shown instead
+  if (isTRUE(model_info$is_bernoulli)) {
+    if ("homogeneity" %in% check) {
+      insight::format_alert(.msg_bernoulli_homogeneity())
+    }
+  } else if (any(c("all", "homogeneity") %in% check)) {
     dat$HOMOGENEITY <- .model_diagnostic_homogeneity(model, verbose = verbose)
   }
 

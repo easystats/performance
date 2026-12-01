@@ -181,7 +181,7 @@ test_that("`check_model()` forwards `type`, `detrend`, and `size_title` for simu
 test_that("`check_model()` does not warn about simulated residuals without QQ plot", {
   skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   data(mtcars)
-  m <- glm(am ~ wt, data = mtcars, family = binomial)
+  m <- glm(carb ~ wt, data = mtcars, family = poisson)
   expect_silent(check_model(m, check = "homogeneity", residual_type = "simulated"))
 })
 
