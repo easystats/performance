@@ -9,7 +9,7 @@ lavaan package."><meta property="og:image" content="https://easystats.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.20</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,12 +80,17 @@ multiple imputed data sets.</p></dd>
 
 
 <dt id="arg-metrics">metrics<a class="anchor" aria-label="anchor" href="#arg-metrics"></a></dt>
-<dd><p>Can be <code>"all"</code> or a character vector of metrics to be
-computed (some of <code>"Chi2"</code>, <code>"Chi2_df"</code>, <code>"p_Chi2"</code>, <code>"Baseline"</code>,
+<dd><p>Can be <code>"all"</code>, <code>"robust"</code> or a character vector of metrics
+to be computed (some of <code>"Chi2"</code>, <code>"Chi2_df"</code>, <code>"p_Chi2"</code>, <code>"Baseline"</code>,
 <code>"Baseline_df"</code>, <code>"p_Baseline"</code>, <code>"GFI"</code>, <code>"AGFI"</code>, <code>"NFI"</code>, <code>"NNFI"</code>,
 <code>"CFI"</code>, <code>"RMSEA"</code>, <code>"RMSEA_CI_low"</code>, <code>"RMSEA_CI_high"</code>, <code>"p_RMSEA"</code>,
 <code>"RMR"</code>, <code>"SRMR"</code>, <code>"RFI"</code>, <code>"PNFI"</code>, <code>"IFI"</code>, <code>"RNI"</code>, <code>"Loglikelihood"</code>,
-<code>"AIC"</code>, <code>"BIC"</code>, and <code>"BIC_adjusted"</code>.</p></dd>
+<code>"AIC"</code>, <code>"BIC"</code>, <code>"BIC_adjusted"</code>, <code>"Chi2_scaled"</code>, <code>"Chi2_scaled_df"</code>,
+<code>"p_Chi2_scaled"</code>, <code>"CFI_robust"</code>, <code>"NNFI_robust"</code>, <code>"RMSEA_robust"</code>,
+<code>"RMSEA_robust_CI_low"</code>, <code>"RMSEA_robust_CI_high"</code>, and
+<code>"p_RMSEA_robust"</code>). <code>"all"</code> includes the scaled and robust indices only
+for models fitted with a robust estimator, and <code>"robust"</code> selects only
+these indices (see section 'Robust estimators').</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -157,6 +162,27 @@ and the <strong>SRMR</strong>.</p>
 
     </div>
     <div class="section level2">
+    <h2 id="robust-estimators">Robust estimators<a class="anchor" aria-label="anchor" href="#robust-estimators"></a></h2>
+
+
+<p>For models fitted with a robust estimator (for example,
+<code>estimator = "MLM"</code>, <code>"MLR"</code>, <code>"MLMV"</code> or <code>"WLSMV"</code>), <strong>lavaan</strong> also
+computes a scaled test statistic and robust versions of some indices. For
+these models, <code>metrics = "all"</code> adds the scaled chi-squared test
+(<code>Chi2_scaled</code>, <code>Chi2_scaled_df</code>, <code>p_Chi2_scaled</code>) and the robust CFI, NNFI
+(TLI) and RMSEA, with confidence interval and p-value for the RMSEA
+(<code>CFI_robust</code>, <code>NNFI_robust</code>, <code>RMSEA_robust</code>, <code>RMSEA_robust_CI_low</code>,
+<code>RMSEA_robust_CI_high</code>, <code>p_RMSEA_robust</code>). The scaled test is the one in
+the second column of <code>summary(model, fit.measures = TRUE)</code>, and the robust
+indices are the rows that start with "Robust", for example "Robust
+Comparative Fit Index (CFI)" (Brosseau-Liard et al., 2012; Brosseau-Liard
+and Savalei, 2014). The scaled CFI, TLI and RMSEA that <strong>lavaan</strong> prints in
+the second column, next to the standard values, are not returned. The
+standard indices (<code>Chi2</code>, <code>CFI</code>, <code>RMSEA</code>, ...) stay unchanged. For models
+without a robust test statistic, the scaled and robust indices are only
+returned when requested in <code>metrics</code>, and they are <code>NA</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="models-fitted-to-multiple-imputed-data">Models fitted to multiple imputed data<a class="anchor" aria-label="anchor" href="#models-fitted-to-multiple-imputed-data"></a></h2>
 
 
@@ -173,7 +199,13 @@ remains.</p>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
 
-<ul><li><p>Byrne, B. M. (1994). Structural equation modeling with EQS and
+<ul><li><p>Brosseau-Liard, P. E., Savalei, V., and Li, L. (2012). An investigation
+of the sample performance of two nonnormality corrections for RMSEA.
+Multivariate Behavioral Research, 47(6), 904-930.</p></li>
+<li><p>Brosseau-Liard, P. E., and Savalei, V. (2014). Adjusting incremental fit
+indices for nonnormality. Multivariate Behavioral Research, 49(5),
+460-470.</p></li>
+<li><p>Byrne, B. M. (1994). Structural equation modeling with EQS and
 EQS/Windows. Thousand Oaks, CA: Sage Publications.</p></li>
 <li><p>Tucker, L. R., and Lewis, C. (1973). The reliability coefficient for
 maximum likelihood factor analysis. Psychometrika, 38, 1-10.</p></li>
@@ -209,6 +241,19 @@ modeling. Guilford publications.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Chi2(24) |   RFI |  PNFI |   IFI |   RNI | Loglikelihood |    AIC |    BIC | BIC_adjusted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 85.306   | 0.861 | 0.605 | 0.931 | 0.931 |     -3737.745 | 7517.5 | 7595.3 |     7528.739</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># robust estimator: only the scaled and robust indices</span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">lavaan</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">cfa</a></span><span class="op">(</span><span class="va">structure</span>, data <span class="op">=</span> <span class="va">HolzingerSwineford1939</span>, estimator <span class="op">=</span> <span class="st">"MLR"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="model_performance.html">model_performance</a></span><span class="op">(</span><span class="va">model</span>, metrics <span class="op">=</span> <span class="st">"robust"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Indices of model performance</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chi2_scaled(24) | p (Chi2_scaled) | CFI_robust | NNFI_robust | RMSEA_robust</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 87.132          |          &lt; .001 |      0.930 |       0.895 |        0.092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Chi2_scaled(24) | RMSEA_robust  CI | p (RMSEA_robust)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 87.132          |   [0.072, 0.114] |           &lt; .001</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

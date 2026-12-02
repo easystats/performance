@@ -22,12 +22,18 @@ model_performance(model, metrics = "all", verbose = TRUE, ...)
 
 - metrics:
 
-  Can be `"all"` or a character vector of metrics to be computed (some
-  of `"Chi2"`, `"Chi2_df"`, `"p_Chi2"`, `"Baseline"`, `"Baseline_df"`,
-  `"p_Baseline"`, `"GFI"`, `"AGFI"`, `"NFI"`, `"NNFI"`, `"CFI"`,
-  `"RMSEA"`, `"RMSEA_CI_low"`, `"RMSEA_CI_high"`, `"p_RMSEA"`, `"RMR"`,
-  `"SRMR"`, `"RFI"`, `"PNFI"`, `"IFI"`, `"RNI"`, `"Loglikelihood"`,
-  `"AIC"`, `"BIC"`, and `"BIC_adjusted"`.
+  Can be `"all"`, `"robust"` or a character vector of metrics to be
+  computed (some of `"Chi2"`, `"Chi2_df"`, `"p_Chi2"`, `"Baseline"`,
+  `"Baseline_df"`, `"p_Baseline"`, `"GFI"`, `"AGFI"`, `"NFI"`, `"NNFI"`,
+  `"CFI"`, `"RMSEA"`, `"RMSEA_CI_low"`, `"RMSEA_CI_high"`, `"p_RMSEA"`,
+  `"RMR"`, `"SRMR"`, `"RFI"`, `"PNFI"`, `"IFI"`, `"RNI"`,
+  `"Loglikelihood"`, `"AIC"`, `"BIC"`, `"BIC_adjusted"`,
+  `"Chi2_scaled"`, `"Chi2_scaled_df"`, `"p_Chi2_scaled"`,
+  `"CFI_robust"`, `"NNFI_robust"`, `"RMSEA_robust"`,
+  `"RMSEA_robust_CI_low"`, `"RMSEA_robust_CI_high"`, and
+  `"p_RMSEA_robust"`). `"all"` includes the scaled and robust indices
+  only for models fitted with a robust estimator, and `"robust"` selects
+  only these indices (see section 'Robust estimators').
 
 - verbose:
 
@@ -104,6 +110,26 @@ Kline (2015) suggests that at a minimum the following indices should be
 reported: The model **chi-square**, the **RMSEA**, the **CFI** and the
 **SRMR**.
 
+## Robust estimators
+
+For models fitted with a robust estimator (for example,
+`estimator = "MLM"`, `"MLR"`, `"MLMV"` or `"WLSMV"`), **lavaan** also
+computes a scaled test statistic and robust versions of some indices.
+For these models, `metrics = "all"` adds the scaled chi-squared test
+(`Chi2_scaled`, `Chi2_scaled_df`, `p_Chi2_scaled`) and the robust CFI,
+NNFI (TLI) and RMSEA, with confidence interval and p-value for the RMSEA
+(`CFI_robust`, `NNFI_robust`, `RMSEA_robust`, `RMSEA_robust_CI_low`,
+`RMSEA_robust_CI_high`, `p_RMSEA_robust`). The scaled test is the one in
+the second column of `summary(model, fit.measures = TRUE)`, and the
+robust indices are the rows that start with "Robust", for example
+"Robust Comparative Fit Index (CFI)" (Brosseau-Liard et al., 2012;
+Brosseau-Liard and Savalei, 2014). The scaled CFI, TLI and RMSEA that
+**lavaan** prints in the second column, next to the standard values, are
+not returned. The standard indices (`Chi2`, `CFI`, `RMSEA`, ...) stay
+unchanged. For models without a robust test statistic, the scaled and
+robust indices are only returned when requested in `metrics`, and they
+are `NA`.
+
 ## Models fitted to multiple imputed data
 
 For **lavaan.mi** models (for example, from
@@ -120,6 +146,15 @@ recognize them as models. It drops them with a warning, and it errors
 when no other model remains.
 
 ## References
+
+- Brosseau-Liard, P. E., Savalei, V., and Li, L. (2012). An
+  investigation of the sample performance of two nonnormality
+  corrections for RMSEA. Multivariate Behavioral Research, 47(6),
+  904-930.
+
+- Brosseau-Liard, P. E., and Savalei, V. (2014). Adjusting incremental
+  fit indices for nonnormality. Multivariate Behavioral Research, 49(5),
+  460-470.
 
 - Byrne, B. M. (1994). Structural equation modeling with EQS and
   EQS/Windows. Thousand Oaks, CA: Sage Publications.
@@ -161,4 +196,17 @@ model_performance(model)
 #> Chi2(24) |   RFI |  PNFI |   IFI |   RNI | Loglikelihood |    AIC |    BIC | BIC_adjusted
 #> -----------------------------------------------------------------------------------------
 #> 85.306   | 0.861 | 0.605 | 0.931 | 0.931 |     -3737.745 | 7517.5 | 7595.3 |     7528.739
+
+# robust estimator: only the scaled and robust indices
+model <- lavaan::cfa(structure, data = HolzingerSwineford1939, estimator = "MLR")
+model_performance(model, metrics = "robust")
+#> # Indices of model performance
+#> 
+#> Chi2_scaled(24) | p (Chi2_scaled) | CFI_robust | NNFI_robust | RMSEA_robust
+#> ---------------------------------------------------------------------------
+#> 87.132          |          < .001 |      0.930 |       0.895 |        0.092
+#> 
+#> Chi2_scaled(24) | RMSEA_robust  CI | p (RMSEA_robust)
+#> -----------------------------------------------------
+#> 87.132          |   [0.072, 0.114] |           < .001
 ```
