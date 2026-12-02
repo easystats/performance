@@ -69,7 +69,8 @@ check_model(
   `"reqq"` is a QQ-plot for random effects and only available for mixed
   models. `"linearity"` and `"ncv"` select the same
   residuals-versus-fitted plot. `"homogeneity"` selects a separate
-  scale-location plot. By default, all possible checks are performed and
+  scale-location plot, which is not available for binomial models with a
+  binary outcome. By default, all possible checks are performed and
   plotted.
 
 - detrend:
@@ -243,7 +244,10 @@ residuals](https://strengejacke.github.io/ggeffects/articles/introduction_partia
 
 This plot checks the assumption of equal variance (homoscedasticity).
 The desired pattern would be that dots spread equally above and below a
-straight, horizontal line and show no apparent deviation.
+straight, horizontal line and show no apparent deviation. For binomial
+models with a binary outcome, this plot is not shown, because its
+reference line is not expected to be flat even when the model fits well;
+use the binned residuals plot instead.
 
 ## Influential Observations
 

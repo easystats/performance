@@ -15,7 +15,7 @@ get hints about possible problems."><meta property="og:image" content="https://e
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.21</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.22</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,8 +129,9 @@ and plotted. May be one or more of <code>"all"</code>, <code>"vif"</code>, <code
 to all type of models (see 'Details'). <code>"reqq"</code> is a QQ-plot for random
 effects and only available for mixed models. <code>"linearity"</code> and <code>"ncv"</code>
 select the same residuals-versus-fitted plot. <code>"homogeneity"</code> selects a
-separate scale-location plot. By default, all possible checks are performed
-and plotted.</p></dd>
+separate scale-location plot, which is not available for binomial models
+with a binary outcome. By default, all possible checks are performed and
+plotted.</p></dd>
 
 
 <dt id="arg-detrend">detrend<a class="anchor" aria-label="anchor" href="#arg-detrend"></a></dt>
@@ -295,7 +296,10 @@ Thus, it is always recommended to also look at
 
 <p>This plot checks the assumption of equal variance (homoscedasticity). The
 desired pattern would be that dots spread equally above and below a straight,
-horizontal line and show no apparent deviation.</p>
+horizontal line and show no apparent deviation. For binomial models with a
+binary outcome, this plot is not shown, because its reference line is not
+expected to be flat even when the model fits well; use the binned residuals
+plot instead.</p>
     </div>
     <div class="section level2">
     <h2 id="influential-observations">Influential Observations<a class="anchor" aria-label="anchor" href="#influential-observations"></a></h2>
