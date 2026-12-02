@@ -134,7 +134,7 @@ binned_residuals <- function(
     c("deviance", "pearson", "response")
   )
 
-  fitted_values <- stats::fitted(model)
+  fitted_values <- .fitted_rows(stats::fitted(model), model)
   mf <- insight::get_data(model, verbose = FALSE)
 
   if (is.null(term)) {
@@ -157,7 +157,7 @@ binned_residuals <- function(
     residuals,
     response = y0 - fitted_values,
     pearson = .safe((y0 - fitted_values) / sqrt(fitted_values * (1 - fitted_values))),
-    deviance = .safe(stats::residuals(model, type = "deviance"))
+    deviance = .fitted_rows(.safe(stats::residuals(model, type = "deviance")), model)
   )
 
   # make sure we really have residuals

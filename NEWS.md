@@ -27,6 +27,9 @@
 
 ## Bug fixes
 
+* `binned_residuals()` now uses the fitted observations for models fitted with
+  `na.action = na.exclude` (#1038).
+
 * `check_model()` no longer shows the Homogeneity of Variance panel for
   binomial models with a binary outcome. For these models, the panel's
   reference line is curved even when the model is correct, so earlier plots

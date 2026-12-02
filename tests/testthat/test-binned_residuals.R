@@ -335,3 +335,17 @@ test_that("binned_residuals, exact CI respects ci argument", {
   expected_width_1 <- diff(stats::binom.test(0, res_50$n[1], conf.level = 0.50)$conf.int)
   expect_equal(widths_50[1], expected_width_1, tolerance = 1e-6)
 })
+
+
+test_that("binned_residuals uses fitted observations with na.exclude", {
+  d <- mtcars
+  d$wt[c(4, 15)] <- NA_real_
+  m <- glm(am ~ wt + mpg, data = d, family = binomial, na.action = na.exclude)
+  ref <- update(m, na.action = na.omit)
+
+  expect_equal(binned_residuals(m), binned_residuals(ref))
+  expect_equal(
+    binned_residuals(m, term = "mpg", residuals = "deviance"),
+    binned_residuals(ref, term = "mpg", residuals = "deviance")
+  )
+})
