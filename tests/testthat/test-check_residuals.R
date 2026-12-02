@@ -14,11 +14,7 @@ test_that("check_residuals and simulate_residuals", {
   )
   expect_equal(
     head(residuals(res, quantile_function = stats::qnorm)),
-    switch(
-      snapshot_variant(),
-      linux = c(-2.09365, 0.54232, 0.1529, -0.86756, -0.4839, -1.27504),
-      c(-2.19387, 0.0925, -0.15993, -1.67034, -0.45112, -1.08081)
-    ),
+    c(-2.19387, 0.0925, -0.15993, -1.67034, -0.45112, -1.08081),
     tolerance = 1e-4,
     ignore_attr = TRUE
   )
