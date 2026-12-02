@@ -1,3 +1,5 @@
+skip_if_not_installed("see", minimum_version = "0.9.1")
+
 test_that("check_model omits the homogeneity panel for binary models", {
   data(mtcars)
   m <- glm(am ~ wt, data = mtcars, family = binomial)
@@ -12,8 +14,11 @@ test_that("check_model tells when the homogeneity panel is requested for binary 
   m <- glm(am ~ wt, data = mtcars, family = binomial)
 
   expect_message(
-    checks <- check_model(m, check = c("homogeneity", "binned_residuals")),
+    check_model(m, check = c("homogeneity", "binned_residuals")),
     "binned residuals"
+  )
+  checks <- suppressMessages(
+    check_model(m, check = c("homogeneity", "binned_residuals"))
   )
   expect_named(checks, "BINNED_RESID")
 
