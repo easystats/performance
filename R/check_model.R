@@ -21,8 +21,9 @@
 #' to all type of models (see 'Details'). `"reqq"` is a QQ-plot for random
 #' effects and only available for mixed models. `"linearity"` and `"ncv"`
 #' select the same residuals-versus-fitted plot. `"homogeneity"` selects a
-#' separate scale-location plot. By default, all possible checks are performed
-#' and plotted.
+#' separate scale-location plot, which is not available for binomial models
+#' with a binary outcome. By default, all possible checks are performed and
+#' plotted.
 #' @param alpha,alpha_dot The alpha level of the confidence bands and dot-geoms.
 #' Scalar from 0 to 1.
 #' @param colors Character vector with color codes (hex-format). Must be of
@@ -122,7 +123,10 @@
 #' @section Homogeneity of Variance:
 #' This plot checks the assumption of equal variance (homoscedasticity). The
 #' desired pattern would be that dots spread equally above and below a straight,
-#' horizontal line and show no apparent deviation.
+#' horizontal line and show no apparent deviation. For binomial models with a
+#' binary outcome, this plot is not shown, because its reference line is not
+#' expected to be flat even when the model fits well; use the binned residuals
+#' plot instead.
 #'
 #' @section Influential Observations:
 #' This plot is used to identify influential observations. If any points in this
@@ -386,6 +390,18 @@ check_model.default <- function(
       class(model)[1],
       "`. Please try `check_model(..., residual_type = \"normal\")` instead."
     ))
+  }
+
+  # for binomial models with a binary outcome, the homogeneity plot is not
+  # drawn (see `.check_assumptions_glm()`), which can leave nothing to plot
+  if (
+    !length(assumptions_data) &&
+      isTRUE(minfo$is_bernoulli) &&
+      "homogeneity" %in% check
+  ) {
+    insight::format_error(
+      "None of the requested checks could be computed for this model."
+    )
   }
 
   .add_check_model_attributes(
@@ -1068,7 +1084,20 @@ check_model.DHARMa <- check_model.performance_simres
   }
 
   # homogeneity of variance --------------
-  if (any(c("all", "homogeneity") %in% check)) {
+  # for binomial models with a binary outcome, the mean of
+  # sqrt(|standardized Pearson residuals|) depends on the fitted probability
+  # even when the model is correct, so the plot would suggest
+  # heteroscedasticity; the binned residuals plot is used for these models
+  if (isTRUE(model_info$is_bernoulli)) {
+    if ("homogeneity" %in% check) {
+      insight::format_alert(paste(
+        "The homogeneity of variance plot is not shown for binomial models with",
+        "a binary outcome, because its reference line is not expected to be",
+        "flat. Use the binned residuals plot (`check = \"binned_residuals\"`)",
+        "instead."
+      ))
+    }
+  } else if (any(c("all", "homogeneity") %in% check)) {
     dat$HOMOGENEITY <- .model_diagnostic_homogeneity(model, verbose = verbose)
   }
 
