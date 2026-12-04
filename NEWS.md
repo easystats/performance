@@ -22,6 +22,9 @@
   (`Chi2_scaled`, `CFI_robust`, `NNFI_robust`, `RMSEA_robust`, ...).
   `metrics = "robust"` selects only these indices (#378).
 
+* `r2()` reports response-specific values for lavaan models, with separate
+  estimates for each group when the model has multiple groups (#199).
+
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
 
