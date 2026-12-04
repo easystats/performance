@@ -58,6 +58,91 @@ r2_coxsnell <- function(model, ...) {
 }
 
 
+.get_model_offset <- function(model) {
+  if (inherits(model, "glmmTMB")) {
+    off <- .safe(model$obj$env$data$offset)
+    if (is.numeric(off) && length(off) > 0L) {
+      return(as.numeric(off))
+    }
+    return(NULL)
+  }
+  off <- .safe(model$offset)
+  if (is.null(off)) {
+    off <- .safe(stats::model.offset(stats::model.frame(model)))
+  }
+  if (is.numeric(off) && length(off) > 0L) {
+    return(as.numeric(off))
+  }
+  NULL
+}
+
+
+# Fit the null model while preserving the complete fitted offset vector.
+# `insight::null_model()` retains only the first `offset()` term from the
+# formula, which can drop additional formula offsets or an explicit `offset`
+# argument combined with a formula offset.
+.r2_null_model <- function(model) {
+  null_mod <- .safe(suppressWarnings(insight::null_model(model)))
+  fitted_offset <- .get_model_offset(model)
+
+  if (is.null(null_mod) || is.null(fitted_offset)) {
+    return(null_mod)
+  }
+
+  null_offset <- .get_model_offset(null_mod)
+  if (
+    !is.null(null_offset) &&
+      length(null_offset) == length(fitted_offset) &&
+      isTRUE(all.equal(null_offset, fitted_offset, tolerance = 1e-12))
+  ) {
+    return(null_mod)
+  }
+
+  null_call <- .safe(stats::getCall(null_mod))
+  if (is.null(null_call)) {
+    return(NULL)
+  }
+
+  if (is.data.frame(null_call$data) && nrow(null_call$data) == length(fitted_offset)) {
+    offset_col <- make.unique(
+      c(names(null_call$data), ".performance_offset")
+    )[ncol(null_call$data) + 1L]
+    null_call$data[[offset_col]] <- fitted_offset
+    null_call$offset <- as.name(offset_col)
+  } else {
+    null_call$offset <- fitted_offset
+  }
+
+  model_env <- tryCatch(environment(stats::formula(model)), error = function(e) NULL)
+  refit <- NULL
+  if (is.environment(model_env)) {
+    refit <- tryCatch(
+      suppressWarnings(eval(null_call, envir = model_env)),
+      error = function(e) NULL
+    )
+  }
+  if (is.null(refit)) {
+    refit <- tryCatch(
+      suppressWarnings(eval(null_call, envir = parent.frame())),
+      error = function(e) NULL
+    )
+  }
+  if (is.null(refit)) {
+    return(NULL)
+  }
+
+  refit_offset <- .get_model_offset(refit)
+  if (
+    is.null(refit_offset) ||
+      length(refit_offset) != length(fitted_offset) ||
+      !isTRUE(all.equal(refit_offset, fitted_offset, tolerance = 1e-12))
+  ) {
+    return(NULL)
+  }
+  refit
+}
+
+
 # r2-coxsnell based on model information ---------------------------
 
 #' @export
@@ -91,14 +176,25 @@ r2_coxsnell.glm <- function(model, verbose = TRUE, ...) {
     }
     return(NULL)
   }
-  # if no deviance, return NULL
-  if (is.null(model$deviance)) {
-    return(NULL)
+  n <- insight::n_obs(model, disaggregate = TRUE)
+  # Use log-likelihood when available (deviance is unscaled for families with
+  # estimated dispersion such as gaussian, Gamma, inverse.gaussian, and glm.nb)
+  l_full <- .safe(as.numeric(stats::logLik(model)))
+  l_base <- if (length(l_full) == 1L && is.finite(l_full)) {
+    null_mod <- .r2_null_model(model)
+    if (!is.null(null_mod)) {
+      .safe(as.numeric(stats::logLik(null_mod)))
+    }
   }
-  r2_coxsnell <- (1 -
-    exp(
-      (model$deviance - model$null.deviance) / insight::n_obs(model, disaggregate = TRUE)
-    ))
+  if (length(l_base) == 1L && is.finite(l_base)) {
+    r2_coxsnell <- as.vector(1 - exp(-2 * (l_full - l_base) / n))
+  } else {
+    # if no deviance, return NULL
+    if (is.null(model$deviance)) {
+      return(NULL)
+    }
+    r2_coxsnell <- 1 - exp((model$deviance - model$null.deviance) / n)
+  }
   names(r2_coxsnell) <- "Cox & Snell's R2"
   r2_coxsnell
 }
@@ -122,13 +218,38 @@ r2_coxsnell.glmmTMB <- function(model, verbose = TRUE, ...) {
     }
     return(NULL)
   }
-  dev <- stats::deviance(model)
-  # if no deviance, return NULL
-  if (is.null(dev)) {
+  if (isTRUE(model$modelInfo$REML)) {
+    if (verbose) {
+      insight::format_warning(
+        paste0(
+          "Can't calculate accurate R2 for `glmmTMB` models fitted with REML. ",
+          "Please refit the model with `REML = FALSE`."
+        )
+      )
+    }
     return(NULL)
   }
-  null_dev <- stats::deviance(insight::null_model(model))
-  r2_coxsnell <- (1 - exp((dev - null_dev) / insight::n_obs(model, disaggregate = TRUE)))
+  n <- insight::n_obs(model, disaggregate = TRUE)
+  null_mod <- .r2_null_model(model)
+  # Use log-likelihood when available, as in r2_coxsnell.glm()
+  l_full <- .safe(as.numeric(stats::logLik(model)))
+  l_base <- if (length(l_full) == 1L && is.finite(l_full) && !is.null(null_mod)) {
+    .safe(as.numeric(stats::logLik(null_mod)))
+  }
+  if (length(l_base) == 1L && is.finite(l_base)) {
+    r2_coxsnell <- as.vector(1 - exp(-2 * (l_full - l_base) / n))
+  } else {
+    dev <- stats::deviance(model)
+    # if no deviance, return NULL
+    if (is.null(dev) || is.null(null_mod)) {
+      return(NULL)
+    }
+    null_dev <- stats::deviance(null_mod)
+    if (is.null(null_dev)) {
+      return(NULL)
+    }
+    r2_coxsnell <- 1 - exp((dev - null_dev) / n)
+  }
   names(r2_coxsnell) <- "Cox & Snell's R2"
   r2_coxsnell
 }
