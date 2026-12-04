@@ -1,8 +1,8 @@
-#' @title Xu's R2 (Omega-squared)
+#' @title R2 (Omega-squared) from Xu
 #' @name r2_xu
 #'
-#' @description Calculates the response-variance form of Xu's R2 for linear and
-#'   linear mixed models.
+#' @description Calculates the response-variance form of the R2 proposed by Xu
+#'   for linear and linear mixed models.
 #'
 #' @param model A linear (mixed) model.
 #'

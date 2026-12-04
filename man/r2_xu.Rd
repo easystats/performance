@@ -2,7 +2,7 @@
 % Please edit documentation in R/r2_xu.R
 \name{r2_xu}
 \alias{r2_xu}
-\title{Xu's R2 (Omega-squared)}
+\title{R2 (Omega-squared) from Xu}
 \usage{
 r2_xu(model)
 }
@@ -13,8 +13,8 @@ r2_xu(model)
 The R2 value.
 }
 \description{
-Calculates the response-variance form of Xu's R2 for linear and
-linear mixed models.
+Calculates the response-variance form of the R2 proposed by Xu
+for linear and linear mixed models.
 }
 \details{
 \code{r2_xu()} returns one minus the ratio of the sample variance of
