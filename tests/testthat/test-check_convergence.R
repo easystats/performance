@@ -13,12 +13,11 @@ test_that("check_convergence, glmer", {
     data = cbpp,
     family = binomial()
   ))
-  expect_false(check_convergence(model))
-  expect_equal(
-    check_convergence(model),
-    structure(FALSE, gradient = 0.00179340167843045),
-    tolerance = 1e-3
-  )
+  # the scaled gradient differs by platform (about 0.0018 on Windows, 0.0019
+  # elsewhere), so only check that it is above the default tolerance
+  out <- check_convergence(model)
+  expect_false(out)
+  expect_gt(attributes(out)$gradient, 0.001)
   expect_warning(
     check_convergence(x = model),
     regex = "Argument `x` is deprecated",

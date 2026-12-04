@@ -74,6 +74,7 @@ test_that("check_zeroinflation, glmer.nb", {
   skip_on_os("linux")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   set.seed(101)
   data(Salamanders, package = "glmmTMB")
   dd <- expand.grid(

@@ -44,7 +44,11 @@ test_that("model_performance.brmsfit", {
   expect_message({
     perf <- model_performance(model)
   })
-  if (snapshot_variant() == "windows") {
+  # brms 2.24.0 uses model-based residual variance in bayes_R2() for Gaussian
+  # models
+  if (packageVersion("brms") >= "2.24.0") {
+    expect_equal(perf$R2, 0.8137935, tolerance = 1e-2)
+  } else {
     expect_equal(perf$R2, 0.8262673, tolerance = 1e-2)
   }
   expect_equal(perf$R2_adjusted, 0.792831, tolerance = 1e-2)
