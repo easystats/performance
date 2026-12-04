@@ -318,10 +318,15 @@ r2.glm <- function(model, ci = NULL, verbose = TRUE, ...) {
     # beta-regression
     out <- r2_ferrari(model)
   } else {
-    out <- list(R2_Nagelkerke = r2_nagelkerke(model, ...))
-    names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
-    attr(out, "model_type") <- "Generalized Linear"
-    class(out) <- c("r2_pseudo", class(out))
+    r2_val <- r2_nagelkerke(model, verbose = verbose, ...)
+    if (is.null(r2_val)) {
+      out <- NULL
+    } else {
+      out <- list(R2_Nagelkerke = r2_val)
+      names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
+      attr(out, "model_type") <- "Generalized Linear"
+      class(out) <- c("r2_pseudo", class(out))
+    }
   }
   out
 }
@@ -564,11 +569,16 @@ r2.glmmTMB <- function(model, ci = NULL, tolerance = 1e-5, verbose = TRUE, ...) 
     # Poisson-regression or Gamma uses Nagelkerke's R2
     Gamma = ,
     poisson = {
-      out <- list(R2_Nagelkerke = r2_nagelkerke(model, ...))
-      names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
-      attr(out, "model_type") <- "Generalized Linear"
-      class(out) <- c("r2_pseudo", class(out))
-      out
+      r2_val <- r2_nagelkerke(model, verbose = verbose, ...)
+      if (is.null(r2_val)) {
+        NULL
+      } else {
+        out <- list(R2_Nagelkerke = r2_val)
+        names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
+        attr(out, "model_type") <- "Generalized Linear"
+        class(out) <- c("r2_pseudo", class(out))
+        out
+      }
     },
     ordbeta = r2_ferrari(model, correct_bounds = TRUE),
     beta = r2_ferrari(model),

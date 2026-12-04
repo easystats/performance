@@ -44,6 +44,25 @@ r2_nagelkerke <- function(model, ...) {
 }
 
 
+.r2_nagelkerke_from_loglik <- function(l_full, l_base, n, verbose = TRUE) {
+  # Nagelkerke's rescaling (1 - L0^(2/n)) requires L0 < 1 (l_base < 0)
+  denom <- if (l_base < 0) 1 - exp(2 * l_base / n) else 0
+  if (!is.finite(denom) || denom <= 0) {
+    if (verbose) {
+      insight::format_warning(
+        paste0(
+          "Can't calculate Nagelkerke's R2 when the null model log-likelihood ",
+          "is non-negative (use `r2_coxsnell()` instead)."
+        )
+      )
+    }
+    return(NULL)
+  }
+  r2cox <- as.vector(1 - exp(-2 * (l_full - l_base) / n))
+  r2cox / denom
+}
+
+
 # Nagelkerke's R2 based on Cox&Snell's R2 ----------------
 
 #' @export
@@ -62,29 +81,34 @@ r2_nagelkerke.glm <- function(model, verbose = TRUE, ...) {
     return(NULL)
   }
 
+  matrix_response <- grepl("cbind", insight::find_response(model), fixed = TRUE)
+  if (isTRUE(info$is_betabinomial) && matrix_response) {
+    if (verbose) {
+      insight::format_warning(
+        "Can't calculate accurate R2 for beta-binomial models with matrix-response formulation."
+      )
+    }
+    return(NULL)
+  }
+
   n <- insight::n_obs(model, disaggregate = TRUE)
   l_full <- .safe(as.numeric(stats::logLik(model)))
   l_base <- if (length(l_full) == 1L && is.finite(l_full)) {
-    .safe(as.numeric(stats::logLik(suppressWarnings(insight::null_model(model)))))
+    null_mod <- .r2_null_model(model)
+    if (!is.null(null_mod)) {
+      .safe(as.numeric(stats::logLik(null_mod)))
+    }
   }
 
-  if (
-    length(l_base) == 1L &&
-      is.finite(l_base) &&
-      !(isTRUE(info$is_betabinomial) &&
-        grepl("cbind", insight::find_response(model), fixed = TRUE))
-  ) {
-    r2cox <- as.vector(1 - exp(-2 * (l_full - l_base) / n))
-    # Nagelkerke's rescaling (1 - L0^(2/n)) applies when L0 <= 1 (l_base < 0)
-    if (l_base < 0) {
-      r2_nagelkerke <- r2cox / (1 - exp(2 * l_base / n))
-    } else {
-      r2_nagelkerke <- r2cox
+  if (length(l_base) == 1L && is.finite(l_base)) {
+    r2_nagelkerke <- .r2_nagelkerke_from_loglik(l_full, l_base, n, verbose = verbose)
+    if (is.null(r2_nagelkerke)) {
+      return(NULL)
     }
   } else {
-    r2cox <- r2_coxsnell(model)
+    r2cox <- r2_coxsnell(model, verbose = verbose, model_info = info)
 
-    if (is.na(r2cox) || is.null(r2cox)) {
+    if (is.null(r2cox) || is.na(r2cox)) {
       return(NULL)
     }
 
@@ -114,34 +138,46 @@ r2_nagelkerke.glmmTMB <- function(model, verbose = TRUE, ...) {
     return(NULL)
   }
 
+  if (isTRUE(model$modelInfo$REML)) {
+    if (verbose) {
+      insight::format_warning(
+        paste0(
+          "Can't calculate accurate R2 for `glmmTMB` models fitted with REML. ",
+          "Please refit the model with `REML = FALSE`."
+        )
+      )
+    }
+    return(NULL)
+  }
+
   n <- insight::n_obs(model, disaggregate = TRUE)
-  null_mod <- suppressWarnings(insight::null_model(model))
+  null_mod <- .r2_null_model(model)
   # Use log-likelihood when available, as in r2_nagelkerke.glm()
   l_full <- .safe(as.numeric(stats::logLik(model)))
-  l_base <- if (length(l_full) == 1L && is.finite(l_full)) {
+  l_base <- if (length(l_full) == 1L && is.finite(l_full) && !is.null(null_mod)) {
     .safe(as.numeric(stats::logLik(null_mod)))
   }
 
   if (length(l_base) == 1L && is.finite(l_base)) {
-    r2cox <- as.vector(1 - exp(-2 * (l_full - l_base) / n))
-    # Nagelkerke's rescaling (1 - L0^(2/n)) applies when L0 <= 1 (l_base < 0)
-    if (l_base < 0) {
-      r2_nagelkerke <- r2cox / (1 - exp(2 * l_base / n))
-    } else {
-      r2_nagelkerke <- r2cox
+    r2_nagelkerke <- .r2_nagelkerke_from_loglik(l_full, l_base, n, verbose = verbose)
+    if (is.null(r2_nagelkerke)) {
+      return(NULL)
     }
   } else {
     dev <- stats::deviance(model)
 
     # if no deviance, return NA
-    if (is.null(dev)) {
+    if (is.null(dev) || is.null(null_mod)) {
       return(NULL)
     }
 
     null_dev <- stats::deviance(null_mod)
-    r2cox <- (1 - exp((dev - null_dev) / n))
+    if (is.null(null_dev)) {
+      return(NULL)
+    }
+    r2cox <- 1 - exp((dev - null_dev) / n)
 
-    if (is.na(r2cox) || is.null(r2cox)) {
+    if (is.null(r2cox) || is.na(r2cox)) {
       return(NULL)
     }
 
