@@ -1,8 +1,8 @@
 test_that("model_performance.lm", {
   model <- lm(mpg ~ wt + cyl, data = mtcars)
   expect_equal(model_performance(model)$R2, 0.830, tolerance = 0.01)
-  expect_equal(
-    colnames(model_performance(model)),
+  expect_named(
+    model_performance(model),
     c("AIC", "AICc", "BIC", "R2", "R2_adjusted", "RMSE", "Sigma")
   )
 })
@@ -28,7 +28,7 @@ test_that("model_performance marks an undefined F test for intercept-only models
   out <- model_performance(model, metrics = "F")
 
   expect_named(out, c("F", "F_df", "F_df_residual", "p_F"))
-  expect_identical(nrow(out), 1L)
+  expect_identical(out$F, NA_real_)
   expect_true(all(is.na(out)))
 })
 
@@ -59,8 +59,8 @@ test_that("compare_performance keeps input order when only F tests are requested
 test_that("model_performance.glm", {
   model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
   expect_equal(model_performance(model)$R2_Tjur, 0.478, tolerance = 0.01)
-  expect_equal(
-    colnames(model_performance(model)),
+  expect_named(
+    model_performance(model),
     c(
       "AIC",
       "AICc",
@@ -83,8 +83,8 @@ test_that("model_performance.glm-factor", {
     family = "binomial"
   )
   expect_equal(model_performance(model)$R2_Tjur, 0.478, tolerance = 0.01)
-  expect_equal(
-    colnames(model_performance(model)),
+  expect_named(
+    model_performance(model),
     c(
       "AIC",
       "AICc",

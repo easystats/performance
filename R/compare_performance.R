@@ -119,7 +119,7 @@ compare_performance <- function(
   }
 
   # iterate over all models, i.e. model-performance for each model
-  m <- mapply(
+  m <- Map(
     function(.x, .y) {
       dat <- model_performance(
         .x,
@@ -141,8 +141,7 @@ compare_performance <- function(
       perf_df
     },
     model_objects,
-    object_names,
-    SIMPLIFY = FALSE
+    object_names
   )
 
   attri <- lapply(m, function(x) {

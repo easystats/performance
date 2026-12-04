@@ -44,6 +44,7 @@
 #' model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 #' model_performance(model)
 #' @export
+# nolint next: cyclocomp_linter. The S3 methods share the dispatcher and metric checks.
 model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
   if (any(tolower(metrics) == "log_loss")) {
     metrics[tolower(metrics) == "log_loss"] <- "LOGLOSS"
