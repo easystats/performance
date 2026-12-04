@@ -40,6 +40,11 @@ Depending on \code{model}, following indices are computed:
 \item \strong{PCP}: percentage of correct predictions, see \code{\link[=performance_pcp]{performance_pcp()}}
 }
 
+For univariate models fitted with \code{lm()}, explicitly request \code{metrics = "F"}
+to include the overall F statistic, its numerator and residual degrees of
+freedom (\code{F_df} and \code{F_df_residual}), and its p-value (\code{p_F}).
+These values are missing when the model has no overall F test.
+
 \code{model_performance()} correctly detects transformed response and
 returns the "corrected" AIC and BIC value on the original scale. To get back
 to the original scale, the likelihood of the model is multiplied by the

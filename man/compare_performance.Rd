@@ -55,7 +55,9 @@ fit to different numbers of observations.
 }
 
 \subsection{Ranking Models}{
-When \code{rank = TRUE}, a new column \code{Performance_Score} is returned.
+When \code{rank = TRUE} and fit metrics are available for ranking, the result
+includes a \code{Performance_Score} column. A comparison of F tests alone
+lists the models in input order.
 This score ranges from 0\\% to 100\\%, higher values indicating better model
 performance. Note that all score value do not necessarily sum up to 100\\%.
 Rather, calculation is based on normalizing all indices (i.e. rescaling

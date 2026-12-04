@@ -73,3 +73,7 @@ test_that("performance_accuracy handles undefined fold R2 and validates the metr
     fixed = TRUE
   )
 })
+
+test_that("a fold R2 that overflows is treated as missing", {
+  expect_identical(.performance_accuracy_r2(c(1, 1), c(0, 1e-155)), NA_real_)
+})

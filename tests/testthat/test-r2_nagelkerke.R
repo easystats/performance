@@ -40,12 +40,12 @@ test_that("r2_nagelkerke, multinom, correct base-model with NA", {
     exp(x - max(x)) / sum(exp(x - max(x)))
   }
   sample_y <- function(x) {
-    sample(1:3, size = 1, prob = softmax(c(0.25 * x, -0.1 * x, 0 * x)))
+    sample.int(3, size = 1, prob = softmax(c(0.25 * x, -0.1 * x, 0 * x)))
   }
   set.seed(123)
   sim_df <- data.frame(x = rnorm(n_obs, 0, 1), y = NA)
 
-  for (i in 1:nrow(sim_df)) {
+  for (i in seq_len(nrow(sim_df))) {
     sim_df$y[i] <- sample_y(sim_df$x[i])
   }
 
@@ -69,4 +69,151 @@ test_that("r2_nagelkerke.DirichletRegModel dispatches to r2_nagelkerke.clm, not 
     utils::getS3method("r2_nagelkerke", "DirichletRegModel"),
     utils::getS3method("r2_nagelkerke", "clm")
   )
+})
+
+test_that("r2_nagelkerke.glm uses log-likelihood for Poisson and glm.nb", {
+  d <- data.frame(
+    counts = c(18, 17, 15, 20, 10, 20, 25, 13, 12),
+    outcome = gl(3, 1, 9),
+    treatment = gl(3, 3)
+  )
+  m_pois <- glm(counts ~ outcome + treatment, data = d, family = poisson())
+  m_pois0 <- glm(counts ~ 1, data = d, family = poisson())
+  ll1 <- as.numeric(logLik(m_pois))
+  ll0 <- as.numeric(logLik(m_pois0))
+  expected_pois <- (1 - exp(-2 * (ll1 - ll0) / nrow(d))) / (1 - exp(2 * ll0 / nrow(d)))
+  expect_equal(as.numeric(r2_nagelkerke(m_pois)), expected_pois, tolerance = 1e-6)
+
+  skip_if_not_installed("MASS")
+  m_nb <- MASS::glm.nb(Days ~ Sex + Age, data = MASS::quine)
+  m_nb0 <- MASS::glm.nb(Days ~ 1, data = MASS::quine)
+  ll1_nb <- as.numeric(logLik(m_nb))
+  ll0_nb <- as.numeric(logLik(m_nb0))
+  n_nb <- nrow(MASS::quine)
+  expected_nb <- (1 - exp(-2 * (ll1_nb - ll0_nb) / n_nb)) / (1 - exp(2 * ll0_nb / n_nb))
+  expect_equal(as.numeric(r2_nagelkerke(m_nb)), expected_nb, tolerance = 1e-6)
+})
+
+test_that("r2_nagelkerke preserves all offsets in null model", {
+  d <- data.frame(
+    counts = c(18, 17, 15, 20, 10, 20, 25, 13, 12),
+    outcome = gl(3, 1, 9),
+    treatment = gl(3, 3),
+    a = c(0.1, 0.2, -0.1, 0.3, 0.0, 0.2, 0.4, -0.2, 0.1),
+    b = c(0.5, -0.3, 0.2, 0.6, -0.4, 0.3, 0.7, -0.5, 0.1)
+  )
+  m_multi <- glm(
+    counts ~ outcome + treatment + offset(a) + offset(b),
+    data = d,
+    family = poisson()
+  )
+  m_arg <- glm(
+    counts ~ outcome + treatment + offset(a),
+    data = d,
+    offset = b,
+    family = poisson()
+  )
+  m_comb <- glm(
+    counts ~ outcome + treatment + offset(a + b),
+    data = d,
+    family = poisson()
+  )
+  m_null <- glm(counts ~ 1 + offset(a) + offset(b), data = d, family = poisson())
+  ll1 <- as.numeric(logLik(m_multi))
+  ll0 <- as.numeric(logLik(m_null))
+  expected <- (1 - exp(-2 * (ll1 - ll0) / nrow(d))) / (1 - exp(2 * ll0 / nrow(d)))
+
+  expect_equal(as.numeric(r2_nagelkerke(m_multi)), expected, tolerance = 1e-6)
+  expect_equal(as.numeric(r2_nagelkerke(m_arg)), expected, tolerance = 1e-6)
+  expect_equal(as.numeric(r2_nagelkerke(m_comb)), expected, tolerance = 1e-6)
+  expect_equal(as.numeric(r2(m_multi)$R2_Nagelkerke), expected, tolerance = 1e-6)
+
+  skip_if_not_installed("glmmTMB")
+  m_tmb <- glmmTMB::glmmTMB(
+    counts ~ outcome + treatment + offset(a) + offset(b),
+    data = d,
+    family = poisson()
+  )
+  expect_equal(as.numeric(r2_nagelkerke(m_tmb)), expected, tolerance = 1e-5)
+  expect_equal(as.numeric(r2(m_tmb)$R2_Nagelkerke), expected, tolerance = 1e-5)
+})
+
+test_that("r2_nagelkerke.glmmTMB rejects REML fits", {
+  skip_if_not_installed("glmmTMB")
+  m_reml <- glmmTMB::glmmTMB(mpg ~ wt, data = mtcars, family = gaussian(), REML = TRUE)
+  expect_warning(
+    expect_null(r2_nagelkerke(m_reml)),
+    regexp = "REML"
+  )
+  expect_null(r2_nagelkerke(m_reml, verbose = FALSE))
+
+  d <- data.frame(
+    counts = c(18, 17, 15, 20, 10, 20, 25, 13, 12),
+    outcome = gl(3, 1, 9),
+    treatment = gl(3, 3)
+  )
+  m_pois_reml <- suppressWarnings(glmmTMB::glmmTMB(
+    counts ~ outcome + treatment,
+    family = poisson(),
+    data = d,
+    REML = TRUE
+  ))
+  expect_warning(
+    expect_null(r2_nagelkerke(m_pois_reml)),
+    regexp = "REML"
+  )
+  expect_warning(
+    expect_null(r2(m_pois_reml)),
+    regexp = "REML"
+  )
+  expect_null(r2(m_pois_reml, verbose = FALSE))
+})
+
+test_that("r2_nagelkerke rejects non-negative null log-likelihood", {
+  # l_base < 0: standard Nagelkerke normalization
+  m_neg <- glm(mpg ~ wt, data = mtcars, family = gaussian())
+  m_neg0 <- glm(mpg ~ 1, data = mtcars, family = gaussian())
+  ll1 <- as.numeric(logLik(m_neg))
+  ll0 <- as.numeric(logLik(m_neg0))
+  n <- nrow(mtcars)
+  expected_neg <- (1 - exp(-2 * (ll1 - ll0) / n)) / (1 - exp(2 * ll0 / n))
+  expect_equal(as.numeric(r2_nagelkerke(m_neg)), expected_neg, tolerance = 1e-6)
+
+  # l_base > 0 (just above zero and strongly positive): unsupported domain
+  m_boundary <- glm(I(mpg / 25) ~ wt, data = mtcars, family = gaussian())
+  m_pos <- glm(I(mpg / 100) ~ wt, data = mtcars, family = gaussian())
+  expect_warning(
+    expect_null(r2_nagelkerke(m_boundary)),
+    regexp = "non-negative"
+  )
+  expect_warning(
+    expect_null(r2_nagelkerke(m_pos)),
+    regexp = "non-negative"
+  )
+  expect_null(r2_nagelkerke(m_pos, verbose = FALSE))
+
+  # Gamma GLM routed through r2() with l_base > 0
+  clotting <- data.frame(
+    u = c(5, 10, 15, 20, 30, 40, 60, 80, 100),
+    lot1 = c(118, 58, 42, 35, 27, 25, 21, 19, 18)
+  )
+  m_gamma_pos <- glm(I(lot1 / 1000) ~ log(u), data = clotting, family = Gamma())
+  expect_warning(
+    expect_null(r2_nagelkerke(m_gamma_pos)),
+    regexp = "non-negative"
+  )
+  expect_warning(
+    expect_null(r2(m_gamma_pos)),
+    regexp = "non-negative"
+  )
+  expect_null(r2(m_gamma_pos, verbose = FALSE))
+
+  skip_if_not_installed("glmmTMB")
+  d_scaled <- transform(mtcars, mpg_small = mpg / 100)
+  m_tmb_pos <- glmmTMB::glmmTMB(mpg_small ~ wt, data = d_scaled, family = gaussian())
+  expect_warning(
+    expect_null(r2_nagelkerke(m_tmb_pos)),
+    regexp = "non-negative"
+  )
+  expect_null(r2_nagelkerke(m_tmb_pos, verbose = FALSE))
 })

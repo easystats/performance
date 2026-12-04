@@ -296,7 +296,11 @@ print.performance_accuracy <- function(x, ...) {
   if (total == 0 || !is.finite(total) || !is.finite(error)) {
     return(NA_real_)
   }
-  1 - error / total
+  score <- 1 - error / total
+  if (!is.finite(score)) {
+    return(NA_real_)
+  }
+  score
 }
 
 .crossv_kfold <- function(model_data, k = 5) {
