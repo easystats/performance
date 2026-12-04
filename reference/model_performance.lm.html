@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,7 +104,11 @@ compute AIC, BIC, R2 and RMSE.</p></dd>
 <li><p><strong>SCORE_LOG</strong>: score of logarithmic proper scoring rule, see <code><a href="performance_score.html">performance_score()</a></code></p></li>
 <li><p><strong>SCORE_SPHERICAL</strong>: score of spherical proper scoring rule, see <code><a href="performance_score.html">performance_score()</a></code></p></li>
 <li><p><strong>PCP</strong>: percentage of correct predictions, see <code><a href="performance_pcp.html">performance_pcp()</a></code></p></li>
-</ul><p><code><a href="model_performance.html">model_performance()</a></code> correctly detects transformed response and
+</ul><p>For univariate models fitted with <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, explicitly request <code>metrics = "F"</code>
+to include the overall F statistic, its numerator and residual degrees of
+freedom (<code>F_df</code> and <code>F_df_residual</code>), and its p-value (<code>p_F</code>).
+These values are missing when the model has no overall F test.</p>
+<p><code><a href="model_performance.html">model_performance()</a></code> correctly detects transformed response and
 returns the "corrected" AIC and BIC value on the original scale. To get back
 to the original scale, the likelihood of the model is multiplied by the
 Jacobian/derivative of the transformation.</p>

@@ -71,6 +71,13 @@ Depending on `model`, following indices are computed:
 - **PCP**: percentage of correct predictions, see
   [`performance_pcp()`](https://easystats.github.io/performance/reference/performance_pcp.md)
 
+For univariate models fitted with
+[`lm()`](https://rdrr.io/r/stats/lm.html), explicitly request
+`metrics = "F"` to include the overall F statistic, its numerator and
+residual degrees of freedom (`F_df` and `F_df_residual`), and its
+p-value (`p_F`). These values are missing when the model has no overall
+F test.
+
 [`model_performance()`](https://easystats.github.io/performance/reference/model_performance.md)
 correctly detects transformed response and returns the "corrected" AIC
 and BIC value on the original scale. To get back to the original scale,

@@ -72,12 +72,14 @@ observations.
 
 ### Ranking Models
 
-When `rank = TRUE`, a new column `Performance_Score` is returned. This
-score ranges from 0\\ performance. Note that all score value do not
-necessarily sum up to 100\\ Rather, calculation is based on normalizing
-all indices (i.e. rescaling them to a range from 0 to 1), and taking the
-mean value of all indices for each model. This is a rather quick
-heuristic, but might be helpful as exploratory index.\
+When `rank = TRUE` and fit metrics are available for ranking, the result
+includes a `Performance_Score` column. A comparison of F tests alone
+lists the models in input order. This score ranges from 0\\ performance.
+Note that all score value do not necessarily sum up to 100\\ Rather,
+calculation is based on normalizing all indices (i.e. rescaling them to
+a range from 0 to 1), and taking the mean value of all indices for each
+model. This is a rather quick heuristic, but might be helpful as
+exploratory index.\
 \
 In particular when models are of different types (e.g. mixed models,
 classical linear models, logistic regression, ...), not all indices will

@@ -11,7 +11,7 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned."><meta property="o
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Compute the model's R2</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/performance/blob/main/R/r2.R" class="external-link"><code>R/r2.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/performance/blob/main/R/r2.R" class="external-link"><code>R/r2.R</code></a>, <a href="https://github.com/easystats/performance/blob/main/R/r2_lavaan.R" class="external-link"><code>R/r2_lavaan.R</code></a></small>
       <div class="d-none name"><code>r2.Rd</code></div>
     </div>
 
@@ -75,7 +75,10 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned.</p>
 <span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, multivariate <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'merMod'</span></span>
-<span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="cn">NULL</span>, tolerance <span class="op">=</span> <span class="fl">1e-05</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="cn">NULL</span>, tolerance <span class="op">=</span> <span class="fl">1e-05</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'lavaan'</span></span>
+<span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -132,6 +135,12 @@ above (like <code>nbinom1</code>, <code>compois</code>, <code>betabinomial</code
 <li><p>R2 for models from package <em>gamlss</em> is extracted directly from the
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, if available. Else, <a href="r2_mcfadden.html">McFadden's R2</a> is returned.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>For <code>lavaan</code> models, <code>R2</code> contains the point estimates from
+<code><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavaan::lavInspect()</a></code>. The estimates are named by response. For models with
+multiple groups, <code>R2</code> is a named list with one vector per group.</p>
+    </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
     <p>If there is no <code>r2()</code>-method defined for the given model class, <code>r2()</code> tries
