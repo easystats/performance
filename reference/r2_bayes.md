@@ -155,7 +155,7 @@ model <- suppressWarnings(brms::brm(
 r2_bayes(model)
 #> # Bayesian R2 with Compatibility Interval
 #> 
-#>   Conditional R2: 0.954 (95% CI [0.943, 0.964])
-#>      Marginal R2: 0.817 (95% CI [0.702, 0.894])
+#>   Conditional R2: 0.954 (95% CI [0.942, 0.964])
+#>      Marginal R2: 0.817 (95% CI [0.704, 0.896])
 # }
 ```

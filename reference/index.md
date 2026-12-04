@@ -230,7 +230,7 @@
 - [`r2_tjur()`](https://easystats.github.io/performance/reference/r2_tjur.md)
   : Tjur's R2 - coefficient of determination (D)
 - [`r2_xu()`](https://easystats.github.io/performance/reference/r2_xu.md)
-  : Xu' R2 (Omega-squared)
+  : R2 (Omega-squared) from Xu
 - [`r2_zeroinflated()`](https://easystats.github.io/performance/reference/r2_zeroinflated.md)
   : R2 for models with zero-inflation
 
