@@ -16,7 +16,9 @@ check_heteroskedasticity(x, ...)
 }
 \value{
 The p-value of the test statistics. A p-value < 0.05 indicates a
-non-constant variance (heteroskedasticity).
+non-constant variance (heteroskedasticity). When a test is performed, the
+chi-squared statistic and degrees of freedom are available in the
+\code{statistic} and \code{df} attributes.
 }
 \description{
 Significance testing for linear regression models assumes that

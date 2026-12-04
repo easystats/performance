@@ -26,7 +26,8 @@ function itself (for example, \code{punif} or \code{pnorm}), or (c) a numeric ve
 of values.}
 }
 \value{
-The p-value of the test statistics.
+The p-value of the test. The test statistic is available in the
+\code{statistic} attribute.
 }
 \description{
 \code{check_residuals()} checks generalized linear (mixed) models for uniformity

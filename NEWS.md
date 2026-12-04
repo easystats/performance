@@ -2,6 +2,10 @@
 
 ## Changes
 
+* Model assumption checks that return p-values now expose the test statistics in
+  a `statistic` attribute and degrees of freedom, when applicable, in a `df`
+  attribute (#437).
+
 * New function `test_clusters()` uses the `matchednull` package to compare a
   selected cluster count with the counts obtained from matched-null data that
   keep the observed margins and approximately the observed correlations. It
