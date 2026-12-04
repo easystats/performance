@@ -14,6 +14,9 @@
 
 * Support `stats::binomial("cloglog")` link in `r2_mckelvey()`.
 
+* Use `model_performance(model, metrics = "F")` to report the overall F test
+  for a univariate linear model (#174).
+
 * Skip fitted-value diagnostics for constant predictions in `check_model()`.
 
 * `model_performance()` and `compare_performance()` for *lavaan* models fitted

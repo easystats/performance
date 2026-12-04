@@ -32,7 +32,9 @@
 #' }
 #'
 #' \subsection{Ranking Models}{
-#'   When `rank = TRUE`, a new column `Performance_Score` is returned.
+#'   When `rank = TRUE` and fit metrics are available for ranking, the result
+#'   includes a `Performance_Score` column. A comparison of F tests alone
+#'   lists the models in input order.
 #'   This score ranges from 0\% to 100\%, higher values indicating better model
 #'   performance. Note that all score value do not necessarily sum up to 100\%.
 #'   Rather, calculation is based on normalizing all indices (i.e. rescaling
@@ -117,7 +119,7 @@ compare_performance <- function(
   }
 
   # iterate over all models, i.e. model-performance for each model
-  m <- mapply(
+  m <- Map(
     function(.x, .y) {
       dat <- model_performance(
         .x,
@@ -139,8 +141,7 @@ compare_performance <- function(
       perf_df
     },
     model_objects,
-    object_names,
-    SIMPLIFY = FALSE
+    object_names
   )
 
   attri <- lapply(m, function(x) {
@@ -349,6 +350,9 @@ plot.compare_performance <- function(x, ...) {
 
   out <- x
 
+  # Keep overall F tests in the output and exclude them from the fit ranking.
+  out[c("F", "F_df", "F_df_residual", "p_F")] <- NULL
+
   # normalize indices, for comparison
   out[] <- lapply(out, function(i) {
     if (is.numeric(i)) {
@@ -379,6 +383,9 @@ plot.compare_performance <- function(x, ...) {
 
   # create rank-index, only for complete indices
   numeric_columns <- sapply(out, function(i) is.numeric(i) & !anyNA(i))
+  if ("F" %in% names(x) && !any(numeric_columns)) {
+    return(x)
+  }
   rank_index <- rowMeans(out[numeric_columns], na.rm = TRUE)
 
   x$Performance_Score <- rank_index
