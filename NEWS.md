@@ -27,6 +27,12 @@
 
 ## Bug fixes
 
+* `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
+  model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
+  (falling back to deviances only for quasi-families), fixing incorrect results
+  for Gaussian, Poisson, and other GLMs. In addition, `r2()` now properly
+  returns `NULL` when `r2_nagelkerke()` returns `NULL`.
+
 * `binned_residuals()` now uses the fitted observations for models fitted with
   `na.action = na.exclude` (#1038).
 
