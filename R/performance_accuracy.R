@@ -49,8 +49,8 @@ performance_accuracy <- function(
 ) {
   method <- insight::validate_argument(method, c("cv", "boot"))
 
-  # get formula from model fit
-  formula <- stats::formula(model)
+  # Refitting may look up an original formula argument named `formula`.
+  formula <- stats::formula(model) # nolint: object_overwrite_linter.
 
   # get name of response
   resp.name <- insight::find_response(model)
@@ -80,7 +80,7 @@ performance_accuracy <- function(
       bootstr <- replicate(n, sample(nrow(model_data), replace = TRUE), simplify = FALSE)
 
       models <- lapply(bootstr, function(.x) {
-        text <- utils::capture.output({
+        utils::capture.output({
           model_upd <- stats::update(model, data = model_data[.x, ])
         })
         # stats::lm(formula, data = model_data[.x, ])
@@ -104,7 +104,7 @@ performance_accuracy <- function(
       cv <- .crossv_kfold(model_data, k = k)
 
       models <- lapply(cv, function(.x) {
-        text <- utils::capture.output({
+        utils::capture.output({
           model_upd <- stats::update(model, data = model_data[.x$train, ])
         })
         model_upd
@@ -133,12 +133,9 @@ performance_accuracy <- function(
       )
     } else {
       measure <- "Correlation between observed and predicted"
-      accuracy <- mapply(
-        function(.x, .y) {
-          stats::cor(.x, .y, use = "pairwise.complete.obs")
-        },
-        predictions,
-        response
+      accuracy <- simplify2array(
+        Map(stats::cor, predictions, response, use = "pairwise.complete.obs"),
+        higher = FALSE
       )
     }
   } else if (info$is_binomial) {
@@ -151,7 +148,7 @@ performance_accuracy <- function(
       bootstr <- replicate(n, sample(nrow(model_data), replace = TRUE), simplify = FALSE)
 
       models <- lapply(bootstr, function(.x) {
-        text <- utils::capture.output({
+        utils::capture.output({
           model_upd <- stats::update(model, data = model_data[.x, ])
         })
         # stats::glm(formula, data = model_data[.x, ], family = stats::binomial(link = "logit"))
@@ -170,20 +167,23 @@ performance_accuracy <- function(
         .recode_to_zero(as.data.frame(model_data[.x, ])[[resp.name]])
       })
 
-      accuracy <- mapply(
-        function(.x, .y) {
-          roc <- performance_roc(x = .x, predictions = .y)
-          bayestestR::area_under_curve(roc$Specificity, roc$Sensitivity)
-        },
-        response,
-        predictions
+      accuracy <- simplify2array(
+        Map(
+          function(.x, .y) {
+            roc <- performance_roc(x = .x, predictions = .y)
+            bayestestR::area_under_curve(roc$Specificity, roc$Sensitivity)
+          },
+          response,
+          predictions
+        ),
+        higher = FALSE
       )
     } else {
       # accuracy linear models with cross validation
       cv <- .crossv_kfold(model_data, k = k)
 
       models <- lapply(cv, function(.x) {
-        text <- utils::capture.output({
+        utils::capture.output({
           model_upd <- stats::update(model, data = model_data[.x$train, ])
         })
         model_upd
@@ -202,13 +202,16 @@ performance_accuracy <- function(
         .recode_to_zero(as.data.frame(model_data[.x$test, ])[[resp.name]])
       })
 
-      accuracy <- mapply(
-        function(.x, .y) {
-          roc <- performance_roc(x = .x, predictions = .y)
-          bayestestR::area_under_curve(roc$Specificity, roc$Sensitivity)
-        },
-        response,
-        predictions
+      accuracy <- simplify2array(
+        Map(
+          function(.x, .y) {
+            roc <- performance_roc(x = .x, predictions = .y)
+            bayestestR::area_under_curve(roc$Specificity, roc$Sensitivity)
+          },
+          response,
+          predictions
+        ),
+        higher = FALSE
       )
     }
 
@@ -298,7 +301,7 @@ print.performance_accuracy <- function(x, ...) {
 
 .crossv_kfold <- function(model_data, k = 5) {
   n <- nrow(model_data)
-  folds <- sample(rep(1:k, length.out = n))
+  folds <- sample(rep_len(1:k, n))
   idx <- seq_len(n)
   fold_idx <- split(idx, folds)
   fold <- function(test) {
