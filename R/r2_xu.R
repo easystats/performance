@@ -1,16 +1,21 @@
-#' @title Xu' R2 (Omega-squared)
+#' @title R2 (Omega-squared) from Xu
 #' @name r2_xu
 #'
-#' @description Calculates Xu' Omega-squared value, a simple R2 equivalent for
-#'   linear mixed models.
+#' @description Calculates the response-variance form of the R2 proposed by Xu
+#'   for linear and linear mixed models.
 #'
 #' @param model A linear (mixed) model.
 #'
 #' @return The R2 value.
 #'
-#' @details `r2_xu()` is a crude measure for the explained variance from
-#'   linear (mixed) effects models, which is originally denoted as
-#'   \ifelse{html}{\out{&Omega;<sup>2</sup>}}{\eqn{\Omega^2}}.
+#' @details `r2_xu()` returns one minus the ratio of the sample variance of
+#'   residuals from the supplied fit to the sample variance of the response.
+#'   It computes both sample variances without observation weights.
+#'
+#'   This corresponds to \eqn{\Omega_0^2}{Omega_0^2} in Xu (2003, equation 6).
+#'   The response variance equals the residual
+#'   variance of an unweighted linear model with only a fixed intercept fitted
+#'   to the same response.
 #'
 #' @references
 #' Xu, R. (2003). Measuring explained variation in linear mixed effects models.

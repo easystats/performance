@@ -2,7 +2,7 @@
 % Please edit documentation in R/r2_xu.R
 \name{r2_xu}
 \alias{r2_xu}
-\title{Xu' R2 (Omega-squared)}
+\title{R2 (Omega-squared) from Xu}
 \usage{
 r2_xu(model)
 }
@@ -13,13 +13,18 @@ r2_xu(model)
 The R2 value.
 }
 \description{
-Calculates Xu' Omega-squared value, a simple R2 equivalent for
-linear mixed models.
+Calculates the response-variance form of the R2 proposed by Xu
+for linear and linear mixed models.
 }
 \details{
-\code{r2_xu()} is a crude measure for the explained variance from
-linear (mixed) effects models, which is originally denoted as
-\ifelse{html}{\out{&Omega;<sup>2</sup>}}{\eqn{\Omega^2}}.
+\code{r2_xu()} returns one minus the ratio of the sample variance of
+residuals from the supplied fit to the sample variance of the response.
+It computes both sample variances without observation weights.
+
+This corresponds to \eqn{\Omega_0^2}{Omega_0^2} in Xu (2003, equation 6).
+The response variance equals the residual
+variance of an unweighted linear model with only a fixed intercept fitted
+to the same response.
 }
 \examples{
 model <- lm(Sepal.Length ~ Petal.Length + Species, data = iris)

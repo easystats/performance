@@ -84,6 +84,11 @@ test_that("Levene checks retain the two degrees of freedom", {
   )
 })
 
+test_that("homogeneity checks reject unsupported test methods", {
+  model <- lm(len ~ supp, data = ToothGrowth)
+  expect_error(check_homogeneity(model, method = "levne"), "method")
+})
+
 test_that("sphericity statistics follow the same terms as the p-values", {
   skip_if_not_installed("afex")
   data("obk.long", package = "afex", envir = environment())
