@@ -75,7 +75,7 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
     insight::formula_ok(model)
   }
 
-  available_metrics <- c(all_metrics, if (identical(class(model), "lm")) "F")
+  available_metrics <- c(all_metrics, if (inherits(model, "lm")) "F")
   metrics <- .check_bad_metrics(metrics, available_metrics, verbose)
   show_f <- "F" %in% toupper(metrics)
   info <- suppressWarnings(insight::model_info(model, verbose = FALSE))
