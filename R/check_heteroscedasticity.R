@@ -13,7 +13,9 @@
 #' @param ... Currently not used.
 #'
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
-#'   non-constant variance (heteroskedasticity).
+#'   non-constant variance (heteroskedasticity). When a test is performed, the
+#'   chi-squared statistic and degrees of freedom are available in the
+#'   `statistic` and `df` attributes.
 #'
 #' @note There is also a [`plot()`-method](https://easystats.github.io/see/articles/performance.html)
 #' implemented in the \href{https://easystats.github.io/see/}{\pkg{see}-package}.
@@ -79,8 +81,11 @@ check_heteroscedasticity.default <- function(x, ...) {
   RegSS <- sum(SS) - SS[length(SS)]
   Chisq <- RegSS / 2
 
-  p.val <- stats::pchisq(Chisq, df = 1, lower.tail = FALSE)
+  degrees_of_freedom <- 1L
+  p.val <- stats::pchisq(Chisq, df = degrees_of_freedom, lower.tail = FALSE)
 
+  attr(p.val, "statistic") <- c(BP = Chisq)
+  attr(p.val, "df") <- c(df = degrees_of_freedom)
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   class(p.val) <- unique(c(

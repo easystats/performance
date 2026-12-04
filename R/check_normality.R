@@ -10,7 +10,8 @@
 #' @param ... Currently not used.
 #'
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
-#'   significant deviation from normal distribution.
+#'   significant deviation from normal distribution. When a test is performed,
+#'   the `statistic` attribute contains the test statistic for each p-value.
 #'
 #' @note For mixed-effects models, studentized residuals, and *not*
 #' standardized residuals, are used for the test. There is also a
@@ -289,13 +290,15 @@ check_normality.merMod <- function(x, effects = "fixed", ...) {
       }
     )
 
-    p.val <- re_groups <- NULL
+    p.val <- statistics <- re_groups <- NULL
 
     if (!is.null(re)) {
       for (i in names(re)) {
         for (j in colnames(re[[i]])) {
           re_groups <- c(re_groups, paste0(i, ": ", j))
-          p.val <- c(p.val, .check_normality(re[[i]][[j]], x, "random effects"))
+          test <- .check_normality(re[[i]][[j]], x, "random effects")
+          p.val <- c(p.val, test)
+          statistics <- c(statistics, attr(test, "statistic"))
         }
       }
       attr(p.val, "re_qq") <- .model_diagnostic_ranef_qq(
@@ -305,6 +308,7 @@ check_normality.merMod <- function(x, effects = "fixed", ...) {
       )
       attr(p.val, "type") <- "random effects"
       attr(p.val, "re_groups") <- re_groups
+      attr(p.val, "statistic") <- statistics
     }
   } else if (inherits(x, "glmmTMB")) {
     p.val <- .check_normality(stats::residuals(x, type = "deviance"), x)
@@ -370,6 +374,7 @@ check_normality.BFBayesFactor <- check_normality.afex_aov
   }
 
   out <- ts_result$p.value
+  attr(out, "statistic") <- ts_result$statistic
   attr(out, "type") <- type
 
   out

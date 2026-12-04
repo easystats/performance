@@ -25,7 +25,8 @@ Only used if \code{x} is an object returned by \code{simulate_residuals()} or by
 }
 \value{
 Invisibly returns the p-value of the test statistics. A p-value < 0.05
-indicates autocorrelated residuals.
+indicates autocorrelated residuals. The Durbin-Watson statistic is available
+in the \code{statistic} attribute.
 }
 \description{
 Check model for independence of residuals, i.e. for autocorrelation
