@@ -27,6 +27,11 @@
 #' - **SCORE_SPHERICAL**: score of spherical proper scoring rule, see [`performance_score()`]
 #' - **PCP**: percentage of correct predictions, see [`performance_pcp()`]
 #'
+#' For univariate models fitted with `lm()`, explicitly request `metrics = "F"`
+#' to include the overall F statistic, its numerator and residual degrees of
+#' freedom (`F_df` and `F_df_residual`), and its p-value (`p_F`).
+#' These values are missing when the model has no overall F test.
+#'
 #' @details `model_performance()` correctly detects transformed response and
 #' returns the "corrected" AIC and BIC value on the original scale. To get back
 #' to the original scale, the likelihood of the model is multiplied by the
@@ -69,7 +74,9 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
     insight::formula_ok(model)
   }
 
-  metrics <- .check_bad_metrics(metrics, all_metrics, verbose)
+  available_metrics <- c(all_metrics, if (identical(class(model), "lm")) "F")
+  metrics <- .check_bad_metrics(metrics, available_metrics, verbose)
+  show_f <- "F" %in% metrics
   info <- suppressWarnings(insight::model_info(model, verbose = FALSE))
 
   ## TODO remove is.list() once insight 0.8.3 is on CRAN
@@ -96,7 +103,7 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
   }
 
   # R2 -------------
-  if (any(c("R2", "R2_ADJ") %in% toupper(metrics))) {
+  if (show_f || any(c("R2", "R2_ADJ") %in% toupper(metrics))) {
     R2 <- .safe(r2(model, verbose = verbose, model_info = info))
     if (!is.null(R2)) {
       attrib$r2 <- attributes(R2)
@@ -173,7 +180,16 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
     out$PCP <- .safe(performance_pcp(model, verbose = verbose)$pcp_model)
   }
 
-  out <- as.data.frame(insight::compact_list(out, remove_na = TRUE), check.names = FALSE)
+  out <- insight::compact_list(out, remove_na = TRUE)
+  if (show_f) {
+    f_names <- c(F = "F", F_df = "df", F_df_residual = "df_residual", p_F = "p")
+    f_test <- lapply(f_names, function(metric) {
+      value <- attrib$r2[[metric]]
+      if (is.null(value)) NA_real_ else unname(value)
+    })
+    out <- c(out, f_test)
+  }
+  out <- as.data.frame(out, check.names = FALSE)
 
   # check if model was actually supported...
   if (nrow(out) == 0 || ncol(out) == 0) {
