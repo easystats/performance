@@ -25,10 +25,19 @@
   (`Chi2_scaled`, `CFI_robust`, `NNFI_robust`, `RMSEA_robust`, ...).
   `metrics = "robust"` selects only these indices (#378).
 
+* `r2()` reports response-specific values for lavaan models, with separate
+  estimates for each group when the model has multiple groups (#199).
+
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
+  model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
+  (falling back to deviances only for quasi-families), fixing incorrect results
+  for Gaussian, Poisson, and other GLMs. In addition, `r2()` now properly
+  returns `NULL` when `r2_nagelkerke()` returns `NULL`.
 
 * `binned_residuals()` now uses the fitted observations for models fitted with
   `na.action = na.exclude` (#1038).
