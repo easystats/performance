@@ -2,6 +2,8 @@
 
 ## Changes
 
+* `performance_accuracy()` can report held-out R2 for linear models with `metric = "r2"` (#364).
+
 * New function `test_clusters()` uses the `matchednull` package to compare a
   selected cluster count with the counts obtained from matched-null data that
   keep the observed margins and approximately the observed correlations. It
