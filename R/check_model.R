@@ -42,7 +42,9 @@
 #' randomized quantile residuals. For Gaussian models, the default is
 #' `"normal"`, which uses the default residuals from the model. Setting
 #' `residual_type = "normal"` for non-Gaussian models will use a half-normal Q-Q
-#' plot of the absolute value of the standardized deviance residuals.
+#' plot of the absolute value of the standardized deviance residuals. If
+#' simulation fails when `residual_type` is omitted, `check_model()` uses the
+#' model residuals for the Q-Q plot when possible.
 #' @param show_dots Logical, if `TRUE`, will show data points in the plot. Set
 #' to `FALSE` for models with many observations, if generating the plot is too
 #' time-consuming. By default, `show_dots = NULL`. In this case `check_model()`
@@ -310,14 +312,11 @@ check_model.default <- function(
 
   minfo <- insight::model_info(model, verbose = FALSE)
 
-  # validate argument
-  if (!is.null(residual_type)) {
-    insight::validate_argument(residual_type, c("normal", "simulated"))
-  }
-
-  # set default for residual_type
-  if (is.null(residual_type)) {
+  default_residual_type <- is.null(residual_type)
+  if (default_residual_type) {
     residual_type <- ifelse(minfo$is_linear && !minfo$is_gam, "normal", "simulated")
+  } else {
+    insight::validate_argument(residual_type, c("normal", "simulated"))
   }
 
   # catch models/families not supported by DHARMa - we need to add more
@@ -334,7 +333,8 @@ check_model.default <- function(
 
   # set default for detrend; methods that call `check_model()` on another
   # model pass `detrend = NULL` when the user gave no `detrend`
-  if (missing(detrend) || is.null(detrend)) {
+  default_detrend <- missing(detrend) || is.null(detrend)
+  if (default_detrend) {
     detrend <- residual_type == "normal"
   }
 
@@ -385,11 +385,15 @@ check_model.default <- function(
       is.null(assumptions_data$QQ) &&
       residual_type == "simulated"
   ) {
-    insight::format_alert(paste0(
-      "Cannot simulate residuals for models of class `",
-      class(model)[1],
-      "`. Please try `check_model(..., residual_type = \"normal\")` instead."
-    ))
+    assumptions_data$QQ <- .check_model_qq_fallback(
+      model,
+      minfo,
+      default_residual_type,
+      verbose
+    )
+    if (default_detrend && !is.null(assumptions_data$QQ)) {
+      detrend <- TRUE
+    }
   }
 
   # for binomial models with a binary outcome, the homogeneity plot is not
@@ -433,6 +437,22 @@ check_model.default <- function(
     verbose = verbose,
     plot_type = list(...)$plot_type
   )
+}
+
+
+.check_model_qq_fallback <- function(model, model_info, default_residual_type, verbose) {
+  alert <- paste0("Cannot simulate residuals for models of class `", class(model)[1], "`.")
+  if (!default_residual_type) {
+    insight::format_alert(paste(alert, "Please try `check_model(..., residual_type = \"normal\")` instead."))
+    return(NULL)
+  }
+
+  qq <- .safe(suppressWarnings(.model_diagnostic_qq(model, model_info = model_info, verbose = verbose)))
+  if (!is.null(qq)) {
+    alert <- paste(alert, "Showing a Q-Q plot of the model residuals.")
+  }
+  insight::format_alert(alert)
+  qq
 }
 
 
