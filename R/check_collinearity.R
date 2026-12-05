@@ -518,7 +518,7 @@ check_collinearity.zerocount <- function(
 # the zero-inflation part has an intercept if its own formula has one, which
 # `insight::has_intercept()` does not check
 .component_has_intercept <- function(x, component) {
-  if (inherits(x, "gamlss")) {
+  if (inherits(x, "gamlss") && identical(component, "conditional")) {
     return(isTRUE(attr(x$mu.terms, "intercept") == 1L))
   }
   if (identical(component, "zero_inflated")) {
@@ -807,6 +807,8 @@ check_collinearity.zerocount <- function(
 
   if (inherits(x, "mixor")) {
     model_terms <- labels(x$terms)
+  } else if (inherits(x, "gamlss") && identical(component, "conditional")) {
+    model_terms <- labels(x$mu.terms)
   } else if (is.null(f[[component]])) {
     # for example glmmTMB models with `ziformula = ~1`, whose zero-inflation
     # formula `find_formula()` drops
