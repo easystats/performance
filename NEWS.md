@@ -33,6 +33,8 @@
 
 ## Bug fixes
 
+* Fix a `check_model()` error when checking multicollinearity for GAMLSS models.
+
 * `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
   model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
   (falling back to deviances only for quasi-families), fixing incorrect results

@@ -518,6 +518,9 @@ check_collinearity.zerocount <- function(
 # the zero-inflation part has an intercept if its own formula has one, which
 # `insight::has_intercept()` does not check
 .component_has_intercept <- function(x, component) {
+  if (inherits(x, "gamlss")) {
+    return(isTRUE(attr(x$mu.terms, "intercept") == 1L))
+  }
   if (identical(component, "zero_inflated")) {
     f <- insight::find_formula(x, verbose = FALSE)
     zi_formula <- f$zero_inflated
