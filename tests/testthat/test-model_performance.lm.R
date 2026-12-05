@@ -99,3 +99,16 @@ test_that("model_performance.glm-factor", {
     )
   )
 })
+
+test_that("multivariate performance retains one row and reports residual covariance", {
+  model <- lm(cbind(mpg, disp) ~ wt, data = mtcars, weights = cyl)
+  out <- model_performance(model, metrics = "SIGMA")
+  residuals <- stats::residuals(model) * sqrt(stats::weights(model))
+  expected <- crossprod(residuals) / stats::df.residual(model)
+
+  expect_equal(nrow(out), 1)
+  expect_type(out$Sigma, "double")
+  expect_equal(attr(out, "sigma_covariance"), expected)
+  expect_output(print(out), "Residual covariance")
+  expect_null(attr(model_performance(model, metrics = "RMSE"), "sigma_covariance"))
+})

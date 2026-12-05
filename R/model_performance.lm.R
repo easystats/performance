@@ -21,7 +21,9 @@
 #' - **R2**: r-squared value, see [`r2()`]
 #' - **R2_adj**: adjusted r-squared, see [`r2()`]
 #' - **RMSE**: root mean squared error, see [`performance_rmse()`]
-#' - **SIGMA**: residual standard deviation, see [`insight::get_sigma()`]
+#' - **SIGMA**: residual standard deviation, see [`insight::get_sigma()`].
+#'   For multivariate linear models, the residual covariance matrix is also
+#'   available in the `sigma_covariance` attribute and shown when printing.
 #' - **LOGLOSS**: Log-loss, see [`performance_logloss()`]
 #' - **SCORE_LOG**: score of logarithmic proper scoring rule, see [`performance_score()`]
 #' - **SCORE_SPHERICAL**: score of spherical proper scoring rule, see [`performance_score()`]
@@ -142,6 +144,13 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
   # SIGMA -------------
   if ("SIGMA" %in% toupper(metrics)) {
     out$Sigma <- .safe(.get_sigma(model, verbose = verbose))
+    if (inherits(model, "mlm") && stats::df.residual(model) > 0) {
+      residuals <- model$residuals
+      if (!is.null(model$weights)) {
+        residuals <- residuals * sqrt(model$weights)
+      }
+      attrib$sigma_covariance <- crossprod(residuals) / stats::df.residual(model)
+    }
   }
 
   # LOGLOSS -------------

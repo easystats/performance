@@ -26,6 +26,22 @@ print.performance_model <- function(x, digits = 3, layout = "horizontal", ...) {
     )
   )
 
+  sigma_covariance <- attr(x, "sigma_covariance", exact = TRUE)
+  if (!is.null(sigma_covariance)) {
+    covariance_table <- datawizard::rownames_as_column(
+      as.data.frame(sigma_covariance),
+      "Response"
+    )
+    cat(
+      insight::export_table(
+        x = insight::format_table(covariance_table, digits = digits, format = "text"),
+        digits = digits,
+        format = "text",
+        caption = c("# Residual covariance", "blue")
+      )
+    )
+  }
+
   invisible(x)
 }
 
