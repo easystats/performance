@@ -28,10 +28,9 @@ print.performance_model <- function(x, digits = 3, layout = "horizontal", ...) {
 
   sigma_covariance <- attr(x, "sigma_covariance", exact = TRUE)
   if (!is.null(sigma_covariance)) {
-    covariance_table <- datawizard::rownames_as_column(
-      as.data.frame(sigma_covariance),
-      "Response"
-    )
+    covariance_table <- as.data.frame(sigma_covariance)
+    response_label <- utils::tail(make.unique(c(names(covariance_table), "Response")), 1)
+    covariance_table <- datawizard::rownames_as_column(covariance_table, response_label)
     cat(
       insight::export_table(
         x = insight::format_table(covariance_table, digits = digits, format = "text"),

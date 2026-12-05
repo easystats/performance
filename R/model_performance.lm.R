@@ -22,8 +22,9 @@
 #' - **R2_adj**: adjusted r-squared, see [`r2()`]
 #' - **RMSE**: root mean squared error, see [`performance_rmse()`]
 #' - **SIGMA**: residual standard deviation, see [`insight::get_sigma()`].
-#'   For multivariate linear models, the residual covariance matrix is also
-#'   available in the `sigma_covariance` attribute and shown when printing.
+#'   For base R multivariate linear models fitted with `lm()` (`mlm`
+#'   objects), the residual covariance matrix is available in the
+#'   `sigma_covariance` attribute and shown when printing.
 #' - **LOGLOSS**: Log-loss, see [`performance_logloss()`]
 #' - **SCORE_LOG**: score of logarithmic proper scoring rule, see [`performance_score()`]
 #' - **SCORE_SPHERICAL**: score of spherical proper scoring rule, see [`performance_score()`]
@@ -144,12 +145,15 @@ model_performance.lm <- function(model, metrics = "all", verbose = TRUE, ...) {
   # SIGMA -------------
   if ("SIGMA" %in% toupper(metrics)) {
     out$Sigma <- .safe(.get_sigma(model, verbose = verbose))
-    if (inherits(model, "mlm") && stats::df.residual(model) > 0) {
+    if (inherits(model, "mlm")) {
+      residual_df <- stats::df.residual(model)
       residuals <- model$residuals
-      if (!is.null(model$weights)) {
-        residuals <- residuals * sqrt(model$weights)
+      if (isTRUE(residual_df > 0) && !is.null(residuals)) {
+        if (!is.null(model$weights)) {
+          residuals <- residuals * sqrt(model$weights)
+        }
+        attrib$sigma_covariance <- crossprod(residuals) / residual_df
       }
-      attrib$sigma_covariance <- crossprod(residuals) / stats::df.residual(model)
     }
   }
 
