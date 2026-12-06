@@ -13,7 +13,8 @@ check_sphericity(x, ...)
 }
 \value{
 Invisibly returns the p-values of the test statistics. A p-value <
-0.05 indicates a violation of sphericity.
+0.05 indicates a violation of sphericity. When tests are performed, the
+\code{statistic} attribute contains the corresponding test statistics.
 }
 \description{
 Check model for violation of sphericity. For \link[=check_factorstructure]{Bartlett's Test of Sphericity}

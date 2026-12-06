@@ -12,7 +12,8 @@
 #' passed to `DHARMa::testTemporalAutocorrelation()`.
 #'
 #' @return Invisibly returns the p-value of the test statistics. A p-value < 0.05
-#' indicates autocorrelated residuals.
+#' indicates autocorrelated residuals. The Durbin-Watson statistic is available
+#' in the `statistic` attribute.
 #'
 #' @family functions to check model assumptions and and assess model quality
 #'
@@ -47,6 +48,7 @@ check_autocorrelation.default <- function(x, nsim = 1000, ...) {
   p <- (sum(dw < DW[1, ])) / nsim
   p.val <- 2 * (min(p, 1 - p))
 
+  attr(p.val, "statistic") <- c(DW = dw)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
@@ -71,6 +73,7 @@ check_autocorrelation.performance_simres <- function(x, time = NULL, ...) {
   # Extract p-value from the result
   p.val <- result$p.value
 
+  attr(p.val, "statistic") <- result$statistic
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }

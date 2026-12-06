@@ -15,6 +15,8 @@
 #'
 #' @return Invisibly returns the p-value of the test statistics. A p-value <
 #'   0.05 indicates a significant difference in the variance between the groups.
+#'   The test statistic and degrees of freedom are available in the `statistic`
+#'   and `df` attributes.
 #'
 #' @details Each unique value of a predictor, or each combination of values
 #'   for more than one predictor, forms a group. The Bartlett and
@@ -108,14 +110,11 @@ check_homogeneity.default <- function(x, method = "bartlett", ...) {
   if (method == "fligner") {
     # nolint
     r <- stats::fligner.test(f, data = insight::get_data(x, verbose = FALSE))
-    p.val <- r$p.value
   } else if (method == "bartlett") {
     r <- stats::bartlett.test(f, data = insight::get_data(x, verbose = FALSE))
-    p.val <- r$p.value
-  } else if (method == "levene") {
+  } else {
     insight::check_if_installed("car")
-    r <- car::leveneTest(x, ...)
-    p.val <- r[1, "Pr(>F)"]
+    r <- .levene_test_result(car::leveneTest(x, ...))
   }
 
   method.string <- switch(
@@ -125,6 +124,9 @@ check_homogeneity.default <- function(x, method = "bartlett", ...) {
     levene = "Levene's Test"
   )
 
+  p.val <- r$p.value
+  attr(p.val, "statistic") <- r$statistic
+  attr(p.val, "df") <- r$parameter
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "method") <- method.string
@@ -211,13 +213,23 @@ check_homogeneity.afex_aov <- function(x, method = "levene", ...) {
   }
 
   form <- stats::formula(paste0(dv, "~", paste(between, collapse = "*")))
-  test <- car::leveneTest(form, ag_data, center = mean, ...)
+  test <- .levene_test_result(car::leveneTest(form, ag_data, center = mean, ...))
 
-  p.val <- test[1, "Pr(>F)"]
-
+  p.val <- test$p.value
+  attr(p.val, "statistic") <- test$statistic
+  attr(p.val, "df") <- test$parameter
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "method") <- "Levene's Test"
   class(p.val) <- unique(c("check_homogeneity", "see_check_homogeneity", class(p.val)))
 
   p.val
+}
+
+
+.levene_test_result <- function(test) {
+  list(
+    p.value = test[1, "Pr(>F)"],
+    statistic = c(F = test[1, "F value"]),
+    parameter = c("num df" = test[1, "Df"], "denom df" = test[2, "Df"])
+  )
 }

@@ -42,7 +42,8 @@
 #' [`check_overdispersion()`] and [`check_predictions()`]. See also
 #' [`see::plot.see_performance_simres()`] for options to customize the plot.
 #'
-#' @return The p-value of the test statistics.
+#' @return The p-value of the test. The test statistic is available in the
+#' `statistic` attribute.
 #'
 #' @examplesIf require("DHARMa")
 #' dat <- DHARMa::createData(sampleSize = 100, overdispersion = 0.5, family = poisson())
@@ -116,6 +117,7 @@ check_residuals.performance_simres <- function(
 
   p.val <- ts_test$p.value
 
+  attr(p.val, "statistic") <- ts_test$statistic
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   class(p.val) <- unique(c("check_residuals", "see_check_residuals", class(p.val)))

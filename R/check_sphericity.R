@@ -8,7 +8,8 @@
 #' @param ... Arguments passed to `car::Anova`.
 #'
 #' @return Invisibly returns the p-values of the test statistics. A p-value <
-#'   0.05 indicates a violation of sphericity.
+#'   0.05 indicates a violation of sphericity. When tests are performed, the
+#'   `statistic` attribute contains the corresponding test statistics.
 #'
 #' @examplesIf require("car") && require("carData")
 #' data(Soils, package = "carData")
@@ -73,6 +74,8 @@ check_sphericity.Anova.mlm <- function(x, ...) {
   # validation check
   if (is.null(p.val)) {
     p.val <- 1
+  } else {
+    attr(p.val, "statistic") <- test[, 1]
   }
 
   attr(p.val, "data") <- x

@@ -25,6 +25,8 @@ model response is normal distributed, else Fligner-Killeen test is used.}
 \value{
 Invisibly returns the p-value of the test statistics. A p-value <
 0.05 indicates a significant difference in the variance between the groups.
+The test statistic and degrees of freedom are available in the \code{statistic}
+and \code{df} attributes.
 }
 \description{
 Check model for homogeneity of variances between groups described

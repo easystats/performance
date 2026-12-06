@@ -20,7 +20,8 @@ May be abbreviated.}
 }
 \value{
 The p-value of the test statistics. A p-value < 0.05 indicates a
-significant deviation from normal distribution.
+significant deviation from normal distribution. When a test is performed,
+the \code{statistic} attribute contains the test statistic for each p-value.
 }
 \description{
 Check model for (non-)normality of residuals.
