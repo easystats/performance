@@ -33,6 +33,9 @@
 
 ## Bug fixes
 
+* `check_model()` falls back to model residuals for the default Q-Q plot if
+  it cannot simulate residuals, as with some ordered categorical GAMs (#794).
+
 * `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
   model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
   (falling back to deviances only for quasi-families), fixing incorrect results

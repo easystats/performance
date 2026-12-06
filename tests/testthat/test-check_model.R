@@ -185,6 +185,35 @@ test_that("`check_model()` does not warn about simulated residuals without QQ pl
   expect_silent(check_model(m, check = "homogeneity", residual_type = "simulated"))
 })
 
+test_that("`check_model()` uses model residuals when the default simulation fails", {
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("DHARMa")
+  local_mocked_bindings(simulate_residuals = function(...) {
+    stop("Simulation unavailable", call. = FALSE)
+  })
+  model <- mgcv::gam(carb ~ s(wt, k = 5), data = mtcars, family = mgcv::ocat(R = 8))
+  normal_check <- check_model(model, check = "qq", residual_type = "normal")
+
+  expect_message(check_model(model, check = "qq"), "Showing a Q-Q plot")
+  out <- suppressMessages(check_model(model, check = "qq"))
+  expect_identical(out$QQ, normal_check$QQ)
+  expect_true(attr(out, "detrend"))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_no_error(plot(out))
+
+  out <- suppressMessages(check_model(model, check = "qq", detrend = FALSE))
+  expect_identical(out$QQ, normal_check$QQ)
+  expect_false(attr(out, "detrend"))
+
+  expect_message(
+    check_model(model, check = "qq", residual_type = "simulated"),
+    "Please try"
+  )
+  out <- suppressMessages(check_model(model, check = "qq", residual_type = "simulated"))
+  expect_null(out$QQ)
+})
+
 test_that("`check_model()` forwards `type`, `detrend`, and `size_title` for `model_fit` objects", {
   skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   data(mtcars)
