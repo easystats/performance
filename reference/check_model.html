@@ -164,7 +164,9 @@ is <code>"simulated"</code>, which uses simulated residuals. These are based on
 randomized quantile residuals. For Gaussian models, the default is
 <code>"normal"</code>, which uses the default residuals from the model. Setting
 <code>residual_type = "normal"</code> for non-Gaussian models will use a half-normal Q-Q
-plot of the absolute value of the standardized deviance residuals.</p></dd>
+plot of the absolute value of the standardized deviance residuals. If
+simulation fails when <code>residual_type</code> is omitted, <code>check_model()</code> uses the
+model residuals for the Q-Q plot when possible.</p></dd>
 
 
 <dt id="arg-show-dots">show_dots<a class="anchor" aria-label="anchor" href="#arg-show-dots"></a></dt>

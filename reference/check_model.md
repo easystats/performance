@@ -106,7 +106,9 @@ check_model(
   the default residuals from the model. Setting
   `residual_type = "normal"` for non-Gaussian models will use a
   half-normal Q-Q plot of the absolute value of the standardized
-  deviance residuals.
+  deviance residuals. If simulation fails when `residual_type` is
+  omitted, `check_model()` uses the model residuals for the Q-Q plot
+  when possible.
 
 - show_dots:
 
