@@ -77,7 +77,9 @@ is \code{"simulated"}, which uses simulated residuals. These are based on
 randomized quantile residuals. For Gaussian models, the default is
 \code{"normal"}, which uses the default residuals from the model. Setting
 \code{residual_type = "normal"} for non-Gaussian models will use a half-normal Q-Q
-plot of the absolute value of the standardized deviance residuals.}
+plot of the absolute value of the standardized deviance residuals. If
+simulation fails when \code{residual_type} is omitted, \code{check_model()} uses the
+model residuals for the Q-Q plot when possible.}
 
 \item{show_dots}{Logical, if \code{TRUE}, will show data points in the plot. Set
 to \code{FALSE} for models with many observations, if generating the plot is too

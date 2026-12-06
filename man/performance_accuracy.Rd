@@ -10,7 +10,8 @@ performance_accuracy(
   k = 5,
   n = 1000,
   ci = 0.95,
-  verbose = TRUE
+  verbose = TRUE,
+  metric = NULL
 )
 }
 \arguments{
@@ -28,31 +29,36 @@ compute the accuracy values.}
 \item{ci}{The level of the confidence interval.}
 
 \item{verbose}{Toggle warnings.}
+
+\item{metric}{Score for linear models. \code{"correlation"} uses Pearson
+correlation, and \code{"r2"} uses held-out R2 with \code{method = "cv"}. The default
+(\code{NULL}) selects Pearson correlation for linear models and AUC for logistic
+models.}
 }
 \value{
-A list with three values: The \code{Accuracy} of the model predictions,
-i.e. the proportion of accurately predicted values from the model, its
-standard error, \code{SE}, and the \code{Method} used to compute the accuracy.
+A list containing the mean score (\code{Accuracy}), its standard deviation
+across resamples (\code{SE}), the interval level and empirical limits
+(\code{CI}, \code{CI_low}, \code{CI_high}), and the score used (\code{Method}).
 }
 \description{
 This function calculates the predictive accuracy of linear
 or logistic regression models.
 }
 \details{
-For linear models, the accuracy is the correlation coefficient
-between the actual and the predicted value of the outcome. For logistic
-regression models, the accuracy corresponds to the AUC-value, calculated with
-the \code{\link[bayestestR:auc]{bayestestR::auc()}}-function.
-
-The accuracy is the mean value of multiple correlation resp. AUC-values,
-which are either computed with cross-validation or non-parametric
-bootstrapping (see argument \code{method}). The standard error is the standard
-deviation of the computed correlation resp. AUC-values.
+With \code{metric = "r2"}, each cross-validation fold uses the sum of
+squared prediction errors and the sum of squared deviations from the
+observed response mean in the test fold. The score is one minus the ratio
+of these sums, so negative held-out R2 is possible. Summaries use folds
+with finite scores. Folds with constant responses have undefined R2.
 }
 \examples{
 model <- lm(mpg ~ wt + cyl, data = mtcars)
 performance_accuracy(model)
+performance_accuracy(model, metric = "r2")
 
 model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 performance_accuracy(model)
+}
+\seealso{
+\code{\link[=performance_cv]{performance_cv()}} for R2 computed from pooled fold predictions.
 }

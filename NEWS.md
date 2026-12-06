@@ -6,6 +6,9 @@
   a `statistic` attribute and degrees of freedom, when applicable, in a `df`
   attribute (#437).
 
+* `performance_accuracy()` can report held-out R2 for linear models with
+  `metric = "r2"` (#364).
+
 * New function `test_clusters()` uses the `matchednull` package to compare a
   selected cluster count with the counts obtained from matched-null data that
   keep the observed margins and approximately the observed correlations. It
@@ -36,6 +39,9 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `check_model()` falls back to model residuals for the default Q-Q plot if
+  it cannot simulate residuals, as with some ordered categorical GAMs (#794).
 
 * `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
   model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
