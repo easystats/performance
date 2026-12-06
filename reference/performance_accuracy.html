@@ -9,7 +9,7 @@ or logistic regression models."><meta property="og:image" content="https://easys
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.26</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.29</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,8 @@ or logistic regression models.</p>
 <span>  k <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">1000</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  metric <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -103,23 +104,31 @@ compute the accuracy values.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Toggle warnings.</p></dd>
 
+
+<dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
+<dd><p>Score for linear models. <code>"correlation"</code> uses Pearson
+correlation, and <code>"r2"</code> uses held-out R2 with <code>method = "cv"</code>. The default
+(<code>NULL</code>) selects Pearson correlation for linear models and AUC for logistic
+models.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with three values: The <code>Accuracy</code> of the model predictions,
-i.e. the proportion of accurately predicted values from the model, its
-standard error, <code>SE</code>, and the <code>Method</code> used to compute the accuracy.</p>
+    <p>A list containing the mean score (<code>Accuracy</code>), its standard deviation
+across resamples (<code>SE</code>), the interval level and empirical limits
+(<code>CI</code>, <code>CI_low</code>, <code>CI_high</code>), and the score used (<code>Method</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For linear models, the accuracy is the correlation coefficient
-between the actual and the predicted value of the outcome. For logistic
-regression models, the accuracy corresponds to the AUC-value, calculated with
-the <code><a href="https://easystats.github.io/bayestestR/reference/area_under_curve.html" class="external-link">bayestestR::auc()</a></code>-function.</p>
-<p>The accuracy is the mean value of multiple correlation resp. AUC-values,
-which are either computed with cross-validation or non-parametric
-bootstrapping (see argument <code>method</code>). The standard error is the standard
-deviation of the computed correlation resp. AUC-values.</p>
+    <p>With <code>metric = "r2"</code>, each cross-validation fold uses the sum of
+squared prediction errors and the sum of squared deviations from the
+observed response mean in the test fold. The score is one minus the ratio
+of these sums, so negative held-out R2 is possible. Summaries use folds
+with finite scores. Folds with constant responses have undefined R2.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="performance_cv.html">performance_cv()</a></code> for R2 computed from pooled fold predictions.</p></div>
     </div>
 
     <div class="section level2">
@@ -130,12 +139,17 @@ deviation of the computed correlation resp. AUC-values.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Accuracy (95% CI): 90.64% [86.07%, 96.97%]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Method: Correlation between observed and predicted</span>
+<span class="r-in"><span><span class="fu">performance_accuracy</span><span class="op">(</span><span class="va">model</span>, metric <span class="op">=</span> <span class="st">"r2"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Accuracy of Model Predictions</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Accuracy (95% CI): 64.80% [50.35%, 83.28%]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Method: Cross-validated R2</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">vs</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">mpg</span>, data <span class="op">=</span> <span class="va">mtcars</span>, family <span class="op">=</span> <span class="st">"binomial"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">performance_accuracy</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Accuracy of Model Predictions</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Accuracy (95% CI): 89.11% [68.89%, 100.00%]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Accuracy (95% CI): 79.83% [62.92%, 100.00%]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Method: Area under Curve</span>
 </code></pre></div>
     </div>

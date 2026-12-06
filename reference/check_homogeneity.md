@@ -37,6 +37,8 @@ check_homogeneity(x, method = "levene", ...)
 
 Invisibly returns the p-value of the test statistics. A p-value \< 0.05
 indicates a significant difference in the variance between the groups.
+The test statistic and degrees of freedom are available in the
+`statistic` and `df` attributes.
 
 ## Details
 

@@ -12,7 +12,8 @@ performance_accuracy(
   k = 5,
   n = 1000,
   ci = 0.95,
-  verbose = TRUE
+  verbose = TRUE,
+  metric = NULL
 )
 ```
 
@@ -45,24 +46,31 @@ performance_accuracy(
 
   Toggle warnings.
 
+- metric:
+
+  Score for linear models. `"correlation"` uses Pearson correlation, and
+  `"r2"` uses held-out R2 with `method = "cv"`. The default (`NULL`)
+  selects Pearson correlation for linear models and AUC for logistic
+  models.
+
 ## Value
 
-A list with three values: The `Accuracy` of the model predictions, i.e.
-the proportion of accurately predicted values from the model, its
-standard error, `SE`, and the `Method` used to compute the accuracy.
+A list containing the mean score (`Accuracy`), its standard deviation
+across resamples (`SE`), the interval level and empirical limits (`CI`,
+`CI_low`, `CI_high`), and the score used (`Method`).
 
 ## Details
 
-For linear models, the accuracy is the correlation coefficient between
-the actual and the predicted value of the outcome. For logistic
-regression models, the accuracy corresponds to the AUC-value, calculated
-with the
-[`bayestestR::auc()`](https://easystats.github.io/bayestestR/reference/area_under_curve.html)-function.
+With `metric = "r2"`, each cross-validation fold uses the sum of squared
+prediction errors and the sum of squared deviations from the observed
+response mean in the test fold. The score is one minus the ratio of
+these sums, so negative held-out R2 is possible. Summaries use folds
+with finite scores. Folds with constant responses have undefined R2.
 
-The accuracy is the mean value of multiple correlation resp. AUC-values,
-which are either computed with cross-validation or non-parametric
-bootstrapping (see argument `method`). The standard error is the
-standard deviation of the computed correlation resp. AUC-values.
+## See also
+
+[`performance_cv()`](https://easystats.github.io/performance/reference/performance_cv.md)
+for R2 computed from pooled fold predictions.
 
 ## Examples
 
@@ -73,11 +81,16 @@ performance_accuracy(model)
 #> 
 #> Accuracy (95% CI): 90.64% [86.07%, 96.97%]
 #> Method: Correlation between observed and predicted
+performance_accuracy(model, metric = "r2")
+#> # Accuracy of Model Predictions
+#> 
+#> Accuracy (95% CI): 64.80% [50.35%, 83.28%]
+#> Method: Cross-validated R2
 
 model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 performance_accuracy(model)
 #> # Accuracy of Model Predictions
 #> 
-#> Accuracy (95% CI): 89.11% [68.89%, 100.00%]
+#> Accuracy (95% CI): 79.83% [62.92%, 100.00%]
 #> Method: Area under Curve
 ```

@@ -86,13 +86,11 @@ m <- suppressWarnings(lme4::glmer(
   data = sleepstudy,
   family = "binomial"
 ))
-#> boundary (singular) fit: see help('isSingular')
 performance_mor(m)
-#> boundary (singular) fit: see help('isSingular')
 #> Median Odds Ratio
 #> 
 #> Group   |   MOR
 #> ---------------
-#> Subject | 14.73
-#> mygrp   |  1.00
+#> Subject | 14.92
+#> mygrp   |  1.37
 ```

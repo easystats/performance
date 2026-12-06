@@ -25,7 +25,8 @@ check_sphericity(x, ...)
 ## Value
 
 Invisibly returns the p-values of the test statistics. A p-value \< 0.05
-indicates a violation of sphericity.
+indicates a violation of sphericity. When tests are performed, the
+`statistic` attribute contains the corresponding test statistics.
 
 ## Examples
 

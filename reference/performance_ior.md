@@ -87,7 +87,6 @@ m <- suppressWarnings(lme4::glmer(
   data = sleepstudy,
   family = "binomial"
 ))
-#> boundary (singular) fit: see help('isSingular')
 performance_ior(m)
 #> boundary (singular) fit: see help('isSingular')
 #> Interval Odds Ratio

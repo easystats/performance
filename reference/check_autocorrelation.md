@@ -42,7 +42,8 @@ check_autocorrelation(x, time = NULL, ...)
 ## Value
 
 Invisibly returns the p-value of the test statistics. A p-value \< 0.05
-indicates autocorrelated residuals.
+indicates autocorrelated residuals. The Durbin-Watson statistic is
+available in the `statistic` attribute.
 
 ## Details
 

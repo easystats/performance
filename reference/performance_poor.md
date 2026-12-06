@@ -88,12 +88,13 @@ m <- suppressWarnings(lme4::glmer(
   family = "binomial"
 ))
 performance_poor(m)
+#> boundary (singular) fit: see help('isSingular')
 #> Proportion of Opposed Odds Ratios
 #> 
-#> Parameter   |   Group |     POOR
-#> --------------------------------
-#> (Intercept) | Subject |     0.20
-#> Days        | Subject |     0.43
-#> (Intercept) |   mygrp | 7.40e-12
-#> Days        |   mygrp |     0.07
+#> Parameter   |   Group | POOR
+#> ----------------------------
+#> (Intercept) | Subject | 0.19
+#> Days        | Subject | 0.43
+#> (Intercept) |   mygrp | 0.00
+#> Days        |   mygrp | 0.00
 ```

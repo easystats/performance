@@ -46,7 +46,8 @@ check_residuals(x, alternative = "two.sided", distribution = "punif", ...)
 
 ## Value
 
-The p-value of the test statistics.
+The p-value of the test. The test statistic is available in the
+`statistic` attribute.
 
 ## Details
 
