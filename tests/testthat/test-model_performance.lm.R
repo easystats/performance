@@ -99,3 +99,32 @@ test_that("model_performance.glm-factor", {
     )
   )
 })
+
+test_that("multivariate performance retains one row and reports residual covariance", {
+  model <- lm(cbind(Response = mpg, disp) ~ wt, data = mtcars, weights = cyl)
+  out <- model_performance(model, metrics = "SIGMA")
+  residuals <- stats::residuals(model) * sqrt(stats::weights(model))
+  expected <- crossprod(residuals) / stats::df.residual(model)
+
+  expect_equal(nrow(out), 1)
+  expect_type(out$Sigma, "double")
+  expect_equal(attr(out, "sigma_covariance"), expected)
+  expect_output(print(out), "Residual covariance")
+  expect_null(attr(model_performance(model, metrics = "RMSE"), "sigma_covariance"))
+})
+
+test_that("residual covariance supports an unnamed response with default metrics", {
+  response <- unname(as.matrix(mtcars[c("mpg", "disp")]))
+  model <- lm(response ~ wt, data = mtcars)
+  out <- model_performance(model)
+
+  expect_equal(nrow(out), 1)
+  expect_equal(
+    attr(out, "sigma_covariance"),
+    crossprod(stats::residuals(model)) / stats::df.residual(model)
+  )
+
+  saturated <- lm(response ~ factor(seq_len(nrow(response))))
+  saturated_out <- suppressWarnings(model_performance(saturated, metrics = c("SIGMA", "RMSE")))
+  expect_null(attr(saturated_out, "sigma_covariance"))
+})
