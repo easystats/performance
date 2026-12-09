@@ -27,7 +27,10 @@
 #' In case of negative binomial models, models with zero-inflation component,
 #' or hurdle models, the results from `check_zeroinflation()` are based on
 #' [`simulate_residuals()`], i.e. `check_zeroinflation(simulate_residuals(model))`
-#' is internally called if necessary.
+#' is internally called if necessary. `simulate_residuals()` does not support
+#' `zeroinfl` and `hurdle` models (package **pscl**). For these models, the
+#' predicted number of zeros is the sum of the predicted probabilities of a zero
+#' count, and no p-value is computed.
 #'
 #' @section Tests based on simulated residuals:
 #' For certain models, resp. model from certain families, tests are based on
@@ -127,14 +130,14 @@ check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, ...) {
   obs.zero <- sum(insight::get_response(x, verbose = FALSE) == 0L)
 
   if (obs.zero == 0) {
-    insight::print_color("Model has no observed zeros in the response variable.
-", "red")
+    insight::print_color("Model has no observed zeros in the response variable.\n", "red")
     return(NULL)
   }
 
   # models from package **pscl** are not supported by DHARMa. The expected
-  # number of zeros is the sum of the predicted probabilities of a zero count
-  pred.zero <- round(sum(stats::predict(x, type = "prob")[, 1]))
+  # number of zeros is the sum of the predicted probabilities of a zero count.
+  # `at = 0:1` avoids a matrix with one column for each count up to `max(y)`
+  pred.zero <- round(sum(stats::predict(x, type = "prob", at = 0:1)[, 1]))
 
   structure(
     class = "check_zi",

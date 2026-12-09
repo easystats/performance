@@ -41,6 +41,9 @@
 #' @section Overdispersion in Negative Binomial or Zero-Inflated Models:
 #' For negative binomial (mixed) models or models with zero-inflation component,
 #' the overdispersion test is based simulated residuals (see [`simulate_residuals()`]).
+#' `simulate_residuals()` does not support `zeroinfl` and `hurdle` models
+#' (package **pscl**). For these models, the test uses the Pearson residuals and
+#' the residual degrees of freedom of the model.
 #'
 #' @section Overdispersion in Quasi-Poisson and Quasi-Binomial Models:
 #' Models with a `quasipoisson` or `quasibinomial` family already estimate a
@@ -331,9 +334,10 @@ check_overdispersion.glm <- function(x, residual_type = NULL, verbose = TRUE, ..
 #' @export
 check_overdispersion.zeroinfl <- function(x, ...) {
   # models from package **pscl** are not supported by DHARMa, so use the
-  # Pearson residuals of the model
+  # Pearson residuals of the model. The residual df of pscl count the theta
+  # parameters of negative binomial models and only rows with positive weights
   zi <- stats::residuals(x, type = "pearson")
-  rdf <- insight::n_obs(x) - length(stats::coef(x))
+  rdf <- stats::df.residual(x)
   chisq <- sum(zi^2, na.rm = TRUE)
 
   out <- list(

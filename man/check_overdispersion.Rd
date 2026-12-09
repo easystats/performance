@@ -68,6 +68,9 @@ For Poisson models, the overdispersion test is based on the code from
 
 For negative binomial (mixed) models or models with zero-inflation component,
 the overdispersion test is based simulated residuals (see \code{\link[=simulate_residuals]{simulate_residuals()}}).
+\code{simulate_residuals()} does not support \code{zeroinfl} and \code{hurdle} models
+(package \strong{pscl}). For these models, the test uses the Pearson residuals and
+the residual degrees of freedom of the model.
 }
 
 \section{Overdispersion in Quasi-Poisson and Quasi-Binomial Models}{
