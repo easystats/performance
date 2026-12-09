@@ -4,8 +4,8 @@
 #' @description `check_zeroinflation()` checks whether count models are
 #' over- or underfitting zeros in the outcome.
 #'
-#' @param x Fitted model of class `merMod`, `glmmTMB`, `glm`, or `glm.nb`
-#' (package **MASS**).
+#' @param x Fitted model of class `merMod`, `glmmTMB`, `glm`, `glm.nb`
+#' (package **MASS**), or `zeroinfl` or `hurdle` (package **pscl**).
 #' @param tolerance The tolerance for the ratio of observed and predicted
 #' zeros to considered as over- or underfitting zeros. A ratio
 #' between 1 +/- `tolerance` is considered as OK, while a ratio
@@ -118,6 +118,37 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
     )
   )
 }
+
+
+#' @rdname check_zeroinflation
+#' @export
+check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, ...) {
+  # observed zeros
+  obs.zero <- sum(insight::get_response(x, verbose = FALSE) == 0L)
+
+  if (obs.zero == 0) {
+    insight::print_color("Model has no observed zeros in the response variable.
+", "red")
+    return(NULL)
+  }
+
+  # models from package **pscl** are not supported by DHARMa. The expected
+  # number of zeros is the sum of the predicted probabilities of a zero count
+  pred.zero <- round(sum(stats::predict(x, type = "prob")[, 1]))
+
+  structure(
+    class = "check_zi",
+    list(
+      predicted.zeros = pred.zero,
+      observed.zeros = obs.zero,
+      ratio = pred.zero / obs.zero,
+      tolerance = tolerance
+    )
+  )
+}
+
+#' @export
+check_zeroinflation.hurdle <- check_zeroinflation.zeroinfl
 
 
 #' @rdname check_zeroinflation

@@ -557,3 +557,20 @@ test_that("check_overdispersion, merMod and negbin handle na.action = na.exclude
   expect_false(is.na(nb_res_excl$chisq_statistic))
   expect_equal(nb_res_excl$chisq_statistic, nb_res_omit$chisq_statistic, tolerance = 1e-6)
 })
+
+test_that("check_overdispersion, pscl zeroinfl and hurdle", {
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  for (m in list(
+    pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists),
+    pscl::hurdle(art ~ fem + mar, data = bioChemists)
+  )) {
+    out <- check_overdispersion(m)
+    expect_s3_class(out, "check_overdisp")
+    chisq <- sum(stats::residuals(m, type = "pearson")^2)
+    rdf <- nrow(bioChemists) - length(stats::coef(m))
+    expect_equal(out$chisq_statistic, chisq, tolerance = 1e-8)
+    expect_equal(out$dispersion_ratio, chisq / rdf, tolerance = 1e-8)
+    expect_identical(out$residual_df, rdf)
+  }
+})

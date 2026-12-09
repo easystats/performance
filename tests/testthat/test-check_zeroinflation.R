@@ -191,3 +191,18 @@ test_that("check_zeroinflation, genpois", {
     ignore_attr = TRUE
   )
 })
+
+test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  m1 <- pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists)
+  m2 <- pscl::hurdle(art ~ fem + mar, data = bioChemists)
+  for (m in list(m1, m2)) {
+    out <- check_zeroinflation(m)
+    expect_s3_class(out, "check_zi")
+    expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
+    expect_identical(out$predicted.zeros, round(sum(stats::predict(m, type = "prob")[, 1])))
+  }
+  # the hurdle model with a binomial zero part reproduces the observed zeros
+  expect_equal(check_zeroinflation(m2)$ratio, 1, tolerance = 1e-2)
+})
