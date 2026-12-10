@@ -3,7 +3,7 @@
 ## Changes
 
 * `r2()` and `model_performance()` for quantile regression models from package
-  *quantreg* (`rq` and `rqs`) report Koenker and Machado's (1999) R1, which
+  *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
   compares the check loss of the model with that of the intercept-only model at
   the same quantile. They previously reported a squared-error R2, which is not
   a quantile regression measure. `rqs` objects give one value per quantile.
