@@ -2,6 +2,13 @@
 
 ## Changes
 
+* `r2()` and `model_performance()` for `svyglm` models no longer report an
+  adjusted R2, because the design degrees of freedom gave invalid values (e.g.,
+  -3.3), and no adjusted R2 is defined for design-based fits. AICc and BIC are
+  omitted, because they have no design-based definition without a maximal model.
+  `Sigma` is the square root of the dispersion once *insight* returns that
+  value for `svyglm` models.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

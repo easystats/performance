@@ -894,13 +894,11 @@ r2.selection <- function(model, ...) {
 
 #' @export
 r2.svyglm <- function(model, ...) {
+  # `model$df.residual` is the design degrees of freedom, not n - p, and no
+  # adjusted R2 is defined for design-based fits, so only R2 is returned
   rsq <- (model$null.deviance - model$deviance) / model$null.deviance
-  rsq.adjust <- 1 - ((1 - rsq) * (model$df.null / model$df.residual))
 
-  out <- list(
-    R2 = c(R2 = rsq),
-    R2_adjusted = c(`adjusted R2` = rsq.adjust)
-  )
+  out <- list(R2 = c(R2 = rsq))
 
   attr(out, "model_type") <- "Survey"
   structure(class = "r2_generic", out)
