@@ -5,7 +5,8 @@
 #'   models for overdispersion (and underdispersion).
 #'
 #' @param x Fitted model of class `merMod`, `glmmTMB`, `glm`, or `glm.nb`
-#'   (package **MASS**), or an object returned by `simulate_residuals()`.
+#'   (package **MASS**), `zeroinfl` or `hurdle` (package **pscl**), or an object
+#'   returned by `simulate_residuals()`.
 #' @param residual_type Character, indicating the type of residuals to be used
 #' for overdispersion tests. For mixed models, the default is `"simulated"`,
 #' which uses simulated residuals. These are based on [`simulate_residuals()`],
@@ -40,6 +41,9 @@
 #' @section Overdispersion in Negative Binomial or Zero-Inflated Models:
 #' For negative binomial (mixed) models or models with zero-inflation component,
 #' the overdispersion test is based simulated residuals (see [`simulate_residuals()`]).
+#' `simulate_residuals()` does not support `zeroinfl` and `hurdle` models
+#' (package **pscl**). For these models, the test uses the Pearson residuals and
+#' the residual degrees of freedom of the model.
 #'
 #' @section Overdispersion in Quasi-Poisson and Quasi-Binomial Models:
 #' Models with a `quasipoisson` or `quasibinomial` family already estimate a
@@ -326,6 +330,30 @@ check_overdispersion.glm <- function(x, residual_type = NULL, verbose = TRUE, ..
 
   out
 }
+
+#' @export
+check_overdispersion.zeroinfl <- function(x, ...) {
+  # models from package **pscl** are not supported by DHARMa, so use the
+  # Pearson residuals of the model. The residual df of pscl count the theta
+  # parameters of negative binomial models and only rows with positive weights
+  zi <- stats::residuals(x, type = "pearson")
+  rdf <- stats::df.residual(x)
+  chisq <- sum(zi^2, na.rm = TRUE)
+
+  out <- list(
+    chisq_statistic = chisq,
+    dispersion_ratio = chisq / rdf,
+    residual_df = rdf,
+    p_value = stats::pchisq(chisq, df = rdf, lower.tail = FALSE)
+  )
+
+  class(out) <- c("check_overdisp", "see_check_overdisp")
+  attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  out
+}
+
+#' @export
+check_overdispersion.hurdle <- check_overdispersion.zeroinfl
 
 #' @export
 check_overdispersion.fixest <- check_overdispersion.glm

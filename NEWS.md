@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
+  `hurdle` models from package *pscl* (#825).
+
 * Model assumption checks that return p-values now expose the test statistics in
   a `statistic` attribute and degrees of freedom, when applicable, in a `df`
   attribute (#437).

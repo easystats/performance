@@ -191,3 +191,31 @@ test_that("check_zeroinflation, genpois", {
     ignore_attr = TRUE
   )
 })
+
+test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  m1 <- pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists)
+  m2 <- pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists, dist = "negbin")
+  m3 <- pscl::hurdle(art ~ fem + mar, data = bioChemists)
+
+  # expected zeros of zero-inflated models: sum of p + (1 - p) * f(0)
+  out <- check_zeroinflation(m1)
+  expect_s3_class(out, "check_zi")
+  expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
+  p_zero <- stats::predict(m1, type = "zero")
+  mu <- stats::predict(m1, type = "count")
+  expect_identical(out$predicted.zeros, round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu))))
+
+  out <- check_zeroinflation(m2)
+  p_zero <- stats::predict(m2, type = "zero")
+  mu <- stats::predict(m2, type = "count")
+  f_zero <- stats::dnbinom(0, size = m2$theta, mu = mu)
+  expect_identical(out$predicted.zeros, round(sum(p_zero + (1 - p_zero) * f_zero)))
+
+  # a binomial zero part with an intercept reproduces the observed zeros
+  out <- check_zeroinflation(m3)
+  expect_s3_class(out, "check_zi")
+  expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
+  expect_equal(out$ratio, 1, tolerance = 1e-2)
+})

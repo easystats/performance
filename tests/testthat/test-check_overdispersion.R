@@ -566,3 +566,38 @@ test_that("check_overdispersion, merMod and negbin handle na.action = na.exclude
   expect_false(is.na(nb_res_excl$chisq_statistic))
   expect_equal(nb_res_excl$chisq_statistic, nb_res_omit$chisq_statistic, tolerance = 1e-6)
 })
+
+test_that("check_overdispersion, pscl zeroinfl and hurdle", {
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  m_zip <- pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists)
+  for (m in list(
+    m_zip,
+    pscl::zeroinfl(art ~ fem + mar | fem, data = bioChemists, dist = "negbin"),
+    pscl::hurdle(art ~ fem + mar, data = bioChemists),
+    pscl::hurdle(art ~ fem + mar, data = bioChemists, dist = "negbin")
+  )) {
+    out <- check_overdispersion(m)
+    expect_s3_class(out, "check_overdisp")
+    chisq <- sum(stats::residuals(m, type = "pearson")^2)
+    # the residual df count the theta parameter of negative binomial models
+    rdf <- stats::df.residual(m)
+    expect_identical(out$residual_df, rdf)
+    expect_equal(out$chisq_statistic, chisq, tolerance = 1e-8)
+    expect_equal(out$dispersion_ratio, chisq / rdf, tolerance = 1e-8)
+    expect_equal(out$p_value, stats::pchisq(chisq, rdf, lower.tail = FALSE), tolerance = 1e-8)
+  }
+
+  # same Pearson test as for the zero-inflated Poisson model fitted with glmmTMB
+  skip_if_not_installed("glmmTMB")
+  m_tmb <- glmmTMB::glmmTMB(
+    art ~ fem + mar,
+    ziformula = ~fem,
+    family = poisson,
+    data = bioChemists
+  )
+  out <- check_overdispersion(m_zip)
+  out_tmb <- check_overdispersion(m_tmb, residual_type = "normal")
+  expect_equal(out$chisq_statistic, out_tmb$chisq_statistic, tolerance = 1e-4)
+  expect_identical(out$residual_df, out_tmb$residual_df)
+})

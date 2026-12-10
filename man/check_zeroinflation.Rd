@@ -3,6 +3,7 @@
 \name{check_zeroinflation}
 \alias{check_zeroinflation}
 \alias{check_zeroinflation.default}
+\alias{check_zeroinflation.zeroinfl}
 \alias{check_zeroinflation.performance_simres}
 \title{Check for zero-inflation in count models}
 \usage{
@@ -10,11 +11,13 @@ check_zeroinflation(x, ...)
 
 \method{check_zeroinflation}{default}(x, tolerance = 0.05, ...)
 
+\method{check_zeroinflation}{zeroinfl}(x, tolerance = 0.1, ...)
+
 \method{check_zeroinflation}{performance_simres}(x, tolerance = 0.1, alternative = "two.sided", ...)
 }
 \arguments{
-\item{x}{Fitted model of class \code{merMod}, \code{glmmTMB}, \code{glm}, or \code{glm.nb}
-(package \strong{MASS}).}
+\item{x}{Fitted model of class \code{merMod}, \code{glmmTMB}, \code{glm}, \code{glm.nb}
+(package \strong{MASS}), or \code{zeroinfl} or \code{hurdle} (package \strong{pscl}).}
 
 \item{...}{Arguments passed down to \code{\link[=simulate_residuals]{simulate_residuals()}}. This only applies
 for models with zero-inflation component, or for models of class \code{glmmTMB}
@@ -45,7 +48,10 @@ negative binomial or zero-inflated models.
 In case of negative binomial models, models with zero-inflation component,
 or hurdle models, the results from \code{check_zeroinflation()} are based on
 \code{\link[=simulate_residuals]{simulate_residuals()}}, i.e. \code{check_zeroinflation(simulate_residuals(model))}
-is internally called if necessary.
+is internally called if necessary. \code{simulate_residuals()} does not support
+\code{zeroinfl} and \code{hurdle} models (package \strong{pscl}). For these models, the
+predicted number of zeros is the sum of the predicted probabilities of a zero
+count, and no p-value is computed.
 }
 \section{Tests based on simulated residuals}{
 

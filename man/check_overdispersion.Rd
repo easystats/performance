@@ -14,7 +14,8 @@ check_overdispersion(x, ...)
 }
 \arguments{
 \item{x}{Fitted model of class \code{merMod}, \code{glmmTMB}, \code{glm}, or \code{glm.nb}
-(package \strong{MASS}), or an object returned by \code{simulate_residuals()}.}
+(package \strong{MASS}), \code{zeroinfl} or \code{hurdle} (package \strong{pscl}), or an object
+returned by \code{simulate_residuals()}.}
 
 \item{...}{Arguments passed down to \code{\link[=simulate_residuals]{simulate_residuals()}}. This only applies
 for models with zero-inflation component, or for models of class \code{glmmTMB}
@@ -67,6 +68,9 @@ For Poisson models, the overdispersion test is based on the code from
 
 For negative binomial (mixed) models or models with zero-inflation component,
 the overdispersion test is based simulated residuals (see \code{\link[=simulate_residuals]{simulate_residuals()}}).
+\code{simulate_residuals()} does not support \code{zeroinfl} and \code{hurdle} models
+(package \strong{pscl}). For these models, the test uses the Pearson residuals and
+the residual degrees of freedom of the model.
 }
 
 \section{Overdispersion in Quasi-Poisson and Quasi-Binomial Models}{
