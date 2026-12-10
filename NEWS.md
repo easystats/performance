@@ -43,6 +43,10 @@
 * `check_model()` falls back to model residuals for the default Q-Q plot if
   it cannot simulate residuals, as with some ordered categorical GAMs (#794).
 
+* `print()` for `check_heteroscedasticity()` results of non-Gaussian `glm()`
+  and `glmmTMB` models no longer fails. These results have no test, and
+  `print()` now says to use `plot()`.
+
 * `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
   model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
   (falling back to deviances only for quasi-families), fixing incorrect results

@@ -137,6 +137,15 @@ check_heteroscedasticity.glm <- check_heteroscedasticity.glmmTMB
 
 #' @export
 print.check_heteroscedasticity <- function(x, ...) {
+  # no formal test available, only plots
+  if (is.na(x)) {
+    insight::print_color(
+      "No test available for this model family. Please use `plot()`.\n",
+      "yellow"
+    )
+    return(invisible(x))
+  }
+
   if (x < 0.05) {
     insight::print_color(
       sprintf(

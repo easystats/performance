@@ -92,3 +92,12 @@ test_that("check_heteroskedasticity, same result in any units of the response", 
   p_gls100 <- as.vector(check_heteroscedasticity(nlme::gls(y100 ~ x, data = d)))
   expect_equal(p_gls100, p_gls, tolerance = 1e-6)
 })
+
+test_that("check_heteroskedasticity, print for models without a test", {
+  m <- glm(count ~ spray, data = InsectSprays, family = poisson)
+  out <- suppressMessages(check_heteroscedasticity(m))
+  expect_identical(
+    capture.output(print(out)),
+    "No test available for this model family. Please use `plot()`."
+  )
+})
