@@ -40,6 +40,9 @@
 
 ## Bug fixes
 
+* `plot()` for `check_overdispersion()` results no longer fails when the test
+  did not use simulated residuals, for example for Poisson `glm()` models.
+
 * `check_model()` falls back to model residuals for the default Q-Q plot if
   it cannot simulate residuals, as with some ordered categorical GAMs (#794).
 

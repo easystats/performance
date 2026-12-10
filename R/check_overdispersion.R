@@ -124,7 +124,7 @@ plot.check_overdisp <- function(x, ...) {
   }
 
   # detect residual type
-  residual_type <- ifelse(isTRUE(attr(x, "simulated")), "simulated", NULL)
+  residual_type <- if (isTRUE(attr(x, "simulated"))) "simulated" else NULL
 
   if (!is.null(model)) {
     x <- .model_diagnostic_overdispersion(model, residual_type = residual_type, ...)
