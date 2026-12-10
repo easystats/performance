@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `check_outliers()` computes row-wise maxima without looping over rows, which
+  makes the `"zscore"`, `"zscore_robust"`, `"iqr"`, `"ci"`, `"eti"` and `"hdi"`
+  methods 5 to 30 times faster on data frames with many rows.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

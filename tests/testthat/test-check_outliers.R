@@ -503,3 +503,22 @@ test_that("check_outliers with psych", {
   out <- check_outliers(pc, threshold = 0.02)
   expect_equal(which(as.numeric(out) == 1), c(3, 5, 6, 8))
 })
+
+
+test_that("check_outliers row-wise distances handle missing values", {
+  d <- data.frame(
+    a = c(1, 2, 3, 4, 50, NA, 3, 2),
+    b = c(2, 1, 4, 3, 2, NA, NA, 90)
+  )
+  z <- performance:::.check_outliers_zscore(d, robust = FALSE)$data_zscore
+  zs <- abs(scale(d))
+  expected <- suppressWarnings(apply(zs, 1, max, na.rm = TRUE))
+  expected[is.na(zs[, 1]) & is.na(zs[, 2])] <- NA
+  expect_equal(z$Distance_Zscore, expected, ignore_attr = TRUE)
+  expect_true(is.na(z$Outlier_Zscore[6]))
+
+  i <- performance:::.check_outliers_iqr(d)$data_iqr
+  expect_true(is.na(i$Outlier_IQR[6]))
+  expect_equal(i$Outlier_IQR[c(5, 8)], c(1, 1))
+  expect_equal(performance:::.row_max(d[0, ]), numeric(0))
+})
