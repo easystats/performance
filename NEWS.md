@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `check_predictions()` supports models fit with *parsnip* by checking the
+  underlying model. For `multinom_reg()` with the *nnet* engine, it fails with
+  the error that `simulate()` is not available for `multinom` models
+  (easystats/easystats#452).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

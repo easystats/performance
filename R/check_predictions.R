@@ -370,6 +370,13 @@ check_predictions.lme <- function(model = NULL, ...) {
 }
 
 
+# `parsnip` model fits wrap the underlying model in `$fit`
+#' @export
+check_predictions.model_fit <- function(model = NULL, ...) {
+  check_predictions(model$fit, ...)
+}
+
+
 # pp-check functions -------------------------------------
 
 pp_check.lm <- function(

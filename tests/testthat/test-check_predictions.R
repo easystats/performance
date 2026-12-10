@@ -440,3 +440,29 @@ test_that("check_predictions, RT-choice models keep RT predictions only (mocked)
     expect_equal(out$y, observed$rt)
   }
 })
+
+test_that("check_predictions unwraps parsnip model fits", {
+  skip_if_not_installed("parsnip")
+  data(mtcars)
+  fit <- parsnip::fit(
+    parsnip::set_engine(parsnip::linear_reg(), "lm"),
+    mpg ~ disp,
+    data = mtcars
+  )
+  set.seed(99)
+  out <- check_predictions(fit)
+  set.seed(99)
+  expected <- check_predictions(lm(mpg ~ disp, data = mtcars))
+  expect_equal(as.data.frame(out), as.data.frame(expected), ignore_attr = TRUE)
+})
+
+test_that("check_predictions errors for multinom models, also via parsnip", {
+  skip_if_not_installed("parsnip")
+  skip_if_not_installed("nnet")
+  fit <- parsnip::fit(
+    parsnip::set_engine(parsnip::multinom_reg(), "nnet"),
+    Species ~ Sepal.Length,
+    data = iris
+  )
+  expect_error(check_predictions(fit), "class `multinom`", fixed = TRUE)
+})
