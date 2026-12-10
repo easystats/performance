@@ -199,6 +199,39 @@ r2.lm_robust <- function(model, ...) {
 }
 
 
+# Koenker & Machado (1999), R1 = 1 - V_hat / V_tilde, where V_hat is the
+# minimized check loss of the model and V_tilde the check loss of the
+# intercept-only model at the same tau. `rho` stores the minimized loss. For
+# `rqs` objects, there is one value per tau.
+#' @export
+r2.rq <- function(model, ...) {
+  rho_null <- .safe({
+    null_call <- stats::update(model, . ~ 1, evaluate = FALSE)
+    # `quantreg` may not be attached
+    null_call[[1]] <- quote(quantreg::rq)
+    eval(null_call, envir = environment(stats::formula(model)))$rho
+  })
+  if (is.null(rho_null)) {
+    insight::format_warning("Could not fit the intercept-only quantile regression model.")
+    return(NULL)
+  }
+  r1 <- 1 - model$rho / rho_null
+  tau <- model$tau
+  if (length(r1) == 1L) {
+    names(r1) <- "R1 (Koenker-Machado)"
+  } else {
+    names(r1) <- paste0("R1 (Koenker-Machado, tau = ", tau, ")")
+  }
+  out <- list(R1 = r1)
+  attr(out, "model_type") <- "Quantile"
+  class(out) <- c("r2_pseudo", class(out))
+  out
+}
+
+#' @export
+r2.rqs <- r2.rq
+
+
 #' @export
 r2.ols <- function(model, ...) {
   out <- list(R2 = model$stats["R2"])
