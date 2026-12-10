@@ -2,6 +2,13 @@
 
 ## Changes
 
+* `r2_nagelkerke()` and `r2()` for `DirichletRegModel` models use an
+  intercept-only null model for all components (requires a version of *insight*
+  with `null_model()` support for these models). They return `NULL` with a
+  warning when the null log-likelihood is non-negative, which is the usual case
+  for Dirichlet models because the log-likelihood is a log density. Use
+  `r2_coxsnell()` instead (#683).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

@@ -64,11 +64,42 @@ test_that("r2_nagelkerke, multinom, correct base-model with NA", {
   expect_equal(out1$R2, out2$R2, tolerance = 1e-4, ignore_attr = TRUE)
 })
 
-test_that("r2_nagelkerke.DirichletRegModel dispatches to r2_nagelkerke.clm, not r2_coxsnell.clm", {
-  expect_identical(
+test_that("r2_nagelkerke.DirichletRegModel does not dispatch to r2_coxsnell.clm", {
+  expect_false(identical(
     utils::getS3method("r2_nagelkerke", "DirichletRegModel"),
-    utils::getS3method("r2_nagelkerke", "clm")
+    utils::getS3method("r2_coxsnell", "clm")
+  ))
+})
+
+test_that("R2 for DirichletRegModel uses an intercept-only null model", {
+  skip_if_not_installed("DirichletReg")
+  # needs `insight::null_model()` support for DirichletRegModel
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m_common <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_alt <- DirichletReg::DirichReg(Y ~ depth | depth, ArcticLake, model = "alternative")
+  m_null <- DirichletReg::DirichReg(Y ~ 1, ArcticLake, model = "common")
+  m_null_alt <- DirichletReg::DirichReg(Y ~ 1 | depth, ArcticLake, model = "alternative")
+  skip_if(
+    !isTRUE(all.equal(
+      as.numeric(logLik(insight::null_model(m_common))),
+      as.numeric(logLik(m_null)),
+      tolerance = 1e-4
+    ))
   )
+
+  # Cox & Snell's R2 by hand, from the log-likelihood of the null model
+  n <- nrow(ArcticLake)
+  expected_common <- 1 - exp(-2 * (as.numeric(logLik(m_common)) - as.numeric(logLik(m_null))) / n)
+  expected_alt <- 1 - exp(-2 * (as.numeric(logLik(m_alt)) - as.numeric(logLik(m_null_alt))) / n)
+  expect_equal(as.numeric(r2_coxsnell(m_common)), expected_common, tolerance = 1e-4)
+  expect_equal(as.numeric(r2_coxsnell(m_alt)), expected_alt, tolerance = 1e-4)
+
+  # the log-likelihood of Dirichlet models is a log density and positive here,
+  # so Nagelkerke's R2 is not defined
+  expect_warning(expect_null(r2_nagelkerke(m_common)), "non-negative")
+  expect_warning(expect_null(r2_nagelkerke(m_alt)), "non-negative")
+  expect_warning(expect_null(r2(m_common)), "non-negative")
 })
 
 test_that("r2_nagelkerke.glm uses log-likelihood for Poisson and glm.nb", {

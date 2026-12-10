@@ -921,7 +921,11 @@ r2.vgam <- r2.vglm
 
 #' @export
 r2.DirichletRegModel <- function(model, ...) {
-  out <- list(R2_Nagelkerke = r2_nagelkerke(model))
+  r2_nag <- r2_nagelkerke(model, ...)
+  if (is.null(r2_nag)) {
+    return(NULL)
+  }
+  out <- list(R2_Nagelkerke = r2_nag)
   names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
   class(out) <- c("r2_pseudo", class(out))
   out

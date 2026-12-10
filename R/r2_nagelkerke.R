@@ -292,7 +292,22 @@ r2_nagelkerke.censReg <- r2_nagelkerke.clm
 r2_nagelkerke.truncreg <- r2_nagelkerke.clm
 
 #' @export
-r2_nagelkerke.DirichletRegModel <- r2_nagelkerke.clm
+r2_nagelkerke.DirichletRegModel <- function(model, verbose = TRUE, ...) {
+  # the log-likelihood is a log density, which is mostly positive for
+  # Dirichlet models. Nagelkerke's rescaling is then undefined, which
+  # `.r2_nagelkerke_from_loglik()` checks.
+  l_full <- insight::get_loglikelihood(model)
+  l_base <- insight::get_loglikelihood(insight::null_model(model))
+  n <- attr(l_full, "nobs")
+  if (is.null(n)) {
+    n <- insight::n_obs(model)
+  }
+  out <- .r2_nagelkerke_from_loglik(as.numeric(l_full), as.numeric(l_base), n, verbose = verbose)
+  if (!is.null(out)) {
+    names(out) <- "Nagelkerke's R2"
+  }
+  out
+}
 
 
 # Nagelkerke's R2 based on LogLik stored in model object ----------------
