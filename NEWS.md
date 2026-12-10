@@ -2,9 +2,10 @@
 
 ## Changes
 
-* `test_vuong()` and `test_performance(test = "vuong")` give an informative
-  error for mixed models. Vuong's test assumes independent observations, and
-  it previously failed with an error from `CompQuadForm::imhof()` (#186).
+* `test_vuong()` gives an informative error for mixed models. Vuong's test
+  assumes independent observations, and it previously failed with an error from
+  `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
+  models, it skips Vuong's test and reports the Bayes factor only (#186).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
