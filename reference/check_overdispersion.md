@@ -20,7 +20,8 @@ check_overdispersion(x, alternative = "two.sided", ...)
 - x:
 
   Fitted model of class `merMod`, `glmmTMB`, `glm`, or `glm.nb` (package
-  **MASS**), or an object returned by
+  **MASS**), `zeroinfl` or `hurdle` (package **pscl**), or an object
+  returned by
   [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md).
 
 - ...:
@@ -83,6 +84,10 @@ For Poisson models, the overdispersion test is based on the code from
 For negative binomial (mixed) models or models with zero-inflation
 component, the overdispersion test is based simulated residuals (see
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)).
+[`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
+does not support `zeroinfl` and `hurdle` models (package **pscl**). For
+these models, the test uses the Pearson residuals and the residual
+degrees of freedom of the model.
 
 ## Overdispersion in Quasi-Poisson and Quasi-Binomial Models
 

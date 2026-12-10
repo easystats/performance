@@ -9,7 +9,7 @@ over- or underfitting zeros in the outcome."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,9 @@ over- or underfitting zeros in the outcome.</p>
 <span><span class="co"># Default S3 method</span></span>
 <span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.05</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'zeroinfl'</span></span>
+<span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'performance_simres'</span></span>
 <span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.1</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -77,8 +80,8 @@ over- or underfitting zeros in the outcome.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Fitted model of class <code>merMod</code>, <code>glmmTMB</code>, <code>glm</code>, or <code>glm.nb</code>
-(package <strong>MASS</strong>).</p></dd>
+<dd><p>Fitted model of class <code>merMod</code>, <code>glmmTMB</code>, <code>glm</code>, <code>glm.nb</code>
+(package <strong>MASS</strong>), or <code>zeroinfl</code> or <code>hurdle</code> (package <strong>pscl</strong>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -113,7 +116,10 @@ negative binomial or zero-inflated models.</p>
 <p>In case of negative binomial models, models with zero-inflation component,
 or hurdle models, the results from <code>check_zeroinflation()</code> are based on
 <code><a href="simulate_residuals.html">simulate_residuals()</a></code>, i.e. <code>check_zeroinflation(simulate_residuals(model))</code>
-is internally called if necessary.</p>
+is internally called if necessary. <code><a href="simulate_residuals.html">simulate_residuals()</a></code> does not support
+<code>zeroinfl</code> and <code>hurdle</code> models (package <strong>pscl</strong>). For these models, the
+predicted number of zeros is the sum of the predicted probabilities of a zero
+count, and no p-value is computed.</p>
     </div>
     <div class="section level2">
     <h2 id="tests-based-on-simulated-residuals">Tests based on simulated residuals<a class="anchor" aria-label="anchor" href="#tests-based-on-simulated-residuals"></a></h2>

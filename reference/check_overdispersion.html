@@ -9,7 +9,7 @@ models for overdispersion (and underdispersion)."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.29</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.32</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,8 @@ models for overdispersion (and underdispersion).</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>Fitted model of class <code>merMod</code>, <code>glmmTMB</code>, <code>glm</code>, or <code>glm.nb</code>
-(package <strong>MASS</strong>), or an object returned by <code><a href="simulate_residuals.html">simulate_residuals()</a></code>.</p></dd>
+(package <strong>MASS</strong>), <code>zeroinfl</code> or <code>hurdle</code> (package <strong>pscl</strong>), or an object
+returned by <code><a href="simulate_residuals.html">simulate_residuals()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -141,7 +142,10 @@ indicates either overdispersion or underdispersion (the first being more common)
 
 
 <p>For negative binomial (mixed) models or models with zero-inflation component,
-the overdispersion test is based simulated residuals (see <code><a href="simulate_residuals.html">simulate_residuals()</a></code>).</p>
+the overdispersion test is based simulated residuals (see <code><a href="simulate_residuals.html">simulate_residuals()</a></code>).
+<code><a href="simulate_residuals.html">simulate_residuals()</a></code> does not support <code>zeroinfl</code> and <code>hurdle</code> models
+(package <strong>pscl</strong>). For these models, the test uses the Pearson residuals and
+the residual degrees of freedom of the model.</p>
     </div>
     <div class="section level2">
     <h2 id="overdispersion-in-quasi-poisson-and-quasi-binomial-models">Overdispersion in Quasi-Poisson and Quasi-Binomial Models<a class="anchor" aria-label="anchor" href="#overdispersion-in-quasi-poisson-and-quasi-binomial-models"></a></h2>

@@ -11,6 +11,9 @@ check_zeroinflation(x, ...)
 # Default S3 method
 check_zeroinflation(x, tolerance = 0.05, ...)
 
+# S3 method for class 'zeroinfl'
+check_zeroinflation(x, tolerance = 0.1, ...)
+
 # S3 method for class 'performance_simres'
 check_zeroinflation(x, tolerance = 0.1, alternative = "two.sided", ...)
 ```
@@ -19,8 +22,8 @@ check_zeroinflation(x, tolerance = 0.1, alternative = "two.sided", ...)
 
 - x:
 
-  Fitted model of class `merMod`, `glmmTMB`, `glm`, or `glm.nb` (package
-  **MASS**).
+  Fitted model of class `merMod`, `glmmTMB`, `glm`, `glm.nb` (package
+  **MASS**), or `zeroinfl` or `hurdle` (package **pscl**).
 
 - ...:
 
@@ -59,6 +62,10 @@ are based on
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md),
 i.e. `check_zeroinflation(simulate_residuals(model))` is internally
 called if necessary.
+[`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
+does not support `zeroinfl` and `hurdle` models (package **pscl**). For
+these models, the predicted number of zeros is the sum of the predicted
+probabilities of a zero count, and no p-value is computed.
 
 ## Tests based on simulated residuals
 
