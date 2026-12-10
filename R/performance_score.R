@@ -259,6 +259,8 @@ print.performance_score <- function(x, ...) {
     } else if (all(inherits(model, c("stanreg", "lmerMod"), which = TRUE)) > 0) {
       insight::check_if_installed("rstanarm")
       pred <- colMeans(rstanarm::posterior_predict(model))
+    } else if (inherits(model, "lrm")) {
+      pred <- .fitted_response(model)
     } else {
       pred <- stats::predict(model, type = "response")
     },

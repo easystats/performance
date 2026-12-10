@@ -134,7 +134,7 @@ binned_residuals <- function(
     c("deviance", "pearson", "response")
   )
 
-  fitted_values <- .fitted_rows(stats::fitted(model), model)
+  fitted_values <- .fitted_rows(.fitted_response(model), model)
   mf <- insight::get_data(model, verbose = FALSE)
 
   if (is.null(term)) {
