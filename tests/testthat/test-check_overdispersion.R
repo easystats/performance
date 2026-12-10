@@ -1,3 +1,12 @@
+# Pearson residuals of a Poisson glm(), so this test does not need DHARMa
+test_that("check_overdispersion, plot without simulated residuals", {
+  skip_if_not_installed("see", minimum_version = "0.9.1")
+  m <- glm(count ~ spray, data = InsectSprays, family = poisson)
+  out <- check_overdispersion(m, residual_type = "normal")
+  expect_false(isTRUE(attr(out, "simulated")))
+  expect_s3_class(plot(out), "ggplot")
+})
+
 skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
 
 test_that("check_overdispersion, glmmTMB-poisson", {
