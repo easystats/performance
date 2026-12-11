@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `check_model()` supports `lavaan` models. It reports Mardia's tests of
+  multivariate normality, multivariate outliers (Mahalanobis distance), and
+  standardized residual covariances (#128).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
