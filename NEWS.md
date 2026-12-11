@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `r2()` for non-mixed *glmmTMB* models with a dispersion model warns that the
+  effects of the dispersion model are ignored (#435).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
