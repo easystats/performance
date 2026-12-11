@@ -4,6 +4,7 @@
 \alias{check_collinearity}
 \alias{multicollinearity}
 \alias{check_collinearity.default}
+\alias{check_collinearity.glmgee}
 \alias{check_collinearity.glmmTMB}
 \alias{check_concurvity}
 \title{Check for multicollinearity of model terms}
@@ -13,6 +14,8 @@ check_collinearity(x, ...)
 multicollinearity(x, ...)
 
 \method{check_collinearity}{default}(x, ci = 0.95, verbose = TRUE, ...)
+
+\method{check_collinearity}{glmgee}(x, ci = 0.95, vcov = "robust", verbose = TRUE, ...)
 
 \method{check_collinearity}{glmmTMB}(x, component = "all", ci = 0.95, verbose = TRUE, ...)
 
@@ -28,6 +31,14 @@ possible, also to \code{model.matrix()} - however, it also should work without
 \item{ci}{Confidence Interval (CI) level for VIF and tolerance values.}
 
 \item{verbose}{Toggle off warnings or messages.}
+
+\item{vcov}{Only for models of class \code{glmgee} (package \emph{glmtoolbox}). The
+type of variance-covariance matrix used to compute the VIFs. Can be
+\code{"robust"} (default), \code{"df-adjusted"}, \code{"model"}, \code{"bias-corrected"} or
+\code{"jackknife"}, see \code{\link[insight:get_varcov]{insight::get_varcov()}}. The VIFs of a \code{glm} match
+the model-based matrix (\code{"model"}). The robust (sandwich) matrix also
+depends on the residual variation and the working correlation, so the VIFs
+can differ from the VIFs of an equivalent \code{glm}.}
 
 \item{component}{For models with zero-inflation component, multicollinearity
 can be checked for the conditional model (count component, \code{component = "conditional"} or \code{component = "count"}), zero-inflation component
