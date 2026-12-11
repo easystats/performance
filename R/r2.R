@@ -39,8 +39,9 @@
 #'
 #' @seealso
 #' [`r2_bayes()`], [`r2_coxsnell()`], [`r2_kullback()`], [`r2_loo()`],
-#' [`r2_mcfadden()`], [`r2_nagelkerke()`], [`r2_nakagawa()`], [`r2_tjur()`],
-#' [`r2_xu()`], [`r2_zeroinflated()`], and [`r2_mlm()`].
+#' [`r2_mcfadden()`], [`r2_multilevel()`], [`r2_nagelkerke()`],
+#' [`r2_nakagawa()`], [`r2_tjur()`], [`r2_xu()`], [`r2_zeroinflated()`], and
+#' [`r2_mlm()`].
 #'
 #' @examplesIf require("lme4")
 #' # Pseudo r-quared for GLM
