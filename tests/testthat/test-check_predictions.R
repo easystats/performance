@@ -440,3 +440,14 @@ test_that("check_predictions, RT-choice models keep RT predictions only (mocked)
     expect_equal(out$y, observed$rt)
   }
 })
+
+test_that("check_predictions() gives an informative error for nlme::lme, #499", {
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("lme4")
+  m <- nlme::lme(
+    Reaction ~ Days,
+    random = ~ Days | Subject,
+    data = lme4::sleepstudy
+  )
+  expect_error(check_predictions(m), regex = "does currently not work")
+})
