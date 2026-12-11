@@ -37,5 +37,5 @@ test_that("item_difficulty, maximum value", {
 
 test_that("item_difficulty, maximum value", {
   x <- data.frame(a = rep(NA, 5), b = 1:5, c = c(1:4, 6))
-  expect_error(item_difficulty(x, maximum_value = "a"))
+  expect_error(item_difficulty(x, maximum_value = "a"), regexp = "maximum value")
 })

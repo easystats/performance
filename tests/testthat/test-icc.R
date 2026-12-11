@@ -3,7 +3,7 @@ skip_on_cran()
 
 test_that("icc-1", {
   m0 <- lm(Sepal.Length ~ Petal.Length, data = iris)
-  expect_warning(expect_null(icc(m0)))
+  expect_warning(expect_null(icc(m0)), regexp = "random effects")
 })
 
 test_that("icc-2", {
@@ -160,7 +160,7 @@ test_that("icc, glmmTMB 1.1.9+", {
       start = list(theta = 3),
       control = glmmTMB::glmmTMBControl(rank_check = "adjust")
     )
-  })
+  }, regexp = "dropping columns")
   expect_equal(
     icc(mod_TMB),
     data.frame(

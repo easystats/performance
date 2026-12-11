@@ -87,7 +87,7 @@ test_that("test_likelihoodratio - lme4 OLS", {
 })
 
 test_that("test_likelihoodratio - lme4 REML", {
-  expect_warning(t3 <- test_lrt(m1, m2, m3, estimator = "REML"))
+  expect_warning(t3 <- test_lrt(m1, m2, m3, estimator = "REML"), regexp = "probably inaccurate")
   expect_equal(attributes(t3)$estimator, "reml")
   expect_equal(t3$Chi2, c(NA, 89.32933, 2.85635), tolerance = 1e-3)
   expect_equal(t3$p, c(NA, 0, 0.09101), tolerance = 1e-3)
