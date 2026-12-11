@@ -852,6 +852,20 @@ r2.mmclogit <- function(model, ...) {
 
 
 #' @export
+r2.earth <- function(model, ...) {
+  if (NCOL(model$residuals) > 1) {
+    insight::format_error("Models with more than one response are not supported.")
+  }
+  out <- list(
+    R2 = c(R2 = as.numeric(model$rsq)),
+    R2_GCV = c(`GCV R2` = as.numeric(model$grsq))
+  )
+  attr(out, "model_type") <- "Multivariate Adaptive Regression Splines"
+  structure(class = "r2_generic", out)
+}
+
+
+#' @export
 r2.Arima <- function(model, ...) {
   if (requireNamespace("forecast", quietly = TRUE)) {
     list(
