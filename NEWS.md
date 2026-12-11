@@ -45,6 +45,10 @@
 
 ## Bug fixes
 
+* `performance_pcp()` returns `NULL` for binomial models with a proportion
+  response instead of a meaningless percentage. `model_performance()` omits `PCP`
+  for these models.
+
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 
