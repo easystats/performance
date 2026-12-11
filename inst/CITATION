@@ -1,3 +1,5 @@
+citation(auto = meta)
+
 bibentry(
   "Article",
   title = "{performance}: An {R} Package for Assessment, Comparison and Testing of Statistical Models",
