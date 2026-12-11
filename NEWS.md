@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `check_normality()` supports `stanreg` and `brmsfit` models. It tests the
+  residuals based on the posterior mean of the predictions (#354). Before,
+  `check_normality()` failed for `brmsfit` objects.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
