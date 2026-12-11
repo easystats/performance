@@ -2,6 +2,11 @@
 
 ## Changes
 
+* New function `performance_classification()` computes accuracy, Cohen's Kappa,
+  sensitivity, specificity, predictive values, F1 and related indices from the
+  confusion matrix of predicted and observed classes, or for binary models
+  (#350).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
