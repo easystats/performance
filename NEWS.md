@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
+  its confidence interval for nested models, computed from the F-statistic with
+  *effectsize* (#197).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
