@@ -2,6 +2,14 @@
 
 ## Changes
 
+* `r2()`, `model_performance()`, and `check_model()` support GAMMs from
+  `gamm4::gamm4()` and `mgcv::gamm()` (#198). `r2()` returns conditional and
+  marginal R2 from the predictions of the whole model, including smooth terms
+  and random effects. Previously, `r2()` returned an R2 from the fixed part
+  only, which was negative for some models with random effects. `check_model()`
+  uses the mixed model component and omits the smooth terms from the random
+  effects plot.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

@@ -25,6 +25,13 @@
 #'   - Beta or ordered Beta: [Ferrari's R2][r2_ferrari]
 #'   - Models with zero-inflation: [R2 for zero-inflated models][r2_zeroinflated]
 #'   - Mixed models: [Nakagawa's R2][r2_nakagawa]
+#'   - GAMMs from *gamm4* and *mgcv* (`gamm4::gamm4()`, `mgcv::gamm()`):
+#'     conditional and marginal R2 computed from the predictions of the whole
+#'     model, including smooth terms and random effects. The conditional R2 is
+#'     the variance of the conditional predictions divided by the sum of this
+#'     variance and the variance of the conditional residuals. The marginal R2
+#'     uses the variance of the marginal predictions in the numerator. For models
+#'     without random effects, the R2 of the fitted values is returned.
 #'   - Bayesian models: [R2 bayes][r2_bayes]
 #'   - Additional model families from package *glmmTMB* that are not mentioned
 #'     above (like `nbinom1`, `compois`, `betabinomial` etc.) default to
