@@ -41,6 +41,12 @@
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
 
+## New functions
+
+* New function `r2_prediction()` calculates R2 from predicted and observed values.
+  It gives the same value for models with and without an intercept term in
+  the formula (#491).
+
 ## Bug fixes
 
 * `plot()` for `check_overdispersion()` results no longer fails when the test
