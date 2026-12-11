@@ -100,3 +100,25 @@ test_that("check_model() for lavaan models: groups, missing data, ordered data",
   m <- cfa_model(d, ordered = paste0("x", 1:3))
   expect_error(check_model(m), "does not support")
 })
+
+test_that("check_model() uses sample covariances for lavaan residuals", {
+  d <- lavaan::HolzingerSwineford1939
+  x <- d[, paste0("x", 1:9)]
+  m <- cfa_model(NULL, sample.cov = stats::cov(x), sample.nobs = nrow(x))
+  out <- check_model(m, check = "residuals")
+  expect_named(out, "RESIDUALS")
+  reference <- lavaan::lavResiduals(m, type = "cor.bentler", zstat = TRUE, summary = FALSE)
+  expect_equal(out$RESIDUALS$z, reference$cov.z[lower.tri(reference$cov.z)])
+  expect_error(check_model(m, check = "outliers"), "Raw observations")
+
+  groups <- split(x, d$school)
+  grouped <- cfa_model(
+    NULL,
+    sample.cov = lapply(groups, stats::cov),
+    sample.nobs = vapply(groups, nrow, integer(1))
+  )
+  out <- check_model(grouped, check = "residuals")
+  expect_identical(unique(out$RESIDUALS$Group), names(groups))
+  expect_identical(nrow(out$RESIDUALS), 72L)
+  expect_error(check_model(grouped, check = "multivariate_normality"), "Raw observations")
+})

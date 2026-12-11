@@ -70,6 +70,8 @@ whose covariance the model does not reproduce.
 Models with ordered (categorical) indicators are not supported, because
 Mahalanobis distances of ordinal data are not meaningful. Observations with
 missing values are dropped for the first two checks.
+Multivariate normality and outlier checks require raw observations. For
+models fitted from sample covariances, use \code{check = "residuals"}.
 }
 
 \examples{

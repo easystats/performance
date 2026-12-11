@@ -40,6 +40,8 @@
 #' Models with ordered (categorical) indicators are not supported, because
 #' Mahalanobis distances of ordinal data are not meaningful. Observations with
 #' missing values are dropped for the first two checks.
+#' Multivariate normality and outlier checks require raw observations. For
+#' models fitted from sample covariances, use `check = "residuals"`.
 #'
 #' @return A list of class `check_model_lavaan` with the data frames
 #' `MULTIVARIATE_NORMALITY`, `OUTLIERS`, and `RESIDUALS` (only for the
@@ -81,24 +83,32 @@ check_model.lavaan <- function(
     )
   }
 
-  # observed data, one matrix per group
-  group_data <- lavaan::lavInspect(model, "data")
-  if (!is.list(group_data)) {
-    group_data <- list(group_data)
-  }
   group_names <- lavaan::lavInspect(model, "group.label")
-  if (length(group_names) != length(group_data)) {
-    group_names <- as.character(seq_along(group_data))
-  }
-  names(group_data) <- group_names
-  case_idx <- lavaan::lavInspect(model, "case.idx")
-  if (!is.list(case_idx)) {
-    case_idx <- list(case_idx)
+  n_groups <- lavaan::lavInspect(model, "ngroups")
+  if (length(group_names) != n_groups) {
+    group_names <- as.character(seq_len(n_groups))
   }
 
   out <- list()
 
   if (any(c("multivariate_normality", "outliers") %in% check)) {
+    case_idx <- lavaan::lavInspect(model, "case.idx")
+    if (!is.list(case_idx)) {
+      case_idx <- list(case_idx)
+    }
+    if (!any(lengths(case_idx))) {
+      insight::format_error(
+        "Raw observations are required for multivariate normality and outlier checks.",
+        "For models fitted from sample covariances, use `check = \"residuals\"`."
+      )
+    }
+
+    group_data <- lavaan::lavInspect(model, "data")
+    if (!is.list(group_data)) {
+      group_data <- list(group_data)
+    }
+    names(group_data) <- group_names
+
     complete <- Map(
       function(x, idx) {
         keep <- stats::complete.cases(x)
