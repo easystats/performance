@@ -2,6 +2,9 @@
 
 ## Changes
 
+* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
+  model is below tolerance thresholds (equivalence test) (#614).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
