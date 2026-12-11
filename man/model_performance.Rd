@@ -14,7 +14,10 @@ performance(model, ...)
 
 \item{...}{Arguments passed to or from other methods, resp. for
 \code{compare_performance()}, one or multiple model objects (also of
-different classes).}
+different classes). Methods that compute regression indices accept the
+argument \code{metrics}. In addition to a character vector of metric names,
+\code{metrics} can be a named list that contains functions, see section
+"Custom metrics".}
 }
 \value{
 A data frame (with one row) and one column per "index" (see \code{metrics}).
@@ -36,9 +39,24 @@ returns the "corrected" AIC and BIC value on the original scale. To get back
 to the original scale, the likelihood of the model is multiplied by the
 Jacobian/derivative of the transformation.
 }
+\section{Custom metrics}{
+
+\code{metrics} can be a list. Unnamed character elements are metric names that
+the method for the model class computes. Named elements that are functions
+are called with the model as only argument. Each function must return a
+single value, or a named vector or one-row data frame, which adds one column
+per element. For a single value, the list name is the column name.
+}
+
 \examples{
 model <- lm(mpg ~ wt + cyl, data = mtcars)
 model_performance(model)
+
+# add custom metrics
+model_performance(
+  model,
+  metrics = list("R2", N = insight::n_obs, Sigma = insight::get_sigma)
+)
 
 model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 model_performance(model)
