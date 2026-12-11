@@ -75,3 +75,37 @@ test_that("performance_cv, loo refits mixed models instead of using hat values",
   out <- performance_cv(m, method = "loo", verbose = FALSE)
   expect_equal(out$MSE, loo_refit, tolerance = 1e-6)
 })
+
+test_that("performance_cv() supports glm models with held-out deviance (#413)", {
+  set.seed(123)
+  d <- data.frame(x = rnorm(200))
+  d$count <- rpois(200, exp(0.5 * d$x))
+  d$bin <- factor(rbinom(200, 1, plogis(d$x)), labels = c("no", "yes"))
+
+  m <- glm(count ~ x, data = d, family = poisson())
+  out <- performance_cv(m, method = "k_fold", k = 5)
+  expect_named(out, c("MSE", "RMSE", "Deviance"))
+  expect_true(all(is.finite(unlist(out))))
+  # k-fold deviance is close to the mean in-sample deviance
+  expect_equal(out$Deviance, deviance(m) / nobs(m), tolerance = 0.3)
+  expect_error(performance_cv(m, metrics = "R2"), "not yet supported")
+
+  m2 <- glm(bin ~ x, data = d, family = binomial())
+  out2 <- performance_cv(m2, method = "k_fold", k = 5, metrics = c("deviance", "RMSE"))
+  expect_named(out2, c("RMSE", "Deviance"))
+  expect_equal(out2$Deviance, deviance(m2) / nobs(m2), tolerance = 0.3)
+
+  out3 <- performance_cv(m2, method = "k_fold", k = 5, stack = FALSE, metrics = "Deviance")
+  expect_named(out3, c("Deviance", "Deviance_SE"))
+
+  # holdout and external data
+  expect_named(performance_cv(m, metrics = "Deviance"), "Deviance")
+  expect_named(performance_cv(m, data = d, metrics = "Deviance"), "Deviance")
+
+  # exact: held-out deviance on the training data equals the mean deviance
+  expect_equal(
+    performance_cv(m, data = d, metrics = "Deviance")$Deviance,
+    deviance(m) / nobs(m),
+    ignore_attr = TRUE
+  )
+})
