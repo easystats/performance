@@ -516,6 +516,11 @@ r2.glmmTMB <- function(model, ci = NULL, tolerance = 1e-5, verbose = TRUE, ...) 
   # retrieve information about model
   info <- insight::model_info(model, verbose = FALSE)
 
+  # R2 is not unique for models with a dispersion model (#435)
+  if (verbose && !is.null(insight::find_predictors(model, component = "dispersion", flatten = TRUE))) {
+    insight::format_warning("Effects of dispersion model are ignored.")
+  }
+
   # all zero-inflated models use the default method
   if (info$is_zero_inflated) {
     return(r2_zeroinflated(model))
