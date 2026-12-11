@@ -2,6 +2,8 @@
 
 ## Changes
 
+* `citation("performance")` returns an entry for the package in addition to the entry for the JOSS paper (easystats/easystats#319).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
