@@ -2,6 +2,13 @@
 
 ## Changes
 
+* `simulate_residuals()`, `check_residuals()`, and `check_model()` support `gamlss`
+  models. Responses are simulated from the fitted distribution of the family
+  (#513).
+
+* `check_outliers()` supports `gamlss` models. It applies z-scores to the
+  quantile residuals, because Cook's distance is not available (#513).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

@@ -76,8 +76,52 @@ simulate_residuals <- function(x, iterations = 250, ...) {
   # extracting the residuals from it because the object contains important stuff
   # in it that we'll want to pass onto other functions later, such as passing
   # the fitted model into check_model().
-  out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
+  if (inherits(x, "gamlss")) {
+    out <- .simulate_residuals_gamlss(x, iterations = iterations, ...)
+  } else {
+    out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
+  }
   class(out) <- c("performance_simres", "see_performance_simres", class(out))
+  out
+}
+
+
+# gamlss models are not supported by DHARMa. Simulate responses from the
+# distribution of the fitted family, using the r-function of the family (like
+# `rNO()` or `rBCT()`) with the fitted distribution parameters of each row.
+.simulate_residuals_gamlss <- function(x, iterations = 250, seed = 123, ...) {
+  insight::check_if_installed("gamlss")
+  insight::check_if_installed("gamlss.dist")
+
+  family_name <- x$family[1]
+  r_function <- tryCatch(
+    get(paste0("r", family_name), envir = asNamespace("gamlss.dist")),
+    error = function(e) NULL
+  )
+  if (is.null(r_function)) {
+    insight::format_error(
+      paste0("Cannot simulate responses for `gamlss` family `", family_name, "`.")
+    )
+  }
+
+  fitted_parameters <- gamlss::predictAll(x, type = "response", data = insight::get_data(x, verbose = FALSE))
+  observed <- as.numeric(fitted_parameters$y)
+  parameters <- fitted_parameters[x$parameters]
+  n_obs <- length(observed)
+
+  simulated <- vapply(seq_len(iterations), function(i) {
+    do.call(r_function, c(list(n = n_obs), parameters))
+  }, numeric(n_obs))
+
+  out <- DHARMa::createDHARMa(
+    simulatedResponse = simulated,
+    observedResponse = observed,
+    fittedPredictedResponse = as.numeric(stats::fitted(x)),
+    integerResponse = identical(x$type, "Discrete"),
+    seed = seed,
+    ...
+  )
+  out$fittedModel <- x
   out
 }
 
