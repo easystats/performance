@@ -52,6 +52,8 @@ list below:
 \item Models with zero-inflation: \link[=r2_zeroinflated]{R2 for zero-inflated models}
 \item Mixed models: \link[=r2_nakagawa]{Nakagawa's R2}
 \item Bayesian models: \link[=r2_bayes]{R2 bayes}
+\item Models from package \emph{spaMM}: Nakagawa's R2 for Gaussian mixed models with
+random intercepts, else the pseudo-R2 from \code{\link[spaMM:pseudoR2]{spaMM::pseudoR2()}}.
 \item Additional model families from package \emph{glmmTMB} that are not mentioned
 above (like \code{nbinom1}, \code{compois}, \code{betabinomial} etc.) default to
 \link[=r2_mcfadden]{McFadden's R2}.

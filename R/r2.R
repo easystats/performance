@@ -26,6 +26,8 @@
 #'   - Models with zero-inflation: [R2 for zero-inflated models][r2_zeroinflated]
 #'   - Mixed models: [Nakagawa's R2][r2_nakagawa]
 #'   - Bayesian models: [R2 bayes][r2_bayes]
+#'   - Models from package *spaMM*: Nakagawa's R2 for Gaussian mixed models with
+#'     random intercepts, else the pseudo-R2 from [`spaMM::pseudoR2()`].
 #'   - Additional model families from package *glmmTMB* that are not mentioned
 #'     above (like `nbinom1`, `compois`, `betabinomial` etc.) default to
 #'     [McFadden's R2][r2_mcfadden].
