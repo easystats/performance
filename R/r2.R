@@ -633,6 +633,14 @@ r2.sem <- function(model, ...) {
 }
 
 
+# spaMM models ------------------------
+
+#' @export
+r2.HLfit <- function(model, ...) {
+  .r2_spamm(model)
+}
+
+
 # Bayes R2 ------------------------
 
 #' @export

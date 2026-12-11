@@ -161,6 +161,7 @@ Suggests:
     rstanarm,
     rstantools,
     sandwich,
+    spaMM,
     see (>= 0.13.0),
     survey,
     survival,
