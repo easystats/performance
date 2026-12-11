@@ -544,7 +544,15 @@ test_performance.ListLavaan <- function(
 
 
 .test_performance_init <- function(objects, include_formula = FALSE) {
-  model_names <- insight::model_name(objects, include_formula = include_formula)
+  # GAMMs (`gamm4`, `gamm`) are lists of two models and have two model names
+  model_names <- vapply(
+    objects,
+    function(i) {
+      nm <- insight::model_name(i, include_formula = include_formula)
+      if (length(nm) == 1L) nm else class(i)[1]
+    },
+    character(1)
+  )
   out <- data.frame(
     Name = names(objects),
     Model = model_names,
