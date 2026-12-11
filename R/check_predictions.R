@@ -423,6 +423,12 @@ pp_check.lm <- function(
     })
   }
 
+  # some models (e.g. sdmTMB) return a matrix from `simulate()`
+  if (is.matrix(out)) {
+    out <- as.data.frame(out)
+    colnames(out) <- paste0("sim_", seq_len(ncol(out)))
+  }
+
   # validation check, for mixed models, where re.form = NULL (default) might fail
   out <- .check_re_formula(out, object, iterations, re_formula, verbose, ...)
 

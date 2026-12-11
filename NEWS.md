@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `check_predictions()` and `check_model()` work for *sdmTMB* models, and
+  `check_overdispersion()` supports them using simulated residuals (#800).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
