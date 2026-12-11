@@ -43,6 +43,10 @@
 
 ## Bug fixes
 
+* `check_outliers()` assigns Cook's distances to the correct rows when a model
+  skips rows or reorders them, for example with `subset` or zero weights
+  (#981).
+
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 
