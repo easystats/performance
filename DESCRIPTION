@@ -108,6 +108,8 @@ Suggests:
     discovr,
     effectsize,
     estimatr,
+    fable,
+    fabletools,
     fixest,
     flextable,
     forecast,
@@ -165,6 +167,7 @@ Suggests:
     survey,
     survival,
     testthat (>= 3.2.1),
+    tsibble,
     tweedie,
     VGAM,
     withr (>= 3.0.0)
