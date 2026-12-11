@@ -2,6 +2,16 @@
 
 ## Changes
 
+* Improved support for `mmrm` models from package *mmrm* and `geeglm` models
+  from package *geepack* (#650). For `mmrm` models, `model_performance()` and
+  `performance_aicc()` report the corrected AIC, `check_normality()` and the
+  Q-Q, normality and homogeneity panels of `check_model()` use normalized
+  residuals, `check_convergence()` reads the optimizer exit code, and
+  `check_outliers()` defaults to `"zscore_robust"`. For Gaussian `geeglm`
+  models, `check_normality()` tests Pearson residuals, `check_model()` adds the
+  homogeneity of variance panel, and `check_outliers()` defaults to
+  `"zscore_robust"`.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

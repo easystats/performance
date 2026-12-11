@@ -300,6 +300,9 @@ model_performance.DirichletRegModel <- model_performance.lm
 model_performance.flexsurvreg <- model_performance.lm
 
 #' @export
+model_performance.mmrm <- model_performance.lm
+
+#' @export
 model_performance.hurdle <- model_performance.lm
 
 #' @export

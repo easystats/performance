@@ -1857,7 +1857,13 @@ check_outliers.fixest_multi <- function(
 
 
 #' @export
-check_outliers.geeglm <- check_outliers.gls
+check_outliers.geeglm <- function(x, method = "zscore_robust", ...) {
+  check_outliers.gls(x, method = method, ...)
+}
+
+
+#' @export
+check_outliers.mmrm <- check_outliers.geeglm
 
 
 #' @export

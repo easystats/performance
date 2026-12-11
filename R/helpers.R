@@ -119,3 +119,20 @@
     )
   }
 }
+
+
+# standardized residuals for models for which `rstandard()` is not available:
+# for `mmrm`, residuals are transformed by the Cholesky factor of the
+# estimated covariance matrix, so they are uncorrelated with unit variance
+# (see `?mmrm::residuals.mmrm`). For `geeglm`, Pearson residuals are divided by
+# the square root of the estimated scale parameter.
+.standardized_residuals <- function(model) {
+  if (inherits(model, "mmrm")) {
+    as.numeric(stats::residuals(model, type = "normalized"))
+  } else if (inherits(model, "geeglm")) {
+    as.numeric(stats::residuals(model, type = "pearson")) /
+      sqrt(model$geese$gamma[[1]])
+  } else {
+    stats::rstandard(model)
+  }
+}
