@@ -143,6 +143,18 @@ observations, which usually corresponds to a lower threshold (i.e., more
 outliers are detected). This only works for frequentist models. For Bayesian
 models, see \code{pareto}.
 
+For structural equation models from package \strong{lavaan}, the generalized
+Cook's distance (Pek & MacCallum, 2011) is computed with
+\code{influence.SEM::genCookDist()}. The model is refit once per row, leaving
+out that row, and the distance is the quadratic form of the change in all
+estimated parameters, weighted by the inverse of their asymptotic
+covariance matrix. Computation time grows with the number of observations.
+The distance is not divided by the number of parameters, so the default
+threshold is \code{p * qf(0.5, p, n - p)}. Rows where the refit fails or does
+not converge get a missing distance and are not counted as outliers by
+this method. Only models with a single group and a single level are
+supported. Row numbers refer to the observations used to fit the model.
+
 For models from package \strong{glmmTMB}, Cook's distance is computed for the
 fixed effects of the conditional model by refitting the model once per
 row, leaving out that row (by giving it a weight of zero, so that terms
@@ -421,6 +433,9 @@ of Experimental Social Psychology}, 74, 150-156.
 \item Nieuwenhuis, R., te Grotenhuis, M., and Pelzer, B. (2012). influence.ME:
 Tools for detecting influential data in mixed effects models. \emph{The R
 Journal}, \emph{4}(2), 38-47. \doi{10.32614/RJ-2012-011}
+\item Pek, J., and MacCallum, R. C. (2011). Sensitivity analysis in structural
+equation models: Cases and their influence. \emph{Multivariate Behavioral
+Research}, \emph{46}(2), 202-228. \doi{10.1080/00273171.2011.561068}
 \item Liu, F. T., Ting, K. M., and Zhou, Z. H. (2008, December). Isolation forest.
 In 2008 Eighth IEEE International Conference on Data Mining (pp. 413-422).
 IEEE.
