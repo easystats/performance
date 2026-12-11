@@ -34,6 +34,8 @@
     res_ <- stats::residuals(model)
   } else if (inherits(model, "geeglm")) {
     res_ <- stats::residuals(model, type = "pearson")
+  } else if (inherits(model, "Arima")) {
+    res_ <- .arima_standardized_residuals(model)
   } else if (inherits(model, "glmmTMB")) {
     res_ <- stats::residuals(model, type = "deviance")
   } else if (inherits(model, "glm")) {
@@ -75,6 +77,10 @@
     fitted_ <- stats::qnorm((stats::ppoints(length(res_)) + 1) / 2)
   } else {
     fitted_ <- stats::fitted(model)
+    # `stats::arima()` models have no fitted values
+    if (is.null(fitted_) && inherits(model, "Arima")) {
+      fitted_ <- seq_along(res_)
+    }
   }
 
   # validation check, sometimes either residuals or fitted can contain NA, see #488
@@ -490,6 +496,9 @@
   ncv <- tryCatch(
     {
       fitted_values <- stats::fitted(model)
+      if (is.null(fitted_values)) {
+        stop("no fitted values", call. = FALSE)
+      }
       data.frame(
         x = as.numeric(fitted_values),
         y = as.numeric(stats::residuals(model))
@@ -544,6 +553,8 @@
       } else {
         r_pearson
       }
+    } else if (inherits(model, "Arima")) {
+      .arima_standardized_residuals(model)
     } else if (inherits(model, "glm")) {
       ## TODO: check if we can / should use deviance residuals (as for QQ plots) here as well?
       stats::rstandard(model, type = "pearson")
@@ -566,7 +577,7 @@
   }
 
   fitted_values <- stats::fitted(model)
-  if (.has_constant_fitted(model, fitted_values)) {
+  if (is.null(fitted_values) || .has_constant_fitted(model, fitted_values)) {
     return(NULL)
   }
 
