@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `compare_performance()` orders columns with
+  `insight::standardize_column_order()`. This needs a version of *insight* that
+  has the method for `compare_performance` objects (#502).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
