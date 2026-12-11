@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `check_zeroinflation()` gets a `weighted` argument that weights observed and
+  predicted zero counts by the prior weights of the model (#475).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and

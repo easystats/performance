@@ -9,7 +9,7 @@
 \usage{
 check_zeroinflation(x, ...)
 
-\method{check_zeroinflation}{default}(x, tolerance = 0.05, ...)
+\method{check_zeroinflation}{default}(x, tolerance = 0.05, weighted = FALSE, ...)
 
 \method{check_zeroinflation}{zeroinfl}(x, tolerance = 0.1, ...)
 
@@ -27,6 +27,11 @@ from \code{nbinom1} or \code{nbinom2} family.}
 zeros to considered as over- or underfitting zeros. A ratio
 between 1 +/- \code{tolerance} is considered as OK, while a ratio
 beyond or below this threshold would indicate over- or underfitting.}
+
+\item{weighted}{Logical. If \code{TRUE}, observed and predicted zero counts are
+weighted by the prior weights of the model (e.g., the \code{weights} argument
+of \code{\link[=glm]{glm()}}). Only used for models that are not checked with simulated
+residuals. Defaults to \code{FALSE}, which ignores weights.}
 
 \item{alternative}{A character string specifying the alternative hypothesis.
 Can be one of \code{"two.sided"}, \code{"less"}, or \code{"greater"}.}

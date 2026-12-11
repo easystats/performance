@@ -219,3 +219,14 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
   expect_equal(out$ratio, 1, tolerance = 1e-2)
 })
+
+test_that("check_zeroinflation() can weight zero counts, #475", {
+  set.seed(1)
+  d <- data.frame(y = rpois(100, 2), x = rnorm(100), w = runif(100, 1, 5))
+  m <- glm(y ~ x, family = poisson, data = d, weights = w)
+  unweighted <- check_zeroinflation(m)
+  weighted <- check_zeroinflation(m, weighted = TRUE)
+  expect_equal(unweighted$observed.zeros, sum(d$y == 0))
+  expect_equal(weighted$observed.zeros, sum(d$w * (d$y == 0)))
+  expect_equal(weighted$predicted.zeros, round(sum(d$w * dpois(0, fitted(m)))))
+})
