@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
+  mean deviance of the held-out observations (#413).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and

@@ -12,8 +12,12 @@
 #'   whether holdout (`"holdout"`, aka train-test), k-fold (`"k_fold"`), or
 #'   leave-one-out (`"loo"`). If `data` is supplied, this argument is ignored.
 #' @param metrics Can be `"all"`, `"common"` or a character vector of metrics to
-#'   be computed (some of `"MSE"`, `"RMSE"`, `"R2"`). `"common"` will compute R2
-#'   and RMSE.
+#'   be computed (some of `"MSE"`, `"RMSE"`, `"R2"`, `"Deviance"`). `"common"`
+#'   will compute R2 and RMSE. `"Deviance"` is the mean deviance of the
+#'   held-out observations. It is available for `glm` models, which also
+#'   support `"MSE"` and `"RMSE"` on the response scale. For `glm` models,
+#'   `"all"` returns `"MSE"`, `"RMSE"`, and `"Deviance"`, and `"R2"` is not
+#'   available.
 #' @param prop If `method = "holdout"`, what proportion of the sample to hold
 #'   out as the test sample?
 #' @param k If `method = "k_fold"`, the number of folds to use.
@@ -47,16 +51,29 @@ performance_cv <- function(
   ...
 ) {
   # 1. Parse and standardize requested metrics
-  if (all(metrics == "all")) {
-    metrics <- c("MSE", "RMSE", "R2")
-  } else if (all(metrics == "common")) {
-    metrics <- c("RMSE", "R2")
+  is_glm <- inherits(model, "glm")
+  is_nongaussian <- is_glm && !.is_gaussian_family(model)
+  # glm models with non-Gaussian families have no R2 on the response scale
+  supported <- if (is_nongaussian) {
+    c("MSE", "RMSE", "Deviance")
+  } else if (is_glm) {
+    c("MSE", "RMSE", "R2", "Deviance")
   } else {
-    metrics <- toupper(metrics)
+    c("MSE", "RMSE", "R2")
+  }
+  if (all(metrics == "all")) {
+    metrics <- setdiff(supported, if (!is_nongaussian && is_glm) "Deviance")
+  } else if (all(metrics == "common")) {
+    metrics <- intersect(c("RMSE", "R2"), supported)
+    if (is_nongaussian) metrics <- c(metrics, "Deviance")
+  } else {
+    metrics <- supported[match(tolower(metrics), tolower(supported))] |>
+      stats::setNames(metrics)
   }
 
   # Warn user about requested metrics that aren't implemented yet
-  missing_metrics <- setdiff(metrics, c("MSE", "RMSE", "R2"))
+  missing_metrics <- names(metrics)[is.na(metrics)]
+  metrics <- unname(metrics)
   if (length(missing_metrics)) {
     insight::format_error(
       paste0(
@@ -84,8 +101,23 @@ performance_cv <- function(
   info <- insight::model_info(model, verbose = verbose)
   out <- NULL
 
-  if (!info$is_linear) {
-    insight::format_error("Only linear models currently supported.")
+  if (!info$is_linear && !is_glm) {
+    insight::format_error("Only linear models and generalized linear models (`glm`) currently supported.")
+  }
+  use_deviance <- "Deviance" %in% metrics
+  # binary factor responses of glm models are coded 0/1 (first level = 0)
+  to_num <- function(y) y
+  if (is_nongaussian) {
+    if (length(resp.name) != 1 || !resp.name %in% colnames(model_data)) {
+      insight::format_error(
+        "`glm` models need a response that is a single column of the model data."
+      )
+    }
+    resp_ref <- model_data[[resp.name]]
+    if (is.factor(resp_ref)) {
+      resp_ref <- levels(resp_ref)[1]
+      to_num <- function(y) if (is.factor(y)) as.numeric(y != resp_ref) else y
+    }
   }
 
   # 4. Core CV logic (currently restricted to linear models)
@@ -93,7 +125,7 @@ performance_cv <- function(
   if (!is.null(data)) {
     method <- "holdout"
     stack <- TRUE # Stacking is implicit for a single test set
-    test_resp <- data[, resp.name]
+    test_resp <- to_num(data[, resp.name])
     test_pred <- insight::get_predicted(model, ci = NULL, data = data)
     test_resd <- test_resp - test_pred
 
@@ -108,7 +140,7 @@ performance_cv <- function(
 
     # Re-fit model on training data and predict on the holdout (test) data
     model_upd <- stats::update(model, data = model_data[train_i, ])
-    test_resp <- model_data[-train_i, resp.name]
+    test_resp <- to_num(model_data[-train_i, resp.name])
     test_pred <- insight::get_predicted(
       model_upd,
       ci = NULL,
@@ -176,6 +208,8 @@ performance_cv <- function(
 
   # Skip aggregation if the fast LOO approximation already computed 'out'
   if (is.null(out)) {
+    test_resp <- if (is.list(test_resp)) lapply(test_resp, to_num) else to_num(test_resp)
+    dev_fun <- if (use_deviance) stats::family(model)$dev.resids
     if (isTRUE(stack)) {
       # Pool all fold predictions/residuals together to calculate one global metric
       test_resp <- unlist(test_resp)
@@ -186,6 +220,9 @@ performance_cv <- function(
       RMSE <- sqrt(MSE)
       R2 <- 1 - MSE / mean((test_resp - mean(test_resp, na.rm = TRUE))^2, na.rm = TRUE)
       out <- data.frame(MSE = MSE, RMSE = RMSE, R2 = R2)
+      if (use_deviance) {
+        out$Deviance <- mean(dev_fun(test_resp, test_pred, rep(1, length(test_resp))))
+      }
     } else {
       # Calculate metrics *within* each fold, then average the results
       test_resd <- mapply(
@@ -212,6 +249,15 @@ performance_cv <- function(
         R2 = mean(R2s),
         R2_SE = stats::sd(R2s)
       )
+      if (use_deviance) {
+        devs <- unlist(Map(
+          function(y, mu) mean(dev_fun(y, mu, rep(1, length(y)))),
+          test_resp,
+          test_pred
+        ))
+        out$Deviance <- mean(devs)
+        out$Deviance_SE <- stats::sd(devs)
+      }
     }
   }
 
@@ -225,6 +271,10 @@ performance_cv <- function(
 
   class(out) <- c("performance_cv", "data.frame")
   out
+}
+
+.is_gaussian_family <- function(model) {
+  identical(stats::family(model)$family, "gaussian")
 }
 
 # The identity e_loo = e / (1 - h) holds only when the fitted values are a
