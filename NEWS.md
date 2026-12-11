@@ -6,6 +6,8 @@
   multivariate normality, multivariate outliers (Mahalanobis distance), and
   standardized residual covariances (#128).
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
