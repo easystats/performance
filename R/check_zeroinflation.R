@@ -10,6 +10,10 @@
 #' zeros to considered as over- or underfitting zeros. A ratio
 #' between 1 +/- `tolerance` is considered as OK, while a ratio
 #' beyond or below this threshold would indicate over- or underfitting.
+#' @param weighted Logical. If `TRUE`, observed and predicted zero counts are
+#'   weighted by the prior weights of the model (e.g., the `weights` argument
+#'   of [`glm()`]). Only used for models that are not checked with simulated
+#'   residuals. Defaults to `FALSE`, which ignores weights.
 #' @param alternative A character string specifying the alternative hypothesis.
 #' Can be one of `"two.sided"`, `"less"`, or `"greater"`.
 #' @param ... Arguments passed down to [`simulate_residuals()`]. This only applies
@@ -73,7 +77,7 @@ check_zeroinflation <- function(x, ...) {
 
 #' @rdname check_zeroinflation
 #' @export
-check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
+check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, ...) {
   # check if we have poisson
   model_info <- insight::model_info(x)
   if (!model_info$is_count) {
@@ -81,7 +85,12 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
   }
 
   # get actual zero of response
-  obs.zero <- sum(insight::get_response(x, verbose = FALSE) == 0L)
+  w <- if (weighted) {
+    insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
+  } else {
+    1
+  }
+  obs.zero <- sum(w * (insight::get_response(x, verbose = FALSE) == 0L))
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -108,7 +117,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
   # get predictions of outcome
   mu <- stats::fitted(x)
   # get predicted zero-counts
-  pred.zero <- round(sum(stats::dpois(x = 0, lambda = mu)))
+  pred.zero <- round(sum(w * stats::dpois(x = 0, lambda = mu)))
 
   # proportion
   structure(
