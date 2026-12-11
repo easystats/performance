@@ -2,6 +2,9 @@
 
 ## Changes
 
+* New function `check_smooth()` checks the basis dimension of the smooth terms
+  of `mgcv::gam()` models with `mgcv::k.check()` (#405).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
