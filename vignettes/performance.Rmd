@@ -1,0 +1,84 @@
+---
+title: "Getting Started with the performance Package"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Getting Started with the performance Package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+options(digits = 2)
+```
+
+The **performance** package provides utilities for assessing the quality of statistical models. It computes indices such as $R^2$, the intraclass correlation coefficient (ICC), and the root mean squared error (RMSE). It checks model assumptions and data properties such as heteroscedasticity, overdispersion, zero-inflation, collinearity, and outliers. It also compares and tests multiple models. The functions support linear models, generalized linear models, mixed-effects models, and Bayesian models.
+
+**performance** is part of the [*easystats*](https://easystats.github.io/easystats/) ecosystem. The package is described in the paper cited at the end of this article.
+
+## Indices of model quality
+
+`model_performance()` returns a set of indices that fits the model class.
+
+```{r}
+library(performance)
+
+model <- lm(mpg ~ wt + cyl, data = mtcars)
+model_performance(model)
+```
+
+The `r2()` function returns the $R^2$ that fits the model. Depending on the model, this is an $R^2$, a pseudo-$R^2$, or a marginal and conditional $R^2$. See `vignette("r2")` for details.
+
+```{r}
+r2(model)
+```
+
+## Checking model assumptions
+
+Each assumption has a dedicated check. For example, `check_heteroscedasticity()` tests for non-constant error variance in a linear model.
+
+```{r}
+check_heteroscedasticity(model)
+```
+
+`check_collinearity()` reports variance inflation factors.
+
+```{r}
+check_collinearity(model)
+```
+
+`check_model()` runs a set of visual checks in one call and detects the model class. It requires the **see** and **patchwork** packages for plotting. See `vignette("check_model")` for details.
+
+```{r, eval=requireNamespace("see", quietly = TRUE) && requireNamespace("patchwork", quietly = TRUE), fig.width=10, fig.height=8}
+check_model(model)
+```
+
+## Comparing models
+
+`compare_performance()` compares the indices of several models in one table.
+
+```{r}
+m1 <- lm(mpg ~ wt, data = mtcars)
+m2 <- lm(mpg ~ wt + cyl, data = mtcars)
+m3 <- lm(mpg ~ wt + cyl + hp, data = mtcars)
+compare_performance(m1, m2, m3)
+```
+
+`test_performance()` tests whether the models differ significantly. See `vignette("compare")` for details.
+
+## Further reading
+
+The [function reference](https://easystats.github.io/performance/reference/index.html) lists all functions. The articles on the website cover assumption checks, outlier detection, residual simulation, and model comparison.
+
+## Citation
+
+Lüdecke, D., Ben-Shachar, M. S., Patil, I., Waggoner, P., & Makowski, D. (2021). performance: An R package for assessment, comparison and testing of statistical models. *Journal of Open Source Software*, *6*(60), 3139. <https://doi.org/10.21105/joss.03139>
