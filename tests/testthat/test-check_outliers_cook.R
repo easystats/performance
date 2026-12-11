@@ -114,3 +114,22 @@ test_that("check_outliers, glmmTMB refits rejected with start values are tried w
   out <- as.data.frame(check_outliers(m, method = "cook"))
   expect_true(all(is.finite(out$Distance_Cook)))
 })
+
+test_that("check_outliers() assigns Cook's distances to the rows of the model (#981)", {
+  m <- suppressWarnings(lm(mpg ~ disp + drat, data = mtcars, subset = 5:32))
+  out <- as.data.frame(suppressWarnings(check_outliers(m, method = "cook")))
+  expect_identical(out$Row, 5:32)
+  expect_equal(out$Distance_Cook, unname(cooks.distance(m)))
+
+  m <- suppressWarnings(lm(mpg ~ disp + drat, data = mtcars, subset = 32:1))
+  out <- as.data.frame(suppressWarnings(check_outliers(m, method = "cook")))
+  expect_identical(out$Row, 32:1)
+  expect_equal(out$Distance_Cook, unname(cooks.distance(m)))
+
+  w <- rep(1, 32)
+  w[3] <- 0
+  m <- lm(mpg ~ disp + drat, data = mtcars, weights = w)
+  out <- as.data.frame(suppressWarnings(check_outliers(m, method = "cook")))
+  expect_identical(out$Row, seq_len(32)[-3])
+  expect_equal(out$Distance_Cook, unname(cooks.distance(m)))
+})

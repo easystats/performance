@@ -494,6 +494,7 @@ check_outliers.default <- function(
 
   # Get data
   my_data <- insight::get_data(x, verbose = FALSE)
+  data_rownames <- rownames(my_data)
 
   # sanity check for date, POSIXt and difftime variables
   if (
@@ -582,6 +583,7 @@ check_outliers.default <- function(
     data_cook <- .check_outliers_cook(
       x,
       threshold = thresholds$cook,
+      data_rownames = data_rownames,
       verbose = verbose
     )$data_cook
 
@@ -2360,7 +2362,7 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 }
 
 
-.check_outliers_cook <- function(x, threshold = NULL, ID.names = NULL, verbose = TRUE) {
+.check_outliers_cook <- function(x, threshold = NULL, ID.names = NULL, data_rownames = NULL, verbose = TRUE) {
   # Compute
   if (inherits(x, "glmmTMB")) {
     # glmmTMB has no hat values, so we compute case-deletion Cook's distance
@@ -2396,9 +2398,10 @@ check_outliers.DHARMa <- check_outliers.performance_simres
       ))
     }
   } else {
-    d <- unname(stats::cooks.distance(x))
+    d <- stats::cooks.distance(x)
   }
-  out <- data.frame(Row = seq_along(d))
+  out <- data.frame(Row = .match_model_rows(d, data_rownames))
+  d <- unname(d)
   out$Distance_Cook <- d
 
   # Filter
@@ -3134,3 +3137,16 @@ check_outliers.rqs <- check_outliers.lmrob
 
 #' @export
 check_outliers.rqss <- check_outliers.lmrob
+
+
+# Row numbers in the data for the observations of a model. Models can skip
+# rows (`subset`, zero weights) or reorder them (`subset = 32:1`). The names of
+# the distances are the row names of the data, so we match by name. Without a
+# unique match for every observation, we use the position.
+.match_model_rows <- function(d, data_rownames) {
+  rows <- match(names(d), data_rownames)
+  if (is.null(names(d)) || is.null(data_rownames) || anyNA(rows) || anyDuplicated(rows)) {
+    return(seq_along(d))
+  }
+  rows
+}
