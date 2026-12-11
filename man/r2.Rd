@@ -39,6 +39,16 @@ or not. Indicates up to which value the convergence result is accepted. When
 \code{r2_nakagawa()} returns a warning, stating that random effect variances
 can't be computed (and thus, the conditional r-squared is \code{NA}),
 decrease the tolerance-level. See also \code{\link[=check_singularity]{check_singularity()}}.}
+
+\item{adjust}{Type of adjusted R2 for linear models (\code{lm}). One of
+\code{"traditional"} (default, also \code{"fisher"}, \code{"ezekiel"}; the adjusted R2 of
+\code{\link[stats:summary.lm]{summary.lm()}}), \code{"olkin-pratt"} (exact Olkin-Pratt
+estimator of the population R2), \code{"pratt"} (Pratt approximation of the
+Olkin-Pratt estimator), \code{"population"} (positive-part Pratt estimator of the
+population R2, also \code{"pratt-positive"}), or \code{"cross-validity"} (Browne
+estimator of the cross-validity R2 based on the positive-part Pratt
+estimator, also \code{"browne"}). See 'Details'. Other models ignore this
+argument.}
 }
 \value{
 Returns a list containing values related to the most appropriate R2
@@ -65,6 +75,20 @@ determination, value for different model objects. Depending on the model,
 R2, pseudo-R2, or marginal / adjusted R2 values are returned.
 }
 \details{
+For linear models, \code{adjust} selects the estimator of the adjusted R2. The
+traditional adjusted R2 (Fisher, Ezekiel) is a biased estimator of
+the population R2. With \eqn{n} observations, \eqn{p} predictors, and the
+observed \eqn{R^2}, the Olkin-Pratt estimator is
+\deqn{1 - \frac{n - 3}{n - p - 1}(1 - R^2)\,
+{}_2F_1\left(1, 1; \frac{n - p + 1}{2}; 1 - R^2\right)}
+The Pratt approximation replaces the hypergeometric function with
+\eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
+estimators are truncated at zero. The cross-validity estimator (Browne,
+1975) estimates the R2 of the model when applied to new data. All
+estimators except \code{"traditional"} return \code{NA} when \code{n - p - 1} is not
+positive. Information criteria are more suitable for model selection than
+any R2 estimator.
+
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
 multiple groups, \code{R2} is a named list with one vector per group.
@@ -84,9 +108,27 @@ r2(model)
 model <- lm(mpg ~ wt + hp, data = mtcars)
 r2(model, ci = 0.95)
 
+# other estimators of the adjusted r-squared
+r2(model, adjust = "olkin-pratt")
+r2(model, adjust = "cross-validity")
+
 model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2(model)
 \dontshow{\}) # examplesIf}
+}
+\references{
+\itemize{
+\item Browne, M. W. (1975). Predictive validity of a linear regression equation.
+British Journal of Mathematical and Statistical Psychology, 28(1), 79-87.
+\doi{10.1111/j.2044-8317.1975.tb00550.x}
+\item Olkin, I., and Pratt, J. W. (1958). Unbiased estimation of certain
+correlation coefficients. The Annals of Mathematical Statistics, 29(1),
+201-211. \doi{10.1214/aoms/1177706717}
+\item Shieh, G. (2008). Improved shrinkage estimation of squared multiple
+correlation coefficient and squared cross-validity coefficient.
+Organizational Research Methods, 11(2), 387-407.
+\doi{10.1177/1094428106292901}
+}
 }
 \seealso{
 \code{\link[=r2_bayes]{r2_bayes()}}, \code{\link[=r2_coxsnell]{r2_coxsnell()}}, \code{\link[=r2_kullback]{r2_kullback()}}, \code{\link[=r2_loo]{r2_loo()}},

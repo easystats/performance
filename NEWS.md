@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `r2()` for linear models gets an `adjust` argument that selects the estimator
+  of the adjusted R2: `"traditional"` (default, unchanged), `"olkin-pratt"`,
+  `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
+  (Browne) (#349).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
