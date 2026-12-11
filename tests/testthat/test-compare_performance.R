@@ -40,7 +40,8 @@ test_that("compare_performance", {
         "RMSE",
         "Sigma"
       )
-    )
+    ),
+    regexp = "When comparing"
   )
 
   skip_on_cran()
@@ -205,7 +206,7 @@ test_that("compare_performance, REML fit", {
   m1 <- lme4::lmer(Petal.Length ~ Sepal.Length + (1 | Species), data = iris)
   m2 <- lme4::lmer(Petal.Length ~ Sepal.Length + Sepal.Width + (1 | Species), data = iris)
   expect_silent(compare_performance(m1, m2))
-  expect_message(compare_performance(m1, m2, estimator = "REML"))
+  expect_message(compare_performance(m1, m2, estimator = "REML"), regexp = "Information criteria")
 })
 
 

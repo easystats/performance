@@ -27,5 +27,5 @@ test_that("model_performance", {
 })
 
 test_that("r2", {
-  expect_error(r2_xu(m1))
+  expect_error(r2_xu(m1), regexp = "only applicable")
 })

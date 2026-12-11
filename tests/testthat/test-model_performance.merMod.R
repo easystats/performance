@@ -96,7 +96,7 @@ test_that("model_performance.merMod AICc", {
     compare_performance(m1, m2, metrics = "AICc", estimator = "REML")$AICc,
     c(177.52804, 182.88598),
     tolerance = 1e-3
-  ))
+  ), regexp = "Information criteria")
   expect_equal(
     model_performance(m1, metrics = "AICc", estimator = "REML")$AICc,
     177.52804,
