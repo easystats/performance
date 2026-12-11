@@ -61,6 +61,7 @@ model <- suppressWarnings(rstanarm::stan_glm(
   refresh = 0,
   show_messages = FALSE
 ))
-r2_loo(model)
+# the Pareto k diagnostics of the 500-iteration model trigger a loo warning
+suppressWarnings(r2_loo(model))
 \dontshow{\}) # examplesIf}
 }
