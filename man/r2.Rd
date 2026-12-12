@@ -3,6 +3,7 @@
 \name{r2}
 \alias{r2}
 \alias{r2.default}
+\alias{r2.lm}
 \alias{r2.mlm}
 \alias{r2.merMod}
 \alias{r2.lavaan}
@@ -11,6 +12,8 @@
 r2(model, ...)
 
 \method{r2}{default}(model, ci = NULL, verbose = TRUE, ...)
+
+\method{r2}{lm}(model, ci = NULL, adjust = "traditional", ...)
 
 \method{r2}{mlm}(model, multivariate = TRUE, ...)
 

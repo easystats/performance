@@ -154,6 +154,7 @@ r2.default <- function(model, ci = NULL, verbose = TRUE, ...) {
 }
 
 
+#' @rdname r2
 #' @export
 r2.lm <- function(model, ci = NULL, adjust = "traditional", ...) {
   adjust <- .check_r2_adjust(adjust)
