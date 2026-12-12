@@ -101,6 +101,10 @@ Every model object that has a \code{simulate()}-method should work with
 package that imports \strong{bayesplot} such as \strong{rstanarm} or \strong{brms})
 is loaded, \code{pp_check()} is also available as an alias for \code{check_predictions()}.
 
+Models of class \code{multinom} (\strong{nnet}) and \code{bracl} (\strong{brglm2}) have no
+\code{simulate()}-method. For these models, one category per observation is drawn
+from the fitted class probabilities.
+
 If \code{check_predictions()} doesn't work as expected, try setting \code{verbose = TRUE}
 to get hints about possible problems.
 }

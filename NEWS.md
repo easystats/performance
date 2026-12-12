@@ -2,6 +2,14 @@
 
 ## Changes
 
+* `check_predictions()` supports models fit with *parsnip* by checking the
+  underlying model (easystats/easystats#452).
+
+* `check_predictions()` supports `multinom` models from package *nnet* and
+  `bracl` models from package *brglm2*. Responses are simulated by drawing one
+  category per observation from the fitted class probabilities
+  (easystats/easystats#452).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
