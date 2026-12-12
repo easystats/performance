@@ -51,6 +51,13 @@ list below:
 \item Beta or ordered Beta: \link[=r2_ferrari]{Ferrari's R2}
 \item Models with zero-inflation: \link[=r2_zeroinflated]{R2 for zero-inflated models}
 \item Mixed models: \link[=r2_nakagawa]{Nakagawa's R2}
+\item GAMMs from \emph{gamm4} and \emph{mgcv} (\code{gamm4::gamm4()}, \code{mgcv::gamm()}):
+conditional and marginal R2 computed from the predictions of the whole
+model, including smooth terms and random effects. The conditional R2 is
+the variance of the conditional predictions divided by the sum of this
+variance and the variance of the conditional residuals. The marginal R2
+uses the variance of the marginal predictions in the numerator. For models
+without random effects, the R2 of the fitted values is returned.
 \item Bayesian models: \link[=r2_bayes]{R2 bayes}
 \item Additional model families from package \emph{glmmTMB} that are not mentioned
 above (like \code{nbinom1}, \code{compois}, \code{betabinomial} etc.) default to
