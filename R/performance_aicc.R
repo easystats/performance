@@ -256,6 +256,16 @@ performance_aicc.lmerMod <- function(x, estimator = "REML", ...) {
 }
 
 
+# The design-based AIC of `survey::AIC()` uses an effective number of
+# parameters (Lumley & Scott, 2015). A small-sample correction with n is not
+# defined for it, and the pseudo log-likelihood is not a likelihood.
+
+#' @export
+performance_aicc.svyglm <- function(x, ...) {
+  NA_real_
+}
+
+
 #' @export
 performance_aicc.bife <- function(x, ...) {
   n <- suppressWarnings(insight::n_obs(x))

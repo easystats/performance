@@ -61,7 +61,10 @@
   }
   REML <- identical(estimator, "REML")
 
-  if (inherits(x, c("vgam", "vglm"))) {
+  if (inherits(x, "svyglm")) {
+    # design-based BIC requires a maximal model, see `survey::BIC()`
+    out <- NULL
+  } else if (inherits(x, c("vgam", "vglm"))) {
     insight::check_if_installed("VGAM")
     out <- .adjust_ic_jacobian(x, VGAM::BIC(x))
   } else if (inherits(x, "bayesx")) {
