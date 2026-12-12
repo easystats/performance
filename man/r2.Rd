@@ -74,6 +74,26 @@ If there is no \code{r2()}-method defined for the given model class, \code{r2()}
 to return a "generic" r-quared value, calculated as following:
 \code{1-sum((y-y_hat)^2)/sum((y-y_bar)^2)}
 }
+\section{Comparing R2 values across model families}{
+
+The R2 values that \code{r2()} returns have different meanings across model
+families. Linear models report the proportion of explained variance. Logistic
+models report Tjur's R2, the difference between the mean predicted
+probabilities of the two outcome classes. Other generalized linear models
+report Nagelkerke's R2, which is the relative increase in likelihood over the
+null model. Mixed models report Nakagawa's marginal and conditional R2, which
+are proportions of variance on the link scale. These proportions depend on
+the distribution-specific variance of the family.
+
+Not all pseudo-R2 values range from 0 to 1, and likelihood-based values
+often stay far below 1 for well-fitting models. R2 values of different
+families are therefore not comparable. Compare R2 values only between models
+of the same family and link function that use the same response and data.
+To compare models across families, use measures of prediction accuracy that
+are defined on the response scale, for example \code{\link[=performance_rmse]{performance_rmse()}} or
+\code{\link[=performance_logloss]{performance_logloss()}}, or cross-validated indices.
+}
+
 \examples{
 \dontshow{if (require("lme4")) withAutoprint(\{ # examplesIf}
 # Pseudo r-quared for GLM
