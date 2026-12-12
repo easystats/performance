@@ -4,6 +4,9 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
