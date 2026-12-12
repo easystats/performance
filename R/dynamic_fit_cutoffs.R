@@ -486,6 +486,9 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
 
 # refit the model to new data, returns the four fit indices or NULL
 .dfi_refit <- function(model, data) {
+  # lavaan() restores the random number generator state on exit. Evaluate a
+  # lazy `data` argument here, so that each replication draws new data.
+  force(data)
   tryCatch(
     suppressWarnings({
       options <- model@Options

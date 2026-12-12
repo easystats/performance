@@ -103,6 +103,15 @@ test_that("refits reproduce fitMeasures() on the original data", {
   # (a) ML, raw data
   refit(lavaan::cfa(structure, d), d)
 
+  # successive replications use different data, also for lazy arguments
+  m <- lavaan::cfa(structure, d)
+  chars <- performance:::.dfi_data_characteristics(m, vars)
+  P <- stats::cov2cor(lavaan::lavInspect(m, "cov.ov"))
+  set.seed(1)
+  r1 <- performance:::.dfi_refit(m, performance:::.dfi_simulate_data(P, chars))
+  r2 <- performance:::.dfi_refit(m, performance:::.dfi_simulate_data(P, chars))
+  expect_false(isTRUE(all.equal(r1, r2)))
+
   # (b) covariance matrix, refit to raw data
   m_cov <- lavaan::cfa(structure, sample.cov = stats::cov(d[vars]), sample.nobs = nrow(d))
   refit(m_cov, d)
