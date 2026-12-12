@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * New article "Getting Started with the performance Package". The article carries the
   name of the package, so the website shows it as the "Get started" page
   (easystats/easystats#196).
