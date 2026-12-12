@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `simulate_residuals()`, `check_residuals()`, and `check_model()` support `gamlss`
   models. Responses are simulated from the fitted distribution of the family
   (#513).
