@@ -4,6 +4,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_predictions()` and the `"pp_check"` panel of `check_model()` support
+  linear mixed models from package *nlme* (`lme`). Responses are simulated
+  from the fixed effects, new random effects and the residual variance.
+  Models with `correlation` or `weights` structures give an error (#499).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
