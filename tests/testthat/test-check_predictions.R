@@ -456,7 +456,64 @@ test_that("check_predictions unwraps parsnip model fits", {
   expect_equal(as.data.frame(out), as.data.frame(expected), ignore_attr = TRUE)
 })
 
-test_that("check_predictions errors for multinom models, also via parsnip", {
+test_that("check_predictions, multinom models simulate from fitted probabilities", {
+  skip_if_not_installed("nnet")
+  m <- nnet::multinom(Species ~ Sepal.Length, data = iris, trace = FALSE)
+  set.seed(123)
+  out <- check_predictions(m, iterations = 200)
+  expect_s3_class(out, "performance_pp_check")
+  expect_identical(attributes(out)$type, "discrete_interval")
+  sims <- out[startsWith(colnames(out), "sim_")]
+  expect_identical(ncol(sims), 200L)
+  expect_identical(levels(sims$sim_1), levels(iris$Species))
+  expect_identical(out$y, iris$Species)
+  # simulated category proportions match the mean fitted probabilities
+  sim_props <- prop.table(table(unlist(lapply(sims, as.character))))
+  fitted_props <- colMeans(stats::predict(m, type = "probs"))
+  expect_equal(
+    as.vector(sim_props[names(fitted_props)]),
+    as.vector(fitted_props),
+    tolerance = 0.01
+  )
+  # per observation, simulated frequencies match the fitted probabilities
+  first_obs <- unlist(lapply(sims, function(i) as.character(i[1])))
+  expect_equal(
+    as.vector(prop.table(table(factor(first_obs, levels = levels(iris$Species))))),
+    as.vector(stats::predict(m, type = "probs")[1, ]),
+    tolerance = 0.1
+  )
+})
+
+test_that("check_predictions, binary multinom models", {
+  skip_if_not_installed("nnet")
+  d <- droplevels(subset(iris, Species != "setosa"))
+  m <- nnet::multinom(Species ~ Sepal.Length, data = d, trace = FALSE)
+  set.seed(123)
+  out <- check_predictions(m, iterations = 100)
+  sims <- out[startsWith(colnames(out), "sim_")]
+  expect_equal(
+    mean(unlist(lapply(sims, function(i) i == "virginica"))),
+    mean(stats::predict(m, type = "probs")),
+    tolerance = 0.01
+  )
+})
+
+test_that("check_predictions, bracl models simulate from fitted probabilities", {
+  skip_if_not_installed("brglm2")
+  m <- brglm2::bracl(Species ~ Sepal.Length, data = iris)
+  set.seed(123)
+  out <- check_predictions(m, iterations = 200)
+  sims <- out[startsWith(colnames(out), "sim_")]
+  sim_props <- prop.table(table(unlist(lapply(sims, as.character))))
+  fitted_props <- colMeans(stats::predict(m, type = "probs"))
+  expect_equal(
+    as.vector(sim_props[names(fitted_props)]),
+    as.vector(fitted_props),
+    tolerance = 0.01
+  )
+})
+
+test_that("check_predictions, multinom models via parsnip", {
   skip_if_not_installed("parsnip")
   skip_if_not_installed("nnet")
   fit <- parsnip::fit(
@@ -464,5 +521,8 @@ test_that("check_predictions errors for multinom models, also via parsnip", {
     Species ~ Sepal.Length,
     data = iris
   )
-  expect_error(check_predictions(fit), "class `multinom`", fixed = TRUE)
+  set.seed(1)
+  out <- check_predictions(fit, iterations = 10)
+  expect_s3_class(out, "performance_pp_check")
+  expect_identical(levels(out$sim_1), levels(iris$Species))
 })
