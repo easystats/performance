@@ -23,7 +23,7 @@ test_performance(..., reference = 1, verbose = TRUE)
 
 test_vuong(..., verbose = TRUE)
 
-test_wald(..., verbose = TRUE)
+test_wald(..., f2 = FALSE, ci = 0.95, verbose = TRUE)
 }
 \arguments{
 \item{...}{Multiple model objects.}
@@ -44,6 +44,13 @@ the standard deviation of the errors. Defaults to \code{"OLS"} for linear models
 linear mixed models when these have the same fixed effects. See 'Details'.}
 
 \item{verbose}{Toggle warning and messages.}
+
+\item{f2}{Logical, for \code{test_wald()}. If \code{TRUE}, adds partial Cohen's f2 and
+its confidence interval (columns \code{Cohens_f2}, \code{CI_low_f2}, \code{CI_high_f2})
+for each model compared to the preceding one. Requires package
+\strong{effectsize}.}
+
+\item{ci}{Confidence level of the interval for Cohen's f2 when \code{f2 = TRUE}.}
 }
 \value{
 A data frame containing the relevant indices.
@@ -189,6 +196,11 @@ test_performance(m1, m2, m3)
 
 test_bf(m1, m2, m3)
 test_wald(m1, m2, m3) # Equivalent to anova(m1, m2, m3)
+
+# Add partial Cohen's f2 (see `effectsize::cohens_f_squared()`)
+if (requireNamespace("effectsize", quietly = TRUE)) {
+  test_wald(m1, m2, m3, f2 = TRUE)
+}
 
 # Equivalent to lmtest::lrtest(m1, m2, m3)
 test_likelihoodratio(m1, m2, m3, estimator = "ML")
