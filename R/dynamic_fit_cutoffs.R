@@ -166,23 +166,10 @@ dynamic_fit_cutoffs.lavaan <- function(
   if (!isTRUE(lavaan::lavInspect(model, "converged"))) {
     insight::format_error("The model did not converge.")
   }
-  if (
-    !is.numeric(iterations) ||
-      length(iterations) != 1 ||
-      is.na(iterations) ||
-      iterations < 2
-  ) {
-    insight::format_error("`iterations` must be a single number of at least 2.")
-  }
+  .dfi_check_arguments(mad, iterations)
   iterations <- as.integer(iterations)
-  if (!is.numeric(mad) || anyNA(mad) || any(mad < 0)) {
-    insight::format_error("`mad` must be a numeric vector of non-negative values.")
-  }
-  default_mad <- c(0.038, 0.05, 0.06)
   mad <- sort(unique(mad[mad > 0]))
-  if (!length(mad)) {
-    insight::format_error("`mad` must contain at least one value larger than 0.")
-  }
+  default_mad <- c(0.038, 0.05, 0.06)
 
   # model-implied correlation matrix and data characteristics -----------------
 
@@ -216,11 +203,11 @@ dynamic_fit_cutoffs.lavaan <- function(
     ))
   }
 
-  sim <- function(R_fun) {
+  sim <- function(draw_matrix) {
     results <- lapply(seq_len(iterations), function(i) {
-      R <- R_fun()
-      fit <- .dfi_refit(model, .dfi_simulate_data(R, chars))
-      c(attr(R, "mad"), if (is.null(fit)) rep(NA_real_, 4) else fit)
+      corr <- draw_matrix()
+      fit <- .dfi_refit(model, .dfi_simulate_data(corr, chars))
+      c(attr(corr, "mad"), fit)
     })
     results <- do.call(rbind, results)
     colnames(results) <- c("MAD_simulated", "CFI", "RMSEA", "RMSEA_CI_high", "SRMR")
@@ -253,7 +240,27 @@ dynamic_fit_cutoffs.lavaan <- function(
   # cutoffs ---------------------------------------------------------------
 
   indices <- c("CFI", "RMSEA", "RMSEA_CI_high", "SRMR")
-  out <- do.call(rbind, lapply(indices, function(index) {
+  out <- .dfi_cutoff_table(sims, mad, indices)
+
+  own <- suppressWarnings(
+    lavaan::fitMeasures(model, c("cfi", "rmsea", "rmsea.ci.upper", "srmr"))
+  )
+  attr(out, "fit_indices") <- stats::setNames(as.numeric(own), indices)
+  attr(out, "iterations") <- iterations
+  attr(out, "n") <- n
+  attr(out, "n_failed") <- stats::setNames(n_failed, c(0, mad))
+  attr(out, "eta") <- stats::setNames(eta, mad)
+  if (identical(mad, default_mad)) {
+    attr(out, "labels") <- stats::setNames(c("close", "fair", "mediocre"), mad)
+  }
+  class(out) <- c("performance_dynamic_fit", "data.frame")
+  out
+}
+
+
+# long table of cutoffs, one row per index and MAD level
+.dfi_cutoff_table <- function(sims, mad, indices) {
+  out <- lapply(indices, function(index) {
     correct <- sims[[1]][, index]
     rows <- list(data.frame(
       Index = index,
@@ -269,12 +276,16 @@ dynamic_fit_cutoffs.lavaan <- function(
       stringsAsFactors = FALSE
     ))
     for (i in seq_along(mad)) {
-      s <- sims[[i + 1]]
-      res <- .dfi_cutoff(correct, s[, index], higher_is_better = index == "CFI")
+      misspecified <- sims[[i + 1]]
+      res <- .dfi_cutoff(
+        correct,
+        misspecified[, index],
+        higher_is_better = index == "CFI"
+      )
       rows[[i + 1]] <- data.frame(
         Index = index,
         MAD = mad[i],
-        MAD_simulated = mean(s[, "MAD_simulated"]),
+        MAD_simulated = mean(misspecified[, "MAD_simulated"]),
         Cutoff = res$cutoff,
         Sensitivity = res$sensitivity,
         Specificity = res$specificity,
@@ -282,22 +293,28 @@ dynamic_fit_cutoffs.lavaan <- function(
       )
     }
     do.call(rbind, rows)
-  }))
+  })
+  out <- do.call(rbind, out)
   rownames(out) <- NULL
-
-  own <- suppressWarnings(
-    lavaan::fitMeasures(model, c("cfi", "rmsea", "rmsea.ci.upper", "srmr"))
-  )
-  attr(out, "fit_indices") <- stats::setNames(as.numeric(own), indices)
-  attr(out, "iterations") <- iterations
-  attr(out, "n") <- n
-  attr(out, "n_failed") <- stats::setNames(n_failed, c(0, mad))
-  attr(out, "eta") <- stats::setNames(eta, mad)
-  attr(out, "labels") <- if (identical(mad, default_mad)) {
-    stats::setNames(c("close", "fair", "mediocre"), mad)
-  }
-  class(out) <- c("performance_dynamic_fit", "data.frame")
   out
+}
+
+
+.dfi_check_arguments <- function(mad, iterations) {
+  if (
+    !is.numeric(iterations) ||
+      length(iterations) != 1 ||
+      is.na(iterations) ||
+      iterations < 2
+  ) {
+    insight::format_error("`iterations` must be a single number of at least 2.")
+  }
+  if (!is.numeric(mad) || anyNA(mad) || any(mad < 0)) {
+    insight::format_error("`mad` must be a numeric vector of non-negative values.")
+  }
+  if (!any(mad > 0)) {
+    insight::format_error("`mad` must contain at least one value larger than 0.")
+  }
 }
 
 
@@ -307,13 +324,13 @@ dynamic_fit_cutoffs.lavaan <- function(
 print.performance_dynamic_fit <- function(x, digits = 3, ...) {
   insight::print_color("# Dynamic fit index cutoffs (direct discrepancy)\n\n", "blue")
 
-  labels <- attr(x, "labels")
+  mad_labels <- attr(x, "labels")
   levels_mad <- sort(unique(x$MAD))
   row_label <- function(m) {
     if (m == 0) {
       "0 (correct model)"
-    } else if (!is.null(labels)) {
-      sprintf("%s (%s)", format(m), labels[[as.character(m)]])
+    } else if (!is.null(mad_labels)) {
+      sprintf("%s (%s)", format(m), mad_labels[[as.character(m)]])
     } else {
       format(m)
     }
@@ -322,8 +339,8 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
   wide <- function(column) {
     out <- data.frame(MAD = vapply(levels_mad, row_label, character(1)))
     for (index in unique(x$Index)) {
-      sub <- x[x$Index == index, ]
-      out[[index]] <- sub[[column]][match(levels_mad, sub$MAD)]
+      rows <- x[x$Index == index, ]
+      out[[index]] <- rows[[column]][match(levels_mad, rows$MAD)]
     }
     out
   }
@@ -353,14 +370,14 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
   own <- attr(x, "fit_indices")
   cat("\n")
   for (index in names(own)) {
-    sub <- x[x$Index == index & x$MAD > 0, ]
-    meets <- if (index == "CFI") own[[index]] >= sub$Cutoff else own[[index]] <= sub$Cutoff
-    text <- if (any(meets %in% TRUE)) {
-      sprintf("meets the cutoff for MAD = %s", row_label(sub$MAD[which(meets)[1]]))
+    rows <- x[x$Index == index & x$MAD > 0, ]
+    meets <- if (index == "CFI") own[[index]] >= rows$Cutoff else own[[index]] <= rows$Cutoff
+    verdict <- if (any(meets, na.rm = TRUE)) {
+      sprintf("meets the cutoff for MAD = %s", row_label(rows$MAD[which(meets)[1]]))
     } else {
       "meets no cutoff"
     }
-    cat(sprintf("%s = %s %s\n", index, format(round(own[[index]], digits)), text))
+    cat(sprintf("%s = %s %s\n", index, format(round(own[[index]], digits)), verdict))
   }
 
   n_failed <- attr(x, "n_failed")
@@ -413,9 +430,9 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
 # one misspecified data generation correlation matrix (McNeish & Wolf, 2024)
 .dfi_misspecified_matrix <- function(P_hat, eta) {
   p <- ncol(P_hat)
-  D <- clusterGeneration::rcorrmatrix(p, alphad = eta)
-  C <- t(chol(P_hat)) + t(chol(D)) - diag(p)
-  P_miss <- stats::cov2cor(tcrossprod(C))
+  disc <- clusterGeneration::rcorrmatrix(p, alphad = eta)
+  chol_sum <- t(chol(P_hat)) + t(chol(disc)) - diag(p)
+  P_miss <- stats::cov2cor(tcrossprod(chol_sum))
   dimnames(P_miss) <- dimnames(P_hat)
   structure(
     P_miss,
@@ -426,12 +443,12 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
 
 # n, missing value mask, and thresholds of the original data
 .dfi_data_characteristics <- function(model, vars) {
-  raw <- tryCatch(lavaan::lavInspect(model, "data"), error = function(e) NULL)
-  has_raw <- is.matrix(raw) && nrow(raw) > 0 && ncol(raw) > 0
-  ordered <- intersect(vars, lavaan::lavNames(model, "ov.ord"))
+  raw_data <- tryCatch(lavaan::lavInspect(model, "data"), error = function(e) NULL)
+  has_raw <- is.matrix(raw_data) && nrow(raw_data) > 0 && ncol(raw_data) > 0
+  ordered_vars <- intersect(vars, lavaan::lavNames(model, "ov.ord"))
 
   if (!has_raw) {
-    if (length(ordered)) {
+    if (length(ordered_vars)) {
       insight::format_error(
         "Models with ordered indicators need to be fitted to raw data."
       )
@@ -444,29 +461,29 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
     ))
   }
 
-  if (!is.null(colnames(raw))) {
-    raw <- raw[, vars, drop = FALSE]
+  if (!is.null(colnames(raw_data))) {
+    raw_data <- raw_data[, vars, drop = FALSE]
   }
-  thresholds <- lapply(stats::setNames(ordered, ordered), function(v) {
-    prop <- table(raw[, v]) / sum(!is.na(raw[, v]))
+  thresholds <- lapply(stats::setNames(ordered_vars, ordered_vars), function(v) {
+    prop <- table(raw_data[, v]) / sum(!is.na(raw_data[, v]))
     list(
       levels = as.numeric(names(prop)),
       cut = stats::qnorm(cumsum(as.numeric(prop)))[-length(prop)]
     )
   })
   list(
-    n = nrow(raw),
+    n = nrow(raw_data),
     vars = vars,
-    na = if (anyNA(raw)) is.na(raw),
+    na = if (anyNA(raw_data)) is.na(raw_data),
     thresholds = thresholds
   )
 }
 
 
-# simulate one data set from correlation matrix R
-.dfi_simulate_data <- function(R, chars) {
-  p <- ncol(R)
-  X <- matrix(stats::rnorm(chars$n * p), chars$n, p) %*% chol(R)
+# simulate one data set from correlation matrix `corr`
+.dfi_simulate_data <- function(corr, chars) {
+  p <- ncol(corr)
+  X <- matrix(stats::rnorm(chars$n * p), chars$n, p) %*% chol(corr)
   colnames(X) <- chars$vars
   if (!is.null(chars$na)) {
     X[chars$na] <- NA
@@ -484,18 +501,18 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
 }
 
 
-# refit the model to new data, returns the four fit indices or NULL
+# refit the model to new data, returns the four fit indices, or NA if the fit failed
 .dfi_refit <- function(model, data) {
   # lavaan() restores the random number generator state on exit. Evaluate a
   # lazy `data` argument here, so that each replication draws new data.
   force(data)
   tryCatch(
     suppressWarnings({
-      options <- model@Options
+      opts <- model@Options
       # standard errors are not needed for the four indices
-      options$se <- "none"
+      opts$se <- "none"
       fit <- lavaan::lavaan(
-        slotOptions = options,
+        slotOptions = opts,
         slotParTable = model@ParTable,
         data = data
       )
@@ -503,9 +520,11 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
         as.numeric(
           lavaan::fitMeasures(fit, c("cfi", "rmsea", "rmsea.ci.upper", "srmr"))
         )
+      } else {
+        rep(NA_real_, 4)
       }
     }),
-    error = function(e) NULL
+    error = function(e) rep(NA_real_, 4)
   )
 }
 
