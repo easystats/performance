@@ -25,6 +25,30 @@
 }
 
 
+# VIFs of the moderators of `rma.uni` models, computed by `metafor::vif()`. The
+# VIF of each coefficient is shown. `check_collinearity()` cannot assign the
+# coefficients of these models to terms.
+
+.model_diagnostic_vif_rma <- function(model) {
+  insight::check_if_installed("metafor")
+  n_moderators <- model$p - as.integer(isTRUE(model$int.incl))
+  if (n_moderators < 2) {
+    return(NULL)
+  }
+  vifs <- metafor::vif(model)$vifs
+  dat <- data.frame(
+    x = names(vifs),
+    y = as.numeric(vifs),
+    group = "low",
+    df = 1L,
+    stringsAsFactors = FALSE
+  )
+  dat$group[dat$y >= 5 & dat$y < 10] <- "moderate"
+  dat$group[dat$y >= 10] <- "high"
+  dat
+}
+
+
 # prepare data for QQ plot ----------------------------------
 
 .model_diagnostic_qq <- function(model, model_info = NULL, verbose = TRUE) {
@@ -178,8 +202,12 @@
 
 # prepare data for normality of residuals plot ----------------------------------
 
-.model_diagnostic_normality <- function(model, verbose = TRUE) {
-  r <- try(as.numeric(stats::residuals(model)), silent = TRUE)
+.model_diagnostic_normality <- function(model, verbose = TRUE, residuals = NULL) {
+  if (is.null(residuals)) {
+    r <- try(as.numeric(stats::residuals(model)), silent = TRUE)
+  } else {
+    r <- as.numeric(residuals)
+  }
 
   if (inherits(r, "try-error")) {
     insight::format_alert(sprintf(
@@ -265,6 +293,38 @@
     abs(plot_data$Cooks_Distance) >= max(cook_levels)
   ] <- "Influential"
 
+  attr(plot_data, "cook_levels") <- cook_levels
+  attr(plot_data, "n_params") <- n_params
+  plot_data
+}
+
+
+# metafor models (`rma.uni`): standardized residuals, hat values and Cook's
+# distances are the ones of `rstandard()`, `hatvalues()` and
+# `cooks.distance()`. `rstandard()` and `cooks.distance()` return the values
+# for the studies used to fit the model. Cook's distance is flagged at the
+# 50th percentile of a chi-squared distribution with `p` degrees of freedom,
+# the rule that `metafor::influence()` uses.
+.rma_std_residuals <- function(model) {
+  insight::check_if_installed("metafor")
+  as.numeric(stats::rstandard(model)$z)
+}
+
+.model_diagnostic_outlier_rma <- function(model, std_resid) {
+  insight::check_if_installed("metafor")
+  n_params <- model$p
+  cook_levels <- stats::qchisq(0.5, df = n_params)
+  plot_data <- data.frame(
+    Hat = as.numeric(stats::hatvalues(model)),
+    Cooks_Distance = as.numeric(stats::cooks.distance(model)),
+    Fitted = as.numeric(stats::fitted(model)),
+    Residuals = as.numeric(stats::residuals(model)),
+    Std_Residuals = std_resid,
+    stringsAsFactors = FALSE
+  )
+  plot_data$Index <- seq_len(nrow(plot_data))
+  plot_data$Influential <- "OK"
+  plot_data$Influential[plot_data$Cooks_Distance >= cook_levels] <- "Influential"
   attr(plot_data, "cook_levels") <- cook_levels
   attr(plot_data, "n_params") <- n_params
   plot_data

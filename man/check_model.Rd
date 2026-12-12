@@ -278,6 +278,19 @@ use simulated quantile residuals (see \code{\link[=simulate_residuals]{simulate_
 non-Gaussian models and standardized residuals for linear models.
 }
 
+\section{Meta-analysis Models}{
+For models of class \code{rma.uni} from package \emph{metafor}, \code{check_model()} shows
+the Q-Q plot and the normal curve of the standardized residuals from
+\code{rstandard()}, the influential observations plot with the hat values from
+\code{hatvalues()} and Cook's distances from \code{cooks.distance()}, and, for models
+with at least two moderators, the variance inflation factors from \code{vif()}.
+Observations are flagged as influential when the chi-squared probability of
+Cook's distance, with degrees of freedom equal to the number of coefficients,
+is above 0.5, the rule that \code{influence()} uses. The sampling variances of the
+studies are known, so the checks of homogeneity of variance, linearity, and
+posterior predictive checks are not shown.
+}
+
 \section{Troubleshooting}{
 
 For models with many observations, or for more complex models in general,
