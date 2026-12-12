@@ -10,8 +10,8 @@ test_that("r2_rights_sterba, random slope", {
     tolerance = 1e-4
   )
   expect_identical(out$R2$Measure, c("f", "v", "m", "fv", "fvm"))
-  expect_equal(sum(out$Decomposition$Proportion), 1)
-  expect_equal(out$R2$R2[5], 1 - out$Decomposition$Proportion[4])
+  expect_identical(sum(out$Decomposition$Proportion), 1)
+  expect_identical(out$R2$R2[5], 1 - out$Decomposition$Proportion[4])
 })
 
 test_that("r2_rights_sterba, random intercept", {
