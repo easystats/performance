@@ -584,6 +584,7 @@
   if (.use_simulated_residuals(model, residual_type, faminfo)) {
     trials <- NULL
     response_scale <- 1
+    simulated_reference <- TRUE
     d <- .safe({
       simres <- simulate_residuals(model, ...)
       predicted <- .fitted_rows(simres$fittedPredictedResponse, model)
@@ -598,6 +599,8 @@
         }
         weights <- stats::model.weights(model_frame)
         if (!is.null(weights)) {
+          # simulated responses are not on the scaled response used below
+          simulated_reference <- FALSE
           if (matrix_response) {
             response_scale <- weights
           } else {
@@ -611,20 +614,31 @@
       # Use response-scale residuals (observed - predicted) so that Res2 and V
       # are on the same scale as the family variance formula.
       raw_res <- simres$observedResponse - predicted
-      data.frame(
+      d <- data.frame(
         Predicted = predicted,
         Residuals = raw_res,
         Res2 = raw_res^2
       )
+      # Reference: expected squared residual around the same prediction,
+      # estimated from the simulations, E[(Y - a)^2] = Var(Y) + (E[Y] - a)^2.
+      # The prediction can exclude random effects, so the family variance
+      # alone would miss their contribution.
+      sim <- simres$simulatedResponse
+      if (simulated_reference && is.matrix(sim) && nrow(sim) == nrow(d)) {
+        d$V <- rowMeans((sim - predicted)^2)
+      }
+      d
     })
     if (!is.null(d)) {
-      d$V <- .expected_variance(
-        model,
-        faminfo,
-        d,
-        trials = trials,
-        response_scale = response_scale
-      )
+      if (is.null(d$V)) {
+        d$V <- .expected_variance(
+          model,
+          faminfo,
+          d,
+          trials = trials,
+          response_scale = response_scale
+        )
+      }
       # Pearson-like standardized residuals: divide by sqrt of expected variance.
       # Use 1e-6 floor to avoid division by near-zero values when predicted
       # means are very small, while keeping the value practically interpretable.
