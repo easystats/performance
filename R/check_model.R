@@ -339,9 +339,7 @@ check_model.default <- function(
   }
 
   assumptions_data <- tryCatch(
-    if (minfo$is_bayesian) {
-      suppressWarnings(.check_assumptions_stan(model, ...))
-    } else if (minfo$is_linear) {
+    if (minfo$is_linear) {
       suppressWarnings(.check_assumptions_linear(
         model,
         minfo,
@@ -1206,112 +1204,4 @@ check_model.DHARMa <- check_model.performance_simres
     ))
   }
   out
-}
-
-
-# compile plots for checks of Bayesian models  ------------------------
-
-.check_assumptions_stan <- function(model, ...) {
-  if (inherits(model, "brmsfit")) {
-    # check if brms can be loaded
-
-    if (!requireNamespace("brms", quietly = TRUE)) {
-      insight::format_error("Package `brms` needs to be loaded first!")
-    }
-
-    # check if prior sample are available
-
-    d2 <- brms::prior_samples(model)
-
-    if (is.null(d2)) {
-      insight::format_error(
-        "No prior-samples found. Please use option `sample_prior = TRUE` when fitting the model."
-      )
-    }
-
-    d1 <- brms::posterior_samples(model)
-
-    # get samples from posterior and prior
-
-    d1 <- d1[, grepl(
-      pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
-      colnames(d1),
-      perl = TRUE
-    )]
-    d2 <- d2[, grepl(
-      pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
-      colnames(d2),
-      perl = TRUE
-    )]
-  } else if (inherits(model, c("stanreg", "stanfit"))) {
-    # check if rstanarm can be loaded
-    if (!requireNamespace("rstanarm", quietly = TRUE)) {
-      insight::format_error("Package `rstanarm` needs to be loaded first!")
-    }
-
-    # get samples from posterior and prior
-
-    prior <- suppressWarnings(
-      stats::update(
-        model,
-        prior_PD = TRUE,
-        refresh = -1,
-        iter = 2000,
-        chains = 2
-      )
-    )
-
-    d1 <- as.data.frame(model)
-    d2 <- as.data.frame(prior)
-
-    # remove intercept from output for ridgeline plot.
-    # this would increase the range of the scale too much
-
-    if (insight::object_has_names(d1, "(Intercept)")) {
-      d1 <- datawizard::data_remove(d1, "(Intercept)")
-    }
-
-    if (insight::object_has_names(d2, "(Intercept)")) {
-      d2 <- datawizard::data_remove(d2, "(Intercept)")
-    }
-
-    if (insight::object_has_names(d1, "sigma")) {
-      d1 <- datawizard::data_remove(d1, "sigma")
-    }
-
-    if (insight::object_has_names(d2, "sigma")) {
-      d2 <- datawizard::data_remove(d2, "sigma")
-    }
-
-    d1 <- d1[, grepl(
-      pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
-      colnames(d1),
-      perl = TRUE
-    )]
-    d2 <- d2[, grepl(
-      pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
-      colnames(d2),
-      perl = TRUE
-    )]
-  }
-
-  # grouping variable
-
-  d1$group <- "Posterior"
-  d2$group <- "Prior"
-
-  gather.cols <- colnames(d1)[1:(ncol(d1) - 1)]
-
-  dat <- stats::reshape(
-    rbind(d1, d2),
-    idvar = "id",
-    times = gather.cols,
-    timevar = "y",
-    v.names = "x",
-    varying = gather.cols,
-    direction = "long"
-  )
-
-  class(dat) <- c("check_model", "see_check_model", "data.frame")
-  dat
 }
