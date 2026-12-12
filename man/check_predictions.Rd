@@ -97,7 +97,10 @@ lists the names of the responses.
 }
 \note{
 Every model object that has a \code{simulate()}-method should work with
-\code{check_predictions()}. On R 3.6.0 and higher, if \strong{bayesplot} (or a
+\code{check_predictions()}. For models of class \code{nls}, which have no \code{simulate()}
+method, responses are drawn from a normal distribution with the fitted values
+as mean and the residual standard deviation as standard deviation. These
+draws do not include the uncertainty of the parameter estimates. On R 3.6.0 and higher, if \strong{bayesplot} (or a
 package that imports \strong{bayesplot} such as \strong{rstanarm} or \strong{brms})
 is loaded, \code{pp_check()} is also available as an alias for \code{check_predictions()}.
 
