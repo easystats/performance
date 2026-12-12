@@ -85,10 +85,20 @@
     res_ <- res_[non_na]
   }
 
-  res_ <- sort(res_, na.last = NA)
+  # `x` and `y` are sorted separately. `Index` is the position of the
+  # observation of each residual in the model data (like the `Index` column of
+  # the influential observations data), and the row names are the observation
+  # names of the residuals, if available
+  obs_index <- order(res_)
+  res_ <- res_[obs_index]
   fitted_ <- sort(fitted_, na.last = NA)
 
-  data.frame(x = fitted_, y = res_)
+  data.frame(
+    x = as.vector(fitted_),
+    y = as.vector(res_),
+    Index = obs_index,
+    row.names = if (!is.null(names(res_)) && !anyDuplicated(names(res_))) names(res_)
+  )
 }
 
 

@@ -2,6 +2,11 @@
 
 ## Changes
 
+* The QQ data of `check_model()` have an `Index` column with the position of 
+  the observation of each residual in the model data, and the row names are the 
+  observation names of the residuals. Before, the row names came from the 
+  sorted fitted values (#849).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
