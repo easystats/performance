@@ -16,7 +16,7 @@
 #'   as `x`. Only used if `x` is not a model.
 #' @param positive Level that is treated as the positive class for binary
 #'   outcomes. By default, this is the last level of the observed outcome,
-#'   which is the modelled event for binary models. Ignored for outcomes with
+#'   which is the modeled event for binary models. Ignored for outcomes with
 #'   more than two levels, where indices are reported for each class.
 #' @param threshold Probability above which a model predicts the positive
 #'   class. Only used if `x` is a model.
@@ -101,7 +101,7 @@ performance_classification.default <- function(
     insight::format_error("`x` must be a model with a binary outcome.")
   }
   prob <- stats::predict(model, type = "response")
-  # the second level is the modelled event
+  # the second level is the modeled event
   predicted <- ifelse(prob > threshold, lev[2], lev[1])
   if (is.null(positive)) {
     positive <- lev[2]

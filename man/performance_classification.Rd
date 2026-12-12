@@ -27,7 +27,7 @@ as \code{x}. Only used if \code{x} is not a model.}
 
 \item{positive}{Level that is treated as the positive class for binary
 outcomes. By default, this is the last level of the observed outcome,
-which is the modelled event for binary models. Ignored for outcomes with
+which is the modeled event for binary models. Ignored for outcomes with
 more than two levels, where indices are reported for each class.}
 
 \item{threshold}{Probability above which a model predicts the positive
