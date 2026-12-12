@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `model_performance()` accepts a named list of functions in `metrics`. Each
   function is called with the model and adds columns to the result (#254).
 
