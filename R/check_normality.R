@@ -5,7 +5,11 @@
 #'
 #' @param x A model object.
 #' @param effects Should normality for residuals (`"fixed"`) or random
-#'   effects (`"random"`) be tested? Only applies to mixed-effects models.
+#'   effects (`"random"`) be tested? Only applies to mixed-effects models and
+#'   to ANOVAs from package *afex* with within-subjects factors. For the latter,
+#'   the random deviations are the residuals of the error strata of the
+#'   underlying `aov()` fit, which requires `include_aov = TRUE` when fitting
+#'   the model. Each stratum (like `id`, `id:phase`) is tested separately.
 #'   May be abbreviated.
 #' @param ... Currently not used.
 #'
@@ -335,7 +339,30 @@ check_normality.lmerModLmerTest <- check_normality.merMod
 
 
 #' @export
-check_normality.afex_aov <- function(x, ...) {
+check_normality.afex_aov <- function(x, effects = "fixed", ...) {
+  effects <- insight::validate_argument(effects, c("fixed", "random"))
+
+  if (effects == "random") {
+    p.val <- .check_normality_afex_random(x)
+    if (is.null(p.val)) {
+      return(NULL)
+    }
+  } else {
+    r <- suppressMessages(stats::residuals(x, append = FALSE))
+    p.val <- .check_normality(r, x)
+  }
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- effects
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  invisible(p.val)
+}
+
+
+#' @export
+check_normality.BFBayesFactor <- function(x, ...) {
   r <- suppressMessages(stats::residuals(x, append = FALSE))
   p.val <- .check_normality(r, x)
 
@@ -347,8 +374,45 @@ check_normality.afex_aov <- function(x, ...) {
 }
 
 
-#' @export
-check_normality.BFBayesFactor <- check_normality.afex_aov
+# The random deviations of an ANOVA with within-subjects factors are the
+# residuals of the error strata ("id", "id:phase", ...) of the underlying
+# `aov()` fit. Each stratum holds one deviation per level combination of the
+# grouping variables in its name. Test them separately by stratum.
+.check_normality_afex_random <- function(x) {
+  aov_fit <- x$aov
+  if (!inherits(aov_fit, "aovlist")) {
+    insight::format_alert(
+      paste(
+        "Random deviations are only available for ANOVAs with within-subjects factors,",
+        "fitted with `include_aov = TRUE`. Refit the model with `afex::aov_car()`,",
+        "`afex::aov_ez()`, or `afex::aov_4()` and `include_aov = TRUE`."
+      )
+    )
+    return(NULL)
+  }
+
+  long_data <- x$data$long
+  strata <- stats::proj(aov_fit)
+  strata <- strata[vapply(strata, function(i) "Residuals" %in% colnames(i), logical(1))]
+
+  p.val <- statistics <- re_groups <- NULL
+  for (i in names(strata)) {
+    # one deviation per level combination of the variables in the stratum name
+    groups <- long_data[intersect(strsplit(i, ":", fixed = TRUE)[[1]], colnames(long_data))]
+    first_row <- !duplicated(groups)
+    test <- .check_normality(strata[[i]][first_row, "Residuals"], x, "random effects")
+    if (!is.null(test)) {
+      re_groups <- c(re_groups, i)
+      p.val <- c(p.val, test)
+      statistics <- c(statistics, attr(test, "statistic"))
+    }
+  }
+
+  attr(p.val, "type") <- "random effects"
+  attr(p.val, "re_groups") <- re_groups
+  attr(p.val, "statistic") <- statistics
+  p.val
+}
 
 
 # helper ---------------------

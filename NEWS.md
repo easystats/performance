@@ -4,6 +4,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_normality()` for `afex_aov` objects gets an `effects` argument. With
+  `effects = "random"`, it tests the normality of the random deviations of each
+  error stratum of ANOVAs with within-subjects factors (#577).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
