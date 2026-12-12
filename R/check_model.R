@@ -396,16 +396,15 @@ check_model.default <- function(
     }
   }
 
-  # for binomial models with a binary outcome, the homogeneity plot is not
-  # drawn (see `.check_assumptions_glm()`), which can leave nothing to plot
-  if (
-    !length(assumptions_data) &&
-      isTRUE(minfo$is_bernoulli) &&
-      "homogeneity" %in% check
-  ) {
-    insight::format_error(
-      "None of the requested checks could be computed for this model."
-    )
+  # nothing to plot: either the homogeneity plot is not drawn for binary
+  # outcomes (see `.check_assumptions_glm()`), or the model class provides
+  # neither residuals nor predictions (e.g., `glmnet`)
+  if (!length(assumptions_data) && .check_model_nothing_to_plot(model, minfo, check)) {
+    insight::format_error(paste0(
+      "None of the requested checks could be computed for models of class `",
+      class(model)[1],
+      "`."
+    ))
   }
 
   .add_check_model_attributes(
@@ -1314,4 +1313,9 @@ check_model.DHARMa <- check_model.performance_simres
 
   class(dat) <- c("check_model", "see_check_model", "data.frame")
   dat
+}
+
+.check_model_nothing_to_plot <- function(model, minfo, check) {
+  (isTRUE(minfo$is_bernoulli) && "homogeneity" %in% check) ||
+    is.null(.safe(suppressWarnings(insight::get_residuals(model))))
 }

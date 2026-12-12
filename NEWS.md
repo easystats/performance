@@ -4,6 +4,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_model()` stops with an informative error naming the model class when no
+  check can be computed, e.g., for `glmnet` models, instead of failing with a
+  viewport error (#301).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
