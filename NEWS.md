@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * New function `r2_rights_sterba()`, which decomposes the variance of linear
   mixed models with one grouping factor into fixed effects, random slope
   variation, random intercept variation, and residual variance, and returns
