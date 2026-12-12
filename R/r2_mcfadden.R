@@ -3,7 +3,8 @@
 #'
 #' @description Calculates McFadden's pseudo R2.
 #'
-#' @param model Generalized linear or multinomial logit (`mlogit`) model.
+#' @param model Generalized linear, multinomial logit (`mlogit`), or Dirichlet
+#'   regression (`DirichletRegModel`) model.
 #' @param ... Currently not used.
 #'
 #' @return For most models, a list with McFadden's R2 and adjusted McFadden's
@@ -31,8 +32,24 @@ r2_mcfadden <- function(model, ...) {
 
 # helper -----------------------
 
-.r2_mcfadden <- function(model, l_null) {
+.r2_mcfadden <- function(model, l_null, verbose = TRUE) {
   l_full <- insight::get_loglikelihood(model)
+  # McFadden's R2 assumes log-likelihoods below zero (likelihoods of discrete
+  # outcomes). For densities, the log-likelihood can be positive, and the
+  # ratio is then undefined.
+  if (as.vector(l_full) >= 0 || as.vector(l_null) >= 0) {
+    if (verbose) {
+      insight::format_warning(
+        "McFadden's R2 is undefined for positive log-likelihoods. Returning `NA`."
+      )
+    }
+    out <- list(
+      R2 = c(`McFadden's R2` = NA_real_),
+      R2_adjusted = c(`adjusted McFadden's R2` = NA_real_)
+    )
+    attr(out, "model_type") <- "Generalized Linear"
+    return(structure(class = "r2_generic", out))
+  }
   # number of estimated parameters, for the adjustment penalty. Not
   # `length(find_parameters(model))`: that counts the model components
   # (usually 1), not the parameters inside them (#933).
@@ -84,11 +101,17 @@ r2_mcfadden.glm <- function(model, verbose = TRUE, ...) {
   }
 
   l_null <- insight::get_loglikelihood(insight::null_model(model))
-  .r2_mcfadden(model, l_null)
+  .r2_mcfadden(model, l_null, verbose = verbose)
 }
 
 #' @export
 r2_mcfadden.clm <- r2_mcfadden.glm
+
+#' @export
+r2_mcfadden.DirichletRegModel <- function(model, verbose = TRUE, ...) {
+  l_null <- insight::get_loglikelihood(insight::null_model(model))
+  .r2_mcfadden(model, l_null, verbose = verbose)
+}
 
 #' @export
 r2_mcfadden.serp <- r2_mcfadden.glm

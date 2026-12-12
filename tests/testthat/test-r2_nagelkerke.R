@@ -64,11 +64,93 @@ test_that("r2_nagelkerke, multinom, correct base-model with NA", {
   expect_equal(out1$R2, out2$R2, tolerance = 1e-4, ignore_attr = TRUE)
 })
 
-test_that("r2_nagelkerke.DirichletRegModel dispatches to r2_nagelkerke.clm, not r2_coxsnell.clm", {
-  expect_identical(
+test_that("r2_nagelkerke.DirichletRegModel does not dispatch to r2_coxsnell.clm", {
+  expect_false(identical(
     utils::getS3method("r2_nagelkerke", "DirichletRegModel"),
-    utils::getS3method("r2_nagelkerke", "clm")
+    utils::getS3method("r2_coxsnell", "clm")
+  ))
+})
+
+test_that("R2 for DirichletRegModel uses an intercept-only null model", {
+  skip_if_not_installed("DirichletReg")
+  # needs `insight::null_model()` support for DirichletRegModel
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m_common <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_alt <- DirichletReg::DirichReg(Y ~ depth | depth, ArcticLake, model = "alternative")
+  m_null <- DirichletReg::DirichReg(Y ~ 1, ArcticLake, model = "common")
+  m_null_alt <- DirichletReg::DirichReg(Y ~ 1 | depth, ArcticLake, model = "alternative")
+  skip_if(
+    !isTRUE(all.equal(
+      as.numeric(logLik(insight::null_model(m_common))),
+      as.numeric(logLik(m_null)),
+      tolerance = 1e-4
+    ))
   )
+
+  # Cox & Snell's R2 by hand, from the log-likelihood of the null model
+  n <- nrow(ArcticLake)
+  expected_common <- 1 - exp(-2 * (as.numeric(logLik(m_common)) - as.numeric(logLik(m_null))) / n)
+  expected_alt <- 1 - exp(-2 * (as.numeric(logLik(m_alt)) - as.numeric(logLik(m_null_alt))) / n)
+  expect_equal(as.numeric(r2_coxsnell(m_common)), expected_common, tolerance = 1e-4)
+  expect_equal(as.numeric(r2_coxsnell(m_alt)), expected_alt, tolerance = 1e-4)
+
+  # the log-likelihood of Dirichlet models is a log density and positive here,
+  # so Nagelkerke's R2 is not defined
+  expect_warning(expect_null(r2_nagelkerke(m_common)), "non-negative")
+  expect_warning(expect_null(r2_nagelkerke(m_alt)), "non-negative")
+})
+
+test_that("r2 for DirichletRegModel is the squared correlation of proportions", {
+  skip_if_not_installed("DirichletReg")
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m_common <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_alt <- DirichletReg::DirichReg(Y ~ depth | depth, ArcticLake, model = "alternative")
+
+  for (m in list(m_common, m_alt)) {
+    obs <- unclass(ArcticLake$Y)[, 1:3]
+    fit <- stats::fitted(m)
+    for (method in c("spearman", "pearson")) {
+      expected <- vapply(
+        1:3,
+        function(i) stats::cor(obs[, i], fit[, i], method = method)^2,
+        numeric(1)
+      )
+      out <- r2(m, method = method)
+      expect_equal(unname(out$R2_categories), expected, tolerance = 1e-8)
+      expect_named(out$R2_categories, c("sand", "silt", "clay"))
+      expect_equal(unname(out$R2), mean(expected), tolerance = 1e-8)
+    }
+    # default is Spearman's correlation, as in Riera et al. (2025)
+    expect_identical(r2(m)$R2, r2(m, method = "spearman")$R2)
+    expect_output(print(r2(m)), "Dirichlet R2")
+  }
+})
+
+test_that("r2_mcfadden for DirichletRegModel is NA for positive log-likelihoods", {
+  skip_if_not_installed("DirichletReg")
+  # The density of a Dirichlet distribution with 3 categories is mostly above 1
+  # (the simplex has area 1/2), so log-likelihoods are positive here. No fitted
+  # model with negative log-likelihood could be constructed.
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  expect_warning(r2_mcfadden(m), "positive log-likelihoods")
+  out <- r2_mcfadden(m, verbose = FALSE)
+  expect_true(is.na(out$R2))
+  expect_true(is.na(out$R2_adjusted))
+  expect_silent(r2_mcfadden(m, verbose = FALSE))
+})
+
+test_that("r2_coxsnell for DirichletRegModel matches the hand computation", {
+  skip_if_not_installed("DirichletReg")
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_null <- DirichletReg::DirichReg(Y ~ 1, ArcticLake, model = "common")
+  expected <- 1 - exp(-2 * (as.numeric(logLik(m)) - as.numeric(logLik(m_null))) / nrow(ArcticLake))
+  expect_equal(as.numeric(r2_coxsnell(m)), expected, tolerance = 1e-4)
 })
 
 test_that("r2_nagelkerke.glm uses log-likelihood for Poisson and glm.nb", {
