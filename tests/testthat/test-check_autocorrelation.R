@@ -8,5 +8,4 @@ test_that("check_autocorrelation", {
     capture.output(print(out)),
     "OK: Residuals appear to be independent and not autocorrelated (p = 0.316)."
   )
-  expect_warning(plot(out), "There is currently")
 })

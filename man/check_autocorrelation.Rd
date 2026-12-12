@@ -8,9 +8,9 @@
 \usage{
 check_autocorrelation(x, ...)
 
-\method{check_autocorrelation}{default}(x, nsim = 1000, ...)
+\method{check_autocorrelation}{default}(x, nsim = 1000, lag.max = NULL, ...)
 
-\method{check_autocorrelation}{performance_simres}(x, time = NULL, ...)
+\method{check_autocorrelation}{performance_simres}(x, time = NULL, lag.max = NULL, ...)
 }
 \arguments{
 \item{x}{A model object, or an object returned by \code{simulate_residuals()}.}
@@ -20,13 +20,21 @@ passed to \code{DHARMa::testTemporalAutocorrelation()}.}
 
 \item{nsim}{Number of simulations for the Durbin-Watson-Test.}
 
+\item{lag.max}{Maximum lag of the residual autocorrelation function. Defaults
+to \code{stats::acf()}'s default, \code{10 * log10(n)}, with \code{n} the number of
+observations.}
+
 \item{time}{A vector with time values to specify the temporal order of the data.
 Only used if \code{x} is an object returned by \code{simulate_residuals()} or by \code{DHARMa}.}
 }
 \value{
 Invisibly returns the p-value of the test statistics. A p-value < 0.05
 indicates autocorrelated residuals. The Durbin-Watson statistic is available
-in the \code{statistic} attribute.
+in the \code{statistic} attribute. The attribute \code{acf} is a data frame with the
+columns \code{Lag}, \code{ACF}, \code{CI_low} and \code{CI_high}. It holds the autocorrelation of
+the residuals at lags 1 to \code{lag.max} and the bounds \code{+-qnorm(0.975) / sqrt(n)}
+that the autocorrelations should stay within for independent residuals.
+\code{plot()} draws this residual autocorrelogram and requires the \emph{see} package.
 }
 \description{
 Check model for independence of residuals, i.e. for autocorrelation
@@ -37,10 +45,21 @@ Performs a Durbin-Watson-Test to check for autocorrelated residuals.
 In case of autocorrelation, robust standard errors return more accurate
 results for the estimates, or maybe a mixed model with error term for the
 cluster groups should be used.
+
+The autocorrelogram uses the residuals in the order of the observations in
+the model. For simulated residuals, the (mean) scaled residuals are ordered
+by \code{time}. Missing values are passed through by \code{stats::acf()}.
 }
 \examples{
 m <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
 check_autocorrelation(m)
+attr(check_autocorrelation(m), "acf")
+
+\donttest{
+if (insight::check_if_installed("see", quietly = TRUE)) {
+  plot(check_autocorrelation(m))
+}
+}
 }
 \seealso{
 Other functions to check model assumptions and and assess model quality:
