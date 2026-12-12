@@ -99,3 +99,19 @@ test_that("model_performance.glm-factor", {
     )
   )
 })
+
+test_that("model_performance() accepts custom metric functions (#254)", {
+  model <- lm(mpg ~ wt + cyl, data = mtcars)
+  out <- model_performance(
+    model,
+    metrics = list("R2", N = insight::n_obs, Sigma = insight::get_sigma)
+  )
+  expect_named(out, c("R2", "N", "Sigma"))
+  expect_identical(out$N, 32L)
+  expect_identical(out$R2, model_performance(model, metrics = "R2")$R2)
+  out <- model_performance(model, metrics = list(N = insight::n_obs))
+  expect_named(out, "N")
+  out <- model_performance(model, metrics = list(CI = function(x) c(lo = 1, hi = 2)))
+  expect_named(out, c("lo", "hi"))
+  expect_error(model_performance(model, metrics = list(N = 1)), "named functions")
+})
