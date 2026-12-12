@@ -14,7 +14,7 @@ test_that("test_performance() reports one row and one model class per GAMM", {
   expect_identical(colnames(out)[1:2], c("Name", "Model"))
   expect_identical(out$Name, c("m1", "m2"))
   expect_identical(out$Model, c("gamm4", "lmerMod"))
-  expect_identical(nrow(out), 2L)
+  expect_shape(out, nrow = 2L)
 })
 
 test_that("test_performance() for mgcv::gamm models", {
@@ -27,5 +27,5 @@ test_that("test_performance() for mgcv::gamm models", {
   out <- suppressWarnings(test_performance(m1, m2))
   expect_identical(out$Name, c("m1", "m2"))
   expect_identical(out$Model, c("gamm", "lmerMod"))
-  expect_identical(nrow(out), 2L)
+  expect_shape(out, nrow = 2L)
 })
