@@ -15,7 +15,8 @@
 #'   (`MAD = 0`) is always simulated, and a `0` in `mad` is ignored.
 #' @param iterations Number of simulated data sets per MAD level (and for the
 #'   correctly specified model).
-#' @param verbose Toggle messages and warnings.
+#' @param verbose Toggle the progress message and the warning that summarizes
+#'   failed replications. Warnings from individual refits are suppressed.
 #' @param ... Currently ignored.
 #'
 #' @return A data frame of class `performance_dynamic_fit` in long format with
@@ -210,9 +211,16 @@ dynamic_fit_cutoffs.lavaan <- function(
 
   sim <- function(draw_matrix) {
     results <- lapply(seq_len(iterations), function(i) {
-      corr <- draw_matrix()
-      fit <- .dfi_refit(model, .dfi_simulate_data(corr, chars))
-      c(attr(corr, "mad"), fit)
+      mad_simulated <- NA_real_
+      tryCatch(
+        {
+          corr <- draw_matrix()
+          mad_simulated <- attr(corr, "mad")
+          fit <- .dfi_refit(model, .dfi_simulate_data(corr, chars))
+          c(mad_simulated, fit)
+        },
+        error = function(e) c(mad_simulated, rep(NA_real_, 4))
+      )
     })
     results <- do.call(rbind, results)
     colnames(results) <- c("MAD_simulated", "CFI", "RMSEA", "RMSEA_CI_high", "SRMR")

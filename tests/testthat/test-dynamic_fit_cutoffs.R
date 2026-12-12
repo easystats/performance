@@ -174,6 +174,45 @@ test_that("dynamic_fit_cutoffs() returns cutoffs", {
   expect_output(print(out), "meets")
 })
 
+test_that("dynamic_fit_cutoffs() counts errors before refitting", {
+  skip_if_not_installed("lavaan")
+  skip_if_not_installed("clusterGeneration")
+
+  data(HolzingerSwineford1939, package = "lavaan")
+  structure <- "visual =~ x1 + x2 + x3
+                textual =~ x4 + x5 + x6
+                speed =~ x7 + x8 + x9"
+  model <- lavaan::cfa(structure, HolzingerSwineford1939)
+  draw_matrix <- performance:::.dfi_misspecified_matrix
+  simulate_data <- performance:::.dfi_simulate_data
+  draws <- 0L
+  simulations <- 0L
+  testthat::local_mocked_bindings(
+    .dfi_misspecified_matrix = function(...) {
+      draws <<- draws + 1L
+      if (draws == 1L) {
+        stop("Could not draw a correlation matrix.", call. = FALSE)
+      }
+      draw_matrix(...)
+    },
+    .dfi_simulate_data = function(...) {
+      simulations <<- simulations + 1L
+      if (simulations == 1L) {
+        stop("Could not simulate data.", call. = FALSE)
+      }
+      simulate_data(...)
+    },
+    .package = "performance"
+  )
+
+  set.seed(2024)
+  out <- dynamic_fit_cutoffs(model, mad = 0.05, iterations = 4, verbose = FALSE)
+  expect_identical(attr(out, "n_failed"), c("0" = 1, "0.05" = 1))
+  expect_true(all(is.finite(out$Cutoff)))
+  expect_identical(draws, 4L)
+  expect_identical(simulations, 7L)
+})
+
 test_that("dynamic_fit_cutoffs() supports covariance input, ordered data and missing data", {
   skip_if_not_installed("lavaan")
   skip_if_not_installed("clusterGeneration")

@@ -25,7 +25,8 @@ section 'Method'. The defaults \code{0.038}, \code{0.05} and \code{0.06} are lab
 \item{iterations}{Number of simulated data sets per MAD level (and for the
 correctly specified model).}
 
-\item{verbose}{Toggle messages and warnings.}
+\item{verbose}{Toggle the progress message and the warning that summarizes
+failed replications. Warnings from individual refits are suppressed.}
 
 \item{...}{Currently ignored.}
 }
