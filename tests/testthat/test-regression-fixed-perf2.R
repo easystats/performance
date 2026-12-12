@@ -1,7 +1,7 @@
 # Regression tests for issues fixed by earlier changes.
 
 test_that("`plot(check_heteroscedasticity())` gives no loess warnings for discrete fitted values (#408)", {
-  skip_if_not_installed("see")
+  skip_if_not_installed("see", minimum_version = "0.15.0")
   set.seed(1)
   d <- data.frame(x = rpois(360, 1.7))
   d$y <- d$x + rnorm(nrow(d))
