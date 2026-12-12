@@ -99,7 +99,50 @@ test_that("R2 for DirichletRegModel uses an intercept-only null model", {
   # so Nagelkerke's R2 is not defined
   expect_warning(expect_null(r2_nagelkerke(m_common)), "non-negative")
   expect_warning(expect_null(r2_nagelkerke(m_alt)), "non-negative")
-  expect_warning(expect_null(r2(m_common)), "non-negative")
+})
+
+test_that("r2 for DirichletRegModel is the squared correlation of proportions", {
+  skip_if_not_installed("DirichletReg")
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m_common <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_alt <- DirichletReg::DirichReg(Y ~ depth | depth, ArcticLake, model = "alternative")
+
+  for (m in list(m_common, m_alt)) {
+    obs <- unclass(ArcticLake$Y)[, 1:3]
+    fit <- stats::fitted(m)
+    for (method in c("spearman", "pearson")) {
+      expected <- vapply(
+        1:3,
+        function(i) stats::cor(obs[, i], fit[, i], method = method)^2,
+        numeric(1)
+      )
+      out <- r2(m, method = method)
+      expect_equal(unname(out$R2_categories), expected, tolerance = 1e-8)
+      expect_named(out$R2_categories, c("sand", "silt", "clay"))
+      expect_equal(unname(out$R2), mean(expected), tolerance = 1e-8)
+    }
+    # default is Spearman's correlation, as in Riera et al. (2025)
+    expect_identical(r2(m)$R2, r2(m, method = "spearman")$R2)
+    expect_output(print(r2(m)), "Dirichlet R2")
+  }
+})
+
+test_that("r2_mcfadden for DirichletRegModel uses the intercept-only null model", {
+  skip_if_not_installed("DirichletReg")
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  m_null <- DirichletReg::DirichReg(Y ~ 1, ArcticLake, model = "common")
+  skip_if(
+    !isTRUE(all.equal(
+      as.numeric(logLik(insight::null_model(m))),
+      as.numeric(logLik(m_null)),
+      tolerance = 1e-4
+    ))
+  )
+  expected <- 1 - as.numeric(logLik(m)) / as.numeric(logLik(m_null))
+  expect_equal(unname(r2_mcfadden(m)$R2), expected, tolerance = 1e-4)
 })
 
 test_that("r2_nagelkerke.glm uses log-likelihood for Poisson and glm.nb", {

@@ -3,7 +3,8 @@
 #'
 #' @description Calculates McFadden's pseudo R2.
 #'
-#' @param model Generalized linear or multinomial logit (`mlogit`) model.
+#' @param model Generalized linear, multinomial logit (`mlogit`), or Dirichlet
+#'   regression (`DirichletRegModel`) model.
 #' @param ... Currently not used.
 #'
 #' @return For most models, a list with McFadden's R2 and adjusted McFadden's
@@ -89,6 +90,12 @@ r2_mcfadden.glm <- function(model, verbose = TRUE, ...) {
 
 #' @export
 r2_mcfadden.clm <- r2_mcfadden.glm
+
+#' @export
+r2_mcfadden.DirichletRegModel <- function(model, ...) {
+  l_null <- insight::get_loglikelihood(insight::null_model(model))
+  .r2_mcfadden(model, l_null)
+}
 
 #' @export
 r2_mcfadden.serp <- r2_mcfadden.glm

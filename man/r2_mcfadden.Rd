@@ -7,7 +7,8 @@
 r2_mcfadden(model, ...)
 }
 \arguments{
-\item{model}{Generalized linear or multinomial logit (\code{mlogit}) model.}
+\item{model}{Generalized linear, multinomial logit (\code{mlogit}), or Dirichlet
+regression (\code{DirichletRegModel}) model.}
 
 \item{...}{Currently not used.}
 }

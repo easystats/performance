@@ -2,12 +2,19 @@
 
 ## Changes
 
-* `r2_nagelkerke()` and `r2()` for `DirichletRegModel` models use an
-  intercept-only null model for all components (requires a version of *insight*
-  with `null_model()` support for these models). They return `NULL` with a
-  warning when the null log-likelihood is non-negative, which is the usual case
-  for Dirichlet models because the log-likelihood is a log density. Use
-  `r2_coxsnell()` instead (#683).
+* The package license changed from GPL-3 to MIT (#368).
+
+* `r2_nagelkerke()` for `DirichletRegModel` models uses an intercept-only null
+  model for all components (requires a version of *insight* with `null_model()`
+  support for these models). It returns `NULL` with a warning when the null
+  log-likelihood is non-negative, which is the usual case for Dirichlet models
+  because the log-likelihood is a log density. Use `r2_coxsnell()` instead
+  (#683).
+
+* `r2()` for `DirichletRegModel` models returns the pseudo-R2 of Riera et al. (2025),
+  the squared correlation between observed and fitted proportions, averaged
+  across response categories. The values per category are returned as
+  `R2_categories`. `r2_mcfadden()` supports `DirichletRegModel` models (#683).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).

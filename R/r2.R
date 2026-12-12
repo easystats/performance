@@ -23,6 +23,9 @@
 #'   - Generalized linear models: [Nagelkerke's R2][r2_nagelkerke]
 #'   - Multinomial Logit: [McFadden's R2][r2_mcfadden]
 #'   - Beta or ordered Beta: [Ferrari's R2][r2_ferrari]
+#'   - Dirichlet regression (package *DirichletReg*): squared correlation
+#'     between observed and fitted proportions, averaged across categories
+#'     (see 'Details'). The per-category values are returned as `R2_categories`.
 #'   - Models with zero-inflation: [R2 for zero-inflated models][r2_zeroinflated]
 #'   - Mixed models: [Nakagawa's R2][r2_nakagawa]
 #'   - Bayesian models: [R2 bayes][r2_bayes]
@@ -31,6 +34,22 @@
 #'     [McFadden's R2][r2_mcfadden].
 #'   - R2 for models from package *gamlss* is extracted directly from the
 #'     `summary()`, if available. Else, [McFadden's R2][r2_mcfadden] is returned.
+#'
+#' @details
+#' For `DirichletRegModel` objects, `r2()` returns the pseudo-R2 of Riera et al.
+#' (2025). It is the squared correlation between the observed proportions and
+#' the fitted (expected) proportions of each response category, averaged across
+#' categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+#' default here. Use `method = "pearson"` for the squared Pearson correlation.
+#' Nagelkerke's R2 is not defined for most Dirichlet models, because their
+#' log-likelihood is a log density (see [`r2_nagelkerke()`]). McFadden's R2 is
+#' available via [`r2_mcfadden()`].
+#'
+#' @references
+#' Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+#' niche conservatism in non-native plants is largely dependent on their
+#' climatic niche breadth in the native range. Journal of Ecology.
+#' \doi{10.1111/1365-2745.70092}
 #'
 #' @note
 #' If there is no `r2()`-method defined for the given model class, `r2()` tries
@@ -920,15 +939,24 @@ r2.vgam <- r2.vglm
 
 
 #' @export
-r2.DirichletRegModel <- function(model, ...) {
-  r2_nag <- r2_nagelkerke(model, ...)
-  if (is.null(r2_nag)) {
-    return(NULL)
-  }
-  out <- list(R2_Nagelkerke = r2_nag)
-  names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
-  class(out) <- c("r2_pseudo", class(out))
-  out
+r2.DirichletRegModel <- function(model, method = c("spearman", "pearson"), ...) {
+  method <- match.arg(method)
+  # squared correlation between the observed and the fitted proportions of each
+  # category (Riera et al., 2025), averaged across categories
+  observed <- unclass(model$Y)[, seq_len(ncol(model$Y)), drop = FALSE]
+  fitted_values <- stats::fitted(model)
+  r2_categories <- vapply(
+    seq_len(ncol(observed)),
+    function(i) stats::cor(observed[, i], fitted_values[, i], method = method)^2,
+    numeric(1)
+  )
+  names(r2_categories) <- colnames(observed)
+  out <- list(
+    R2 = c(`Dirichlet R2` = mean(r2_categories)),
+    R2_categories = r2_categories
+  )
+  attr(out, "model_type") <- "Dirichlet"
+  structure(class = "r2_generic", out)
 }
 
 

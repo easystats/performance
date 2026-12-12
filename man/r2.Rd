@@ -49,6 +49,9 @@ list below:
 \item Generalized linear models: \link[=r2_nagelkerke]{Nagelkerke's R2}
 \item Multinomial Logit: \link[=r2_mcfadden]{McFadden's R2}
 \item Beta or ordered Beta: \link[=r2_ferrari]{Ferrari's R2}
+\item Dirichlet regression (package \emph{DirichletReg}): squared correlation
+between observed and fitted proportions, averaged across categories
+(see 'Details'). The per-category values are returned as \code{R2_categories}.
 \item Models with zero-inflation: \link[=r2_zeroinflated]{R2 for zero-inflated models}
 \item Mixed models: \link[=r2_nakagawa]{Nakagawa's R2}
 \item Bayesian models: \link[=r2_bayes]{R2 bayes}
@@ -65,6 +68,15 @@ determination, value for different model objects. Depending on the model,
 R2, pseudo-R2, or marginal / adjusted R2 values are returned.
 }
 \details{
+For \code{DirichletRegModel} objects, \code{r2()} returns the pseudo-R2 of Riera et al.
+(2025). It is the squared correlation between the observed proportions and
+the fitted (expected) proportions of each response category, averaged across
+categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+default here. Use \code{method = "pearson"} for the squared Pearson correlation.
+Nagelkerke's R2 is not defined for most Dirichlet models, because their
+log-likelihood is a log density (see \code{\link[=r2_nagelkerke]{r2_nagelkerke()}}). McFadden's R2 is
+available via \code{\link[=r2_mcfadden]{r2_mcfadden()}}.
+
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
 multiple groups, \code{R2} is a named list with one vector per group.
@@ -87,6 +99,12 @@ r2(model, ci = 0.95)
 model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2(model)
 \dontshow{\}) # examplesIf}
+}
+\references{
+Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+niche conservatism in non-native plants is largely dependent on their
+climatic niche breadth in the native range. Journal of Ecology.
+\doi{10.1111/1365-2745.70092}
 }
 \seealso{
 \code{\link[=r2_bayes]{r2_bayes()}}, \code{\link[=r2_coxsnell]{r2_coxsnell()}}, \code{\link[=r2_kullback]{r2_kullback()}}, \code{\link[=r2_loo]{r2_loo()}},
