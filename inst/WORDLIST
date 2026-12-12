@@ -148,7 +148,10 @@ Liu
 Lohse
 Lomax
 MADs
+MAPE
+MASE
 mclogit
+MPE
 MSA
 Maddala
 Magee
@@ -205,6 +208,7 @@ RFI
 RL
 RMR
 RMSEA
+RMSSE
 Rabe
 Raudenbush
 Raykov
@@ -334,6 +338,7 @@ lm
 lme
 lmrob
 lmtest
+mable
 matchednull
 mattansb
 metafor
