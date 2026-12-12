@@ -45,6 +45,11 @@
 
 ## Bug fixes
 
+* `check_zeroinflation()` uses the negative binomial distribution to predict
+  zeros for negative binomial models from *fixest* and *glmx*. It used the
+  Poisson distribution before, which underestimates the expected zeros and
+  reported zero-inflation for models that fit the zeros.
+
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 

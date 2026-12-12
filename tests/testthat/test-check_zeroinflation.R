@@ -219,3 +219,44 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
   expect_equal(out$ratio, 1, tolerance = 1e-2)
 })
+
+
+test_that("check_zeroinflation, negative binomial models from fixest and glmx", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("glmx")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("MASS")
+  data(Salamanders, package = "glmmTMB")
+  # reference value of theta for the same model
+  theta <- MASS::glm.nb(count ~ mined + spp, data = Salamanders)$theta
+  models <- list(
+    fixest::fenegbin(count ~ mined + spp, data = Salamanders),
+    fixest::fenegbin(count ~ mined | spp, data = Salamanders),
+    fixest::femlm(count ~ mined + spp, data = Salamanders, family = "negbin"),
+    glmx::glmx(
+      count ~ mined + spp,
+      data = Salamanders,
+      family = MASS::negative.binomial,
+      xlink = "log",
+      xstart = 0
+    )
+  )
+  for (m in models) {
+    out <- check_zeroinflation(m)
+    expect_s3_class(out, "check_zi")
+    expect_identical(out$observed.zeros, sum(Salamanders$count == 0))
+    mu <- stats::fitted(m)
+    expect_equal(
+      out$predicted.zeros,
+      round(sum(stats::dnbinom(0, size = theta, mu = mu))),
+      tolerance = 1e-6
+    )
+    # the Poisson distribution predicts fewer zeros
+    expect_gt(out$predicted.zeros, round(sum(stats::dpois(0, mu))))
+  }
+
+  # Poisson models keep the Poisson distribution
+  m <- fixest::fepois(count ~ mined + spp, data = Salamanders)
+  out <- check_zeroinflation(m)
+  expect_identical(out$predicted.zeros, round(sum(stats::dpois(0, stats::fitted(m)))))
+})

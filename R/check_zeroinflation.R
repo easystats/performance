@@ -28,9 +28,12 @@
 #' or hurdle models, the results from `check_zeroinflation()` are based on
 #' [`simulate_residuals()`], i.e. `check_zeroinflation(simulate_residuals(model))`
 #' is internally called if necessary. `simulate_residuals()` does not support
-#' `zeroinfl` and `hurdle` models (package **pscl**). For these models, the
-#' predicted number of zeros is the sum of the predicted probabilities of a zero
-#' count, and no p-value is computed.
+#' `zeroinfl` and `hurdle` models (package **pscl**) or models from packages
+#' **fixest** and **glmx**. For these models, the predicted number of zeros is
+#' the sum of the predicted probabilities of a zero count, and no p-value is
+#' computed. For negative binomial models from **fixest** and **glmx**, these
+#' probabilities come from the negative binomial distribution with the
+#' estimated dispersion parameter `theta`.
 #'
 #' @section Tests based on simulated residuals:
 #' For certain models, resp. model from certain families, tests are based on
@@ -107,8 +110,14 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
 
   # get predictions of outcome
   mu <- stats::fitted(x)
-  # get predicted zero-counts
-  pred.zero <- round(sum(stats::dpois(x = 0, lambda = mu)))
+  # get predicted zero-counts. Negative binomial models from packages that
+  # simulate_residuals() does not support use the negative binomial distribution
+  if (model_info$is_negbin) {
+    p_zero <- stats::dnbinom(x = 0, size = .negbin_theta(x), mu = mu)
+  } else {
+    p_zero <- stats::dpois(x = 0, lambda = mu)
+  }
+  pred.zero <- round(sum(p_zero))
 
   # proportion
   structure(
@@ -120,6 +129,25 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
       tolerance = tolerance
     )
   )
+}
+
+
+# dispersion parameter theta of negative binomial models from packages that
+# simulate_residuals() does not support
+.negbin_theta <- function(x) {
+  theta <- NULL
+  if (inherits(x, "fixest")) {
+    theta <- x$theta
+  } else if (inherits(x, "glmx")) {
+    # glmx stores the extra parameter on the scale of its link function
+    theta <- x$xlink$linkinv(x$coefficients$extra)
+  }
+  if (!is.numeric(theta) || length(theta) != 1L) {
+    insight::format_error(
+      "Could not extract the dispersion parameter `theta` of the negative binomial model."
+    )
+  }
+  as.vector(theta)
 }
 
 
