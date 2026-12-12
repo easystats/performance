@@ -24,12 +24,13 @@ test_that("check_collinearity, glmgee", {
   # model-based matrix of independence GEE equals the matrix of the glm
   out <- check_collinearity(m_ind, vcov = "model", verbose = FALSE)
   expect_equal(out$VIF, ref$VIF, tolerance = 1e-4)
-  expect_equal(out$Term, ref$Term)
+  expect_equal(out$Term, ref$Term, tolerance = 1e-12)
 
   # default keeps the robust matrix
   expect_equal(
     check_collinearity(m_exc, verbose = FALSE),
-    check_collinearity(m_exc, vcov = "robust", verbose = FALSE)
+    check_collinearity(m_exc, vcov = "robust", verbose = FALSE),
+    tolerance = 1e-12
   )
   expect_false(isTRUE(all.equal(
     check_collinearity(m_exc, verbose = FALSE)$VIF,
