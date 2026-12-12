@@ -484,6 +484,12 @@ check_overdispersion.negbin <- check_overdispersion.merMod
 #' @export
 check_overdispersion.glmmTMB <- check_overdispersion.merMod
 
+#' @export
+check_overdispersion.sdmTMB <- function(x, ...) {
+  obj_name <- insight::safe_deparse_symbol(substitute(x))
+  check_overdispersion(simulate_residuals(x), object_name = obj_name, ...)
+}
+
 
 # simulated residuals -----------------------------
 

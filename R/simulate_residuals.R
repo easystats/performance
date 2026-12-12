@@ -76,8 +76,27 @@ simulate_residuals <- function(x, iterations = 250, ...) {
   # extracting the residuals from it because the object contains important stuff
   # in it that we'll want to pass onto other functions later, such as passing
   # the fitted model into check_model().
-  out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
+  if (inherits(x, "sdmTMB")) {
+    # DHARMa has no `sdmTMB` support: `predict()` returns a data frame
+    out <- .simulate_residuals_sdmtmb(x, iterations, ...)
+  } else {
+    out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
+  }
   class(out) <- c("performance_simres", "see_performance_simres", class(out))
+  out
+}
+
+
+# helper ------------------------------
+
+.simulate_residuals_sdmtmb <- function(x, iterations, ...) {
+  out <- DHARMa::createDHARMa(
+    simulatedResponse = as.matrix(stats::simulate(x, nsim = iterations, ...)),
+    observedResponse = insight::get_response(x, verbose = FALSE),
+    fittedPredictedResponse = stats::predict(x, type = "response")$est,
+    integerResponse = isTRUE(insight::model_info(x, verbose = FALSE)$is_count)
+  )
+  out$fittedModel <- x
   out
 }
 

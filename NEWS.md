@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `check_predictions()` and `check_model()` work for *sdmTMB* models, and
+  `check_overdispersion()` supports them using simulated residuals (#800).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
