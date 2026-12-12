@@ -11,7 +11,7 @@ test_that("r2 for rq is Koenker-Machado R1", {
 
   out <- suppressWarnings(r2(m))
   expect_equal(as.numeric(out$R1), expected, tolerance = 1e-6)
-  expect_identical(names(out$R1), "R1 (Koenker-Machado)")
+  expect_named(out$R1, "R1 (Koenker-Machado)")
 
   mp <- suppressWarnings(model_performance(m))
   expect_named(mp, c("AIC", "BIC", "R1", "RMSE", "Sigma"))
