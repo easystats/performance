@@ -4,6 +4,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `r2()` supports models from package *spaMM* (class `HLfit`). It returns Nakagawa's
+  R2 for Gaussian mixed models with random intercepts and the pseudo-R2 of
+  `spaMM::pseudoR2()` otherwise (#422).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
