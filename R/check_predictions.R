@@ -67,7 +67,10 @@
 #'   lists the names of the responses.
 #'
 #' @note Every model object that has a `simulate()`-method should work with
-#' `check_predictions()`. On R 3.6.0 and higher, if **bayesplot** (or a
+#' `check_predictions()`. For models of class `nls`, which have no `simulate()`
+#' method, responses are drawn from a normal distribution with the fitted values
+#' as mean and the residual standard deviation as standard deviation. These
+#' draws do not include the uncertainty of the parameter estimates. On R 3.6.0 and higher, if **bayesplot** (or a
 #' package that imports **bayesplot** such as **rstanarm** or **brms**)
 #' is loaded, `pp_check()` is also available as an alias for `check_predictions()`.
 #'
@@ -370,6 +373,18 @@ check_predictions.lme <- function(model = NULL, ...) {
 }
 
 
+# nls has no `simulate()` method. As for Bayes factor models, responses are
+# drawn from N(fitted, sigma^2), conditional on the estimated parameters.
+.simulate_nls <- function(object, iterations) {
+  mu <- as.numeric(stats::fitted(object))
+  sigma_hat <- as.numeric(insight::get_sigma(object))
+  sims <- replicate(iterations, stats::rnorm(length(mu), mu, sigma_hat))
+  out <- as.data.frame(sims)
+  colnames(out) <- paste0("sim_", seq_len(iterations))
+  out
+}
+
+
 # pp-check functions -------------------------------------
 
 pp_check.lm <- function(
@@ -421,6 +436,11 @@ pp_check.lm <- function(
       colnames(sims) <- gsub("^iter_(\\d+)", "sim_\\1", colnames(sims))
       sims
     })
+  }
+
+  # nls has no `simulate()` method
+  if (is.null(out) && inherits(object, "nls")) {
+    out <- .simulate_nls(object, iterations)
   }
 
   # validation check, for mixed models, where re.form = NULL (default) might fail

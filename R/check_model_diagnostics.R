@@ -199,6 +199,38 @@
 }
 
 
+# nls has no `rstandard()` and `cooks.distance()` methods. The following
+# helpers use the hat values of the linearized model (`hatvalues.nls()`,
+# available in recent R versions), which approximate the leverage of a
+# nonlinear least-squares fit.
+
+.rstandard_nls <- function(model) {
+  hat_values <- .safe(unname(stats::hatvalues(model)))
+  if (is.null(hat_values)) {
+    hat_values <- 0
+  }
+  as.numeric(stats::residuals(model)) /
+    (as.numeric(insight::get_sigma(model)) * sqrt(1 - hat_values))
+}
+
+
+.cooks_distance_nls <- function(model, hat_values = NULL) {
+  if (is.null(hat_values)) {
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+  }
+  if (is.null(hat_values)) {
+    insight::format_error(paste(
+      "Cook's distance for models of class `nls` needs hat values.",
+      "`stats::hatvalues()` has no method for `nls` objects in this R version."
+    ))
+  }
+  r <- as.numeric(stats::residuals(model))
+  sigma_hat <- as.numeric(insight::get_sigma(model))
+  n_params <- length(stats::coef(model))
+  r^2 * hat_values / (n_params * sigma_hat^2 * (1 - hat_values)^2)
+}
+
+
 # prepare data for influential obs plot ----------------------------------
 
 .model_diagnostic_outlier <- function(model, threshold = NULL) {
@@ -226,6 +258,13 @@
     hat_values <- influence_glmmTMB$hat
     cooks_distance <- influence_glmmTMB$cooks_distance
     std_resid <- influence_glmmTMB$std_resid
+  } else if (inherits(model, "nls")) {
+    model_resid <- as.numeric(stats::residuals(model))
+    predicted <- data.frame(Predicted = as.numeric(stats::fitted(model)))
+    n_params <- length(stats::coef(model))
+    cooks_distance <- .cooks_distance_nls(model)
+    hat_values <- unname(stats::hatvalues(model))
+    std_resid <- .rstandard_nls(model)
   } else {
     model_resid <- as.numeric(insight::get_residuals(model))
     predicted <- insight::get_predicted(model, ci = NULL)
@@ -547,6 +586,8 @@
     } else if (inherits(model, "glm")) {
       ## TODO: check if we can / should use deviance residuals (as for QQ plots) here as well?
       stats::rstandard(model, type = "pearson")
+    } else if (inherits(model, "nls")) {
+      .rstandard_nls(model)
     } else {
       stats::rstandard(model)
     },

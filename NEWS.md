@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `check_model()`, `check_outliers()` and `check_predictions()` support models
+  of class `nls`. Cook's distance uses the hat values from `hatvalues()`, and
+  `check_predictions()` draws responses from a normal distribution around the
+  fitted values (#327).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and

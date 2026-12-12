@@ -2395,6 +2395,8 @@ check_outliers.DHARMa <- check_outliers.performance_simres
         " returned different fixed-effect terms."
       ))
     }
+  } else if (inherits(x, "nls")) {
+    d <- .cooks_distance_nls(x)
   } else {
     d <- unname(stats::cooks.distance(x))
   }
