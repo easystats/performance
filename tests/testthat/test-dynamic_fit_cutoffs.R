@@ -227,3 +227,30 @@ test_that("dynamic_fit_cutoffs() supports covariance input, ordered data and mis
   out <- dynamic_fit_cutoffs(m_na, mad = 0.05, iterations = 10, verbose = FALSE)
   expect_true(all(is.finite(out$Cutoff)))
 })
+
+
+test_that("simulated data keep constraints on unstandardized parameters", {
+  skip_if_not_installed("lavaan")
+  skip_if_not_installed("clusterGeneration")
+  d <- lavaan::HolzingerSwineford1939
+  d$x2 <- d$x2 * 3
+  # equal loadings on the unstandardized scale
+  m <- lavaan::cfa(
+    "visual =~ a*x1 + a*x2 + a*x3; textual =~ x4 + x5 + x6",
+    data = d,
+    meanstructure = TRUE
+  )
+  implied <- lavaan::lavInspect(m, "cov.ov")
+  chars <- performance:::.dfi_data_characteristics(m, colnames(implied))
+  chars$n <- 20000L
+  set.seed(1)
+  sim <- performance:::.dfi_simulate_data(stats::cov2cor(implied), chars)
+  expect_equal(
+    unname(colMeans(sim)),
+    unname(lavaan::lavInspect(m, "mean.ov")[colnames(implied)]),
+    tolerance = 0.02
+  )
+  expect_equal(unname(apply(sim, 2, stats::sd)), unname(sqrt(diag(implied))), tolerance = 0.02)
+  # the correctly specified model fits the simulated data
+  expect_lt(performance:::.dfi_refit(m, sim)[2], 0.01)
+})

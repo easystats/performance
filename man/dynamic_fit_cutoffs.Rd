@@ -63,6 +63,11 @@ The function follows these steps (McNeish and Wolf, 2024, Appendix A).
 \item It simulates \code{iterations} data sets from this matrix. The data have the
 sample size and the missing value pattern of the original data. Ordered
 indicators are cut at the marginal thresholds of the original data.
+Continuous indicators get the model-implied means and standard
+deviations. McNeish and Wolf (2024) simulate standardized data, which
+gives the same fit indices for models without constraints on
+unstandardized parameters. With such constraints (e.g., equal loadings),
+only data on the scale of the model are consistent with the model.
 \item For each target MAD, it simulates \code{iterations} data sets from
 misspecified correlation matrices (see below).
 \item It refits the model to every simulated data set, with the same options
@@ -123,7 +128,7 @@ upper confidence limit and SRMR from \code{\link[=model_performance.lavaan]{mode
 }
 
 \examples{
-\dontshow{if (require("lavaan") && require("clusterGeneration") && interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (require("lavaan") && require("clusterGeneration") && identical(Sys.getenv("NOT_CRAN"), "true")) withAutoprint(\{ # examplesIf}
 data(HolzingerSwineford1939, package = "lavaan")
 structure <- " visual  =~ x1 + x2 + x3
                textual =~ x4 + x5 + x6

@@ -42,6 +42,11 @@
 #' 2. It simulates `iterations` data sets from this matrix. The data have the
 #'    sample size and the missing value pattern of the original data. Ordered
 #'    indicators are cut at the marginal thresholds of the original data.
+#'    Continuous indicators get the model-implied means and standard
+#'    deviations. McNeish and Wolf (2024) simulate standardized data, which
+#'    gives the same fit indices for models without constraints on
+#'    unstandardized parameters. With such constraints (e.g., equal loadings),
+#'    only data on the scale of the model are consistent with the model.
 #' 3. For each target MAD, it simulates `iterations` data sets from
 #'    misspecified correlation matrices (see below).
 #' 4. It refits the model to every simulated data set, with the same options
@@ -262,17 +267,22 @@ dynamic_fit_cutoffs.lavaan <- function(
 .dfi_cutoff_table <- function(sims, mad, indices) {
   out <- lapply(indices, function(index) {
     correct <- sims[[1]][, index]
+    cutoff <- unname(stats::quantile(
+      correct,
+      probs = if (index == "CFI") 0.05 else 0.95,
+      type = 7
+    ))
     rows <- list(data.frame(
       Index = index,
       MAD = 0,
       MAD_simulated = 0,
-      Cutoff = unname(stats::quantile(
-        correct,
-        probs = if (index == "CFI") 0.05 else 0.95,
-        type = 7
-      )),
+      Cutoff = cutoff,
       Sensitivity = NA_real_,
-      Specificity = 0.95,
+      Specificity = if (index == "CFI") {
+        mean(correct >= cutoff)
+      } else {
+        mean(correct <= cutoff)
+      },
       stringsAsFactors = FALSE
     ))
     for (i in seq_along(mad)) {
@@ -453,12 +463,12 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
         "Models with ordered indicators need to be fitted to raw data."
       )
     }
-    return(list(
+    return(.dfi_scale(model, vars, list(
       n = as.integer(lavaan::lavInspect(model, "nobs")),
       vars = vars,
       na = NULL,
       thresholds = list()
-    ))
+    )))
   }
 
   if (!is.null(colnames(raw_data))) {
@@ -471,12 +481,28 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
       cut = stats::qnorm(cumsum(as.numeric(prop)))[-length(prop)]
     )
   })
-  list(
+  .dfi_scale(model, vars, list(
     n = nrow(raw_data),
     vars = vars,
     na = if (anyNA(raw_data)) is.na(raw_data),
     thresholds = thresholds
-  )
+  ))
+}
+
+
+# add the model-implied means and standard deviations of the continuous
+# variables to the data characteristics. Ordered variables stay standardized.
+.dfi_scale <- function(model, vars, chars) {
+  implied_means <- lavaan::lavInspect(model, "mean.ov")
+  chars$sd <- sqrt(diag(lavaan::lavInspect(model, "cov.ov")))[vars]
+  chars$mean <- if (length(implied_means)) {
+    implied_means[vars]
+  } else {
+    stats::setNames(rep(0, length(vars)), vars)
+  }
+  chars$sd[names(chars$thresholds)] <- 1
+  chars$mean[names(chars$thresholds)] <- 0
+  chars
 }
 
 
@@ -484,6 +510,7 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
 .dfi_simulate_data <- function(corr, chars) {
   p <- ncol(corr)
   X <- matrix(stats::rnorm(chars$n * p), chars$n, p) %*% chol(corr)
+  X <- X * rep(chars$sd, each = chars$n) + rep(chars$mean, each = chars$n)
   colnames(X) <- chars$vars
   if (!is.null(chars$na)) {
     X[chars$na] <- NA
@@ -538,14 +565,14 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
     q_correct <- unname(stats::quantile(correct, 0.05, type = 7))
     both_possible <- q_miss <= q_correct
     cutoff <- if (both_possible) q_miss else q_correct
-    sensitivity <- if (both_possible) 0.95 else mean(miss < cutoff)
+    sensitivity <- mean(miss < cutoff)
     specificity <- mean(correct >= cutoff)
   } else {
     q_miss <- unname(stats::quantile(miss, 0.05, type = 7))
     q_correct <- unname(stats::quantile(correct, 0.95, type = 7))
     both_possible <- q_miss >= q_correct
     cutoff <- if (both_possible) q_miss else q_correct
-    sensitivity <- if (both_possible) 0.95 else mean(miss > cutoff)
+    sensitivity <- mean(miss > cutoff)
     specificity <- mean(correct <= cutoff)
   }
   list(cutoff = cutoff, sensitivity = sensitivity, specificity = specificity)
