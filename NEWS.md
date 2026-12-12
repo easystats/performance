@@ -4,6 +4,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* New function `r2_multilevel()`, which returns the proportional reduction in
+  variance at level 1 and level 2 of linear mixed models with one grouping
+  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
+  (#334).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
