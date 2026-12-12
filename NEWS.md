@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `r2()` and `model_performance()` for quantile regression models from package
   *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
   compares the check loss of the model with that of the intercept-only model at
