@@ -47,11 +47,16 @@ r2_tjur.default <- function(model, ...) {
   }
 
   y <- .recode_to_zero(insight::get_response(model, verbose = FALSE))
-  pred <- stats::predict(model, type = "response", re.form = NULL)
+  if (inherits(model, "lrm")) {
+    pred <- .fitted_response(model)
+  } else {
+    pred <- stats::predict(model, type = "response", re.form = NULL)
+  }
 
   # delete pred for cases with missing residuals
-  if (anyNA(stats::residuals(model))) {
-    pred <- pred[!is.na(stats::residuals(model))]
+  res <- insight::get_residuals(model, verbose = FALSE)
+  if (anyNA(res)) {
+    pred <- pred[!is.na(res)]
   }
 
   categories <- unique(y)
