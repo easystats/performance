@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `model_performance()` and `r2()` support models from package *earth*
   (`earth::earth()`), and `model_performance()` supports results of
   `StepReg::stepwise()` (#891).
