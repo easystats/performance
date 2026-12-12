@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * Improved support for `mmrm` models from package *mmrm* and `geeglm` models
   from package *geepack* (#650). For `mmrm` models, `model_performance()` and
   `performance_aicc()` report the corrected AIC, `check_normality()` and the
