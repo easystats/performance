@@ -14,5 +14,13 @@ test_that("check_model() and check_normality() work for Bayesian fixtures", {
     expect_length(out, 1)
     expect_gte(as.vector(out), 0)
     expect_lte(as.vector(out), 1)
+
+    if (name == "brms_1") {
+      model_residuals <- stats::residuals(m, method = "posterior_epred")[, "Estimate"]
+      expected <- stats::shapiro.test(model_residuals)$p.value
+      for (seed in c(73, 139)) {
+        expect_identical(withr::with_seed(seed, as.numeric(check_normality(m))), expected)
+      }
+    }
   }
 })

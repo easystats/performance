@@ -344,8 +344,13 @@ check_normality.stanreg <- function(x, ...) {
     return(NULL)
   }
 
-  # residuals are based on the posterior mean of the predictions
-  p.val <- .check_normality(as.vector(insight::get_residuals(x, verbose = FALSE)), x)
+  # Use expected predictions for brms residuals so the test is reproducible.
+  if (inherits(x, "brmsfit")) {
+    model_residuals <- insight::get_residuals(x, method = "posterior_epred", verbose = FALSE)
+  } else {
+    model_residuals <- insight::get_residuals(x, verbose = FALSE)
+  }
+  p.val <- .check_normality(as.vector(model_residuals), x)
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
