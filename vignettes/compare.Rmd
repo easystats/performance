@@ -28,11 +28,11 @@ knitr::opts_chunk$set(
 options(digits = 2)
 
 pkgs <- c("rstanarm", "see")
-if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(rstanarm)
   library(see)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 
 set.seed(333)
