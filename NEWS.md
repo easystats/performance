@@ -4,6 +4,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `test_performance()` and the related test functions report one model class per
+  GAMM from `gamm4::gamm4()` and `mgcv::gamm()`. Previously, the table contained
+  one column per model component and mislabeled the models (#201).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
