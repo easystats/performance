@@ -68,6 +68,27 @@ check_heteroscedasticity.default <- function(x, ...) {
   }
 
   r <- insight::get_residuals(x, type = "pearson")
+  .check_heteroscedasticity_bp(x, r, object_name = insight::safe_deparse_symbol(substitute(x)))
+}
+
+
+#' @export
+check_heteroscedasticity.Arima <- function(x, ...) {
+  .is_model_valid(x)
+  if (is.null(stats::fitted(x))) {
+    insight::format_error(
+      "Fitted values are not available for this model. Please fit the model with `forecast::Arima()`."
+    )
+  }
+  .check_heteroscedasticity_bp(
+    x,
+    .arima_standardized_residuals(x),
+    object_name = insight::safe_deparse_symbol(substitute(x))
+  )
+}
+
+
+.check_heteroscedasticity_bp <- function(x, r, object_name = NULL) {
   # Scale by the mean squared residual, as in the original Breusch-Pagan test.
   # For `lm()` this equals df * sigma^2 / n, but it also keeps the statistic
   # independent of the units of the response for mixed models and for models
@@ -87,7 +108,7 @@ check_heteroscedasticity.default <- function(x, ...) {
   attr(p.val, "statistic") <- c(BP = Chisq)
   attr(p.val, "df") <- c(df = degrees_of_freedom)
   attr(p.val, "data") <- x
-  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "object_name") <- object_name
   class(p.val) <- unique(c(
     "check_heteroscedasticity",
     "see_check_heteroscedasticity",

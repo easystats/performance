@@ -4,6 +4,12 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_normality()`, `check_heteroscedasticity()` and `check_autocorrelation()`
+  support `Arima` models (from package *forecast* or `stats::arima()`).
+  `check_autocorrelation()` uses a Ljung-Box test and has a new `lag` argument.
+  `check_model()` standardizes the residuals of `Arima` models for the Q-Q and
+  homogeneity of variance plots (#463).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
