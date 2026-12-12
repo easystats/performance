@@ -7,7 +7,8 @@ test_that("check_* functions support Arima models", {
 
   out <- check_normality(m)
   expect_s3_class(out, "check_normality")
-  expect_true(as.vector(out) >= 0 && as.vector(out) <= 1)
+  expect_gte(as.vector(out), 0)
+  expect_lte(as.vector(out), 1)
 
   # `stats::arima()` models have no fitted values
   expect_error(check_heteroscedasticity(m), "Fitted values")
@@ -16,14 +17,14 @@ test_that("check_* functions support Arima models", {
   expect_s3_class(out, "check_autocorrelation")
   expect_named(attributes(out)$statistic, "Q*")
   # lag is 2 * frequency = 24, fitdf = p + q = 3
-  expect_equal(attributes(out)$df, c(df = 21))
+  expect_identical(attributes(out)$df, c(df = 21))
   expect_equal(
     as.vector(out),
     stats::Box.test(stats::residuals(m), lag = 24, type = "Ljung-Box", fitdf = 3)$p.value,
     ignore_attr = TRUE
   )
   out <- check_autocorrelation(m, lag = 12)
-  expect_equal(attributes(out)$df, c(df = 9))
+  expect_identical(attributes(out)$df, c(df = 9))
 })
 
 test_that("check_model() uses standardized residuals for Arima models", {
