@@ -8,7 +8,10 @@ test_that("check_model() and check_normality() work for Bayesian fixtures", {
   for (name in c("stanreg_lm_1", "brms_1")) {
     m <- insight::download_model(name)
     skip_if(is.null(m))
-    expect_s3_class(suppressWarnings(check_model(m)), "check_model")
+    out_cm <- suppressWarnings(check_model(m))
+    expect_s3_class(out_cm, "check_model")
+    panels <- c("QQ", "NORM", "NCV", "HOMOGENEITY", "OUTLIERS", "INFLUENTIAL", "PP_CHECK")
+    expect_true(all(panels %in% names(out_cm)))
     out <- check_normality(m)
     expect_s3_class(out, "check_normality")
     expect_length(out, 1)

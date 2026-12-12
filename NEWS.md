@@ -8,6 +8,10 @@
   residuals based on the posterior mean of the predictions (#354). Before,
   `check_normality()` failed for `brmsfit` objects.
 
+* `check_model()` no longer refits Bayesian models with `prior_PD = TRUE` and no
+  longer requires prior samples for `brmsfit` objects. The refit result was not
+  used by any plot (#354).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
