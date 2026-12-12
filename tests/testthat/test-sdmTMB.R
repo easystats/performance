@@ -16,14 +16,14 @@ test_that("sdmTMB models are supported", {
   # simulate() returns a matrix, check_predictions() needs a data frame
   pp <- check_predictions(m, iterations = 5)
   expect_s3_class(pp, "performance_pp_check")
-  expect_identical(dim(pp), c(nrow(pcod_2011), 6L))
+  expect_shape(pp, dim = c(nrow(pcod_2011), 6L))
   expect_identical(colnames(pp), c(paste0("sim_", 1:5), "y"))
 
   # simulated residuals and overdispersion test
   set.seed(123)
   out <- check_overdispersion(m)
   expect_true(isTRUE(attr(out, "simulated")))
-  expect_true(out$dispersion_ratio > 0)
+  expect_gt(out$dispersion_ratio, 0)
   expect_gte(out$p_value, 0)
   expect_lte(out$p_value, 1)
 
