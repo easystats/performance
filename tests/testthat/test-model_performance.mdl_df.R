@@ -30,7 +30,7 @@ test_that("model_performance.mdl_df, keyed series", {
   d <- rbind(transform(a, g = "a"), transform(a, g = "b", value = value * 2))
   d <- tsibble::as_tsibble(d, key = g, index = index)
   out <- model_performance(fabletools::model(d, ets = fable::ETS(value)))
-  expect_identical(nrow(out), 2L)
+  expect_shape(out, nrow = 2L)
   expect_identical(out$g, c("a", "b"))
   expect_gt(out$RMSE[2], out$RMSE[1])
 })
