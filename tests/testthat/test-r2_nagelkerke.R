@@ -128,21 +128,29 @@ test_that("r2 for DirichletRegModel is the squared correlation of proportions", 
   }
 })
 
-test_that("r2_mcfadden for DirichletRegModel uses the intercept-only null model", {
+test_that("r2_mcfadden for DirichletRegModel is NA for positive log-likelihoods", {
+  skip_if_not_installed("DirichletReg")
+  # The density of a Dirichlet distribution with 3 categories is mostly above 1
+  # (the simplex has area 1/2), so log-likelihoods are positive here. No fitted
+  # model with negative log-likelihood could be constructed.
+  data(ArcticLake, package = "DirichletReg")
+  ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
+  m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
+  expect_warning(r2_mcfadden(m), "positive log-likelihoods")
+  out <- r2_mcfadden(m, verbose = FALSE)
+  expect_true(is.na(out$R2))
+  expect_true(is.na(out$R2_adjusted))
+  expect_silent(r2_mcfadden(m, verbose = FALSE))
+})
+
+test_that("r2_coxsnell for DirichletRegModel matches the hand computation", {
   skip_if_not_installed("DirichletReg")
   data(ArcticLake, package = "DirichletReg")
   ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
   m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
   m_null <- DirichletReg::DirichReg(Y ~ 1, ArcticLake, model = "common")
-  skip_if(
-    !isTRUE(all.equal(
-      as.numeric(logLik(insight::null_model(m))),
-      as.numeric(logLik(m_null)),
-      tolerance = 1e-4
-    ))
-  )
-  expected <- 1 - as.numeric(logLik(m)) / as.numeric(logLik(m_null))
-  expect_equal(unname(r2_mcfadden(m)$R2), expected, tolerance = 1e-4)
+  expected <- 1 - exp(-2 * (as.numeric(logLik(m)) - as.numeric(logLik(m_null))) / nrow(ArcticLake))
+  expect_equal(as.numeric(r2_coxsnell(m)), expected, tolerance = 1e-4)
 })
 
 test_that("r2_nagelkerke.glm uses log-likelihood for Poisson and glm.nb", {

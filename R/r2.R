@@ -41,9 +41,11 @@
 #' the fitted (expected) proportions of each response category, averaged across
 #' categories. Riera et al. (2025) use Spearman's rank correlation, which is the
 #' default here. Use `method = "pearson"` for the squared Pearson correlation.
-#' Nagelkerke's R2 is not defined for most Dirichlet models, because their
-#' log-likelihood is a log density (see [`r2_nagelkerke()`]). McFadden's R2 is
-#' available via [`r2_mcfadden()`].
+#' Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+#' because their log-likelihood is a log density and mostly positive (see
+#' [`r2_nagelkerke()`] and [`r2_mcfadden()`]). Cox and Snell's R2 depends only on
+#' the likelihood-ratio statistic and stays defined. It is available via
+#' [`r2_coxsnell()`].
 #'
 #' @references
 #' Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic

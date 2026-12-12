@@ -16,6 +16,11 @@
   across response categories. The values per category are returned as
   `R2_categories`. `r2_mcfadden()` supports `DirichletRegModel` models (#683).
 
+* `r2_mcfadden()` returns `NA` with a warning when the log-likelihood of the
+  model or of the null model is not negative, because McFadden's R2 is
+  undefined then. This affects models with positive log-likelihoods, such as
+  Dirichlet or Gaussian models with small residual variance (#683).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

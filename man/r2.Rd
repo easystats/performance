@@ -73,9 +73,11 @@ For \code{DirichletRegModel} objects, \code{r2()} returns the pseudo-R2 of Riera
 the fitted (expected) proportions of each response category, averaged across
 categories. Riera et al. (2025) use Spearman's rank correlation, which is the
 default here. Use \code{method = "pearson"} for the squared Pearson correlation.
-Nagelkerke's R2 is not defined for most Dirichlet models, because their
-log-likelihood is a log density (see \code{\link[=r2_nagelkerke]{r2_nagelkerke()}}). McFadden's R2 is
-available via \code{\link[=r2_mcfadden]{r2_mcfadden()}}.
+Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+because their log-likelihood is a log density and mostly positive (see
+\code{\link[=r2_nagelkerke]{r2_nagelkerke()}} and \code{\link[=r2_mcfadden]{r2_mcfadden()}}). Cox and Snell's R2 depends only on
+the likelihood-ratio statistic and stays defined. It is available via
+\code{\link[=r2_coxsnell]{r2_coxsnell()}}.
 
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
