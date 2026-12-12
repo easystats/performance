@@ -4,6 +4,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_model()` for *brms* models that cannot be converted to frequentist
+  models now also returns the outlier check, which uses Pareto k values from
+  `loo()`, in addition to the posterior predictive check and the check for
+  multicollinearity (#461).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 

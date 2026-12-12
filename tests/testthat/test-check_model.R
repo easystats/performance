@@ -512,7 +512,7 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   mock_failed_conversion()
 
   msgs <- capture_messages(out <- check_model(m))
-  expect_named(out, c("VIF", "PP_CHECK"), ignore.order = TRUE)
+  expect_named(out, c("VIF", "OUTLIERS", "PP_CHECK"), ignore.order = TRUE)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(print(plot(out)))
@@ -520,10 +520,10 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   msgs <- gsub("\\s+", " ", msgs)
   alert <- msgs[grepl("conversion to a frequentist model failed", msgs, fixed = TRUE)]
   expect_length(alert, 1)
-  for (panel in c("QQ", "NORM", "NCV", "HOMOGENEITY", "OUTLIERS", "INFLUENTIAL")) {
+  for (panel in c("QQ", "NORM", "NCV", "HOMOGENEITY")) {
     expect_match(alert, paste0("\\b", panel, "\\b"))
   }
-  expect_no_match(alert, "REQQ|BINNED_RESID|OVERDISPERSION")
+  expect_no_match(alert, "REQQ|BINNED_RESID|OVERDISPERSION|OUTLIERS|INFLUENTIAL")
   expect_match(alert, "Reason for the failed conversion: conversion failed", fixed = TRUE)
   msgs <- gsub("\\s+", " ", capture_messages(check_model(m, verbose = TRUE)))
   expect_length(grep("conversion to a frequentist model failed", msgs, fixed = TRUE), 1)
@@ -531,6 +531,30 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   out <- suppressMessages(check_model(structure(list(fit = m), class = "model_fit")))
   expect_true(attr(out, "detrend"))
   expect_identical(attr(out, "type"), "density")
+})
+
+test_that("`check_model()` returns Pareto k outliers if brms conversion fails", {
+  skip_if_brms_fixture_unavailable()
+  # the ordinal model cannot be converted by `bayestestR::bayesian_as_frequentist()`
+  m <- insight::download_model("brms_ordinal_1")
+  skip_if(is.null(m))
+
+  out <- suppressMessages(check_model(m))
+  expect_true(all(c("OUTLIERS", "PP_CHECK") %in% names(out)))
+  expect_null(out$INFLUENTIAL)
+  expect_s3_class(out$OUTLIERS, "check_outliers")
+  expect_identical(attr(out$OUTLIERS, "method"), "pareto")
+  ref <- suppressWarnings(check_outliers(m))
+  expect_equal(sum(out$OUTLIERS), 6)
+  expect_equal(attr(out$OUTLIERS, "data"), attr(ref, "data"))
+
+  msgs <- gsub("\\s+", " ", capture_messages(check_model(m)))
+  alert <- msgs[grepl("conversion to a frequentist model failed", msgs, fixed = TRUE)]
+  expect_length(alert, 1)
+  expect_no_match(alert, "OUTLIERS|INFLUENTIAL")
+
+  out <- suppressMessages(check_model(m, check = "outliers"))
+  expect_named(out, "OUTLIERS")
 })
 
 test_that("`check_model()` errors if brms conversion fails", {

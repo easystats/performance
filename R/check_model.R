@@ -86,7 +86,8 @@
 #' [`bayestestR::bayesian_as_frequentist`](https://easystats.github.io/bayestestR/reference/convert_bayesian_as_frequentist.html).
 #' If this conversion fails for a **brms** model, `check_model()` returns only
 #' the checks that work on the Bayesian model itself: the posterior predictive
-#' check (`"pp_check"`) and the check for multicollinearity (`"vif"`). A message
+#' check (`"pp_check"`), the check for multicollinearity (`"vif"`), and the
+#' check for outliers (`"outliers"`, based on Pareto k values). A message
 #' then lists the panels of the requested checks that were skipped (for
 #' example, `NORM` for `"normality"`) and the reason why the conversion failed.
 #' If none of the requested checks can be computed, `check_model()` gives an
@@ -757,6 +758,13 @@ check_model.brmsfit <- check_model.stanreg
     dat$VIF <- .safe(suppressWarnings(.model_diagnostic_vif(model, verbose = verbose)))
   }
 
+  # outliers, based on Pareto k from `loo()` --------------
+  if (any(c("all", "outliers") %in% check)) {
+    dat$OUTLIERS <- .safe(suppressWarnings(
+      check_outliers(model, method = "pareto", verbose = FALSE)
+    ))
+  }
+
   # posterior predictive checks --------------
   if (any(c("all", "pp_check") %in% check)) {
     dat$PP_CHECK <- .safe(suppressWarnings(check_predictions(
@@ -793,6 +801,9 @@ check_model.brmsfit <- check_model.stanreg
 
   # tell user which panels of the requested checks need a frequentist model
   skipped <- .skipped_frequentist_checks(model, minfo, check)
+  if (!is.null(dat$OUTLIERS)) {
+    skipped <- setdiff(skipped, c("OUTLIERS", "INFLUENTIAL"))
+  }
   msg <- paste(
     "The conversion to a frequentist model failed, so `check_model()` only",
     "shows checks that work for Bayesian models."
