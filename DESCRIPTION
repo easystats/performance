@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.32
+Version: 0.20.0.33
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -71,7 +71,7 @@ Description: Utilities for computing measures to assess model quality,
     more. Functions apply to a large variety of regression models,
     including generalized linear models, mixed effects models and Bayesian
     models. References: Lüdecke et al. (2021) <doi:10.21105/joss.03139>.
-License: GPL-3
+License: MIT + file LICENSE
 URL: https://easystats.github.io/performance/
 BugReports: https://github.com/easystats/performance/issues
 Depends:
