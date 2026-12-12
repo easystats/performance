@@ -503,3 +503,41 @@ test_that("check_outliers with psych", {
   out <- check_outliers(pc, threshold = 0.02)
   expect_equal(which(as.numeric(out) == 1), c(3, 5, 6, 8))
 })
+
+test_that("check_outliers() combines methods according to `aggregate`", {
+  x <- mtcars[, c("mpg", "hp", "wt", "qsec")]
+  methods <- c("zscore_robust", "iqr", "mahalanobis")
+  score <- attr(check_outliers(x, method = methods), "data")$Outlier
+  # the composite score has partial votes, so the rules differ
+  expect_true(any(score > 0 & score < 0.5))
+
+  flag <- function(...) as.vector(check_outliers(x, method = methods, ...))
+  expect_identical(flag(), score > 0.5)
+  expect_identical(flag(aggregate = "mean"), score > 0.5)
+  expect_identical(flag(aggregate = "any"), score > 0)
+  expect_identical(flag(aggregate = "all"), score == 1)
+  expect_identical(flag(aggregate = 0.3), score >= 0.3)
+  expect_gt(sum(flag(aggregate = "any")), sum(flag()))
+  expect_lte(sum(flag(aggregate = "all")), sum(flag()))
+
+  # the composite score is unchanged
+  expect_identical(
+    attr(check_outliers(x, method = methods, aggregate = "any"), "data")$Outlier,
+    score
+  )
+
+  expect_error(check_outliers(x, method = methods, aggregate = "some"), regex = "aggregate")
+  expect_error(check_outliers(x, method = methods, aggregate = 2), regex = "aggregate")
+})
+
+test_that("check_outliers() for models supports `aggregate`", {
+  skip_if_not_installed("loo")
+  m <- lm(dist ~ speed, data = cars)
+  o <- check_outliers(m, method = c("cook", "pareto"), aggregate = "any")
+  score <- attr(o, "data")$Outlier
+  expect_identical(as.vector(o), score > 0)
+  expect_identical(
+    as.vector(check_outliers(m, method = c("cook", "pareto"), aggregate = "all")),
+    score == 1
+  )
+})

@@ -17,12 +17,20 @@ check_outliers(x, ...)
   ID = NULL,
   verbose = TRUE,
   group = NULL,
+  aggregate = "mean",
   ...
 )
 
 \method{check_outliers}{numeric}(x, method = "zscore_robust", threshold = NULL, ...)
 
-\method{check_outliers}{data.frame}(x, method = "mahalanobis", threshold = NULL, ID = NULL, ...)
+\method{check_outliers}{data.frame}(
+  x,
+  method = "mahalanobis",
+  threshold = NULL,
+  ID = NULL,
+  aggregate = "mean",
+  ...
+)
 
 \method{check_outliers}{performance_simres}(
   x,
@@ -65,6 +73,14 @@ a \strong{glmmTMB} or \strong{lme4} model. If given, Cook's distance is computed
 each level of this variable rather than for each observation (only for
 \code{method = "cook"}). See section 'Model-specific methods'.}
 
+\item{aggregate}{Rule that combines the results of several methods into the
+returned logical vector. The composite \code{Outlier} score (the proportion of
+methods that flag an observation) is not changed. Can be \code{"mean"} (default,
+outlier if the score is above 0.5), \code{"any"} (outlier if at least one method
+flags the observation), \code{"all"} (outlier if all methods flag the
+observation), or a number between 0 and 1 (outlier if the score is at least
+this value). With a single method, all rules give the same result.}
+
 \item{type}{Type of method to test for outliers. Can be one of \code{"default"},
 \code{"binomial"} or \code{"bootstrap"}. Only applies when \code{x} is an object returned
 by \code{simulate_residuals()} or of class \code{DHARMa}. See 'Details' in
@@ -95,8 +111,9 @@ method. It represents the probability of each observation of being
 classified as an outlier by at least one method. The decision rule used by
 default is to classify as outliers observations which composite outlier
 score is superior or equal to 0.5 (i.e., that were classified as outliers
-by at least half of the methods). See the \strong{Details} section below
-for a description of the methods.
+by at least half of the methods). Use \code{aggregate} to change this rule
+(e.g., to flag observations detected by any or all methods). See the
+\strong{Details} section below for a description of the methods.
 }
 \details{
 Outliers can be defined as particularly influential observations.
