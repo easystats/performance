@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `test_vuong()` gives an informative error for mixed models. Vuong's test
   assumes independent observations, and it previously failed with an error from
   `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
