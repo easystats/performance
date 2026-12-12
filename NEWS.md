@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `check_autocorrelation()` stores the residual autocorrelation function in the
+  `acf` attribute and gains a `lag.max` argument. `plot()` draws the residual
+  autocorrelogram with the *see* package (#274).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
