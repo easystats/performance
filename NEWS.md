@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `check_normality()`, `check_heteroscedasticity()` and `check_autocorrelation()`
   support `Arima` models (from package *forecast* or `stats::arima()`).
   `check_autocorrelation()` uses a Ljung-Box test and has a new `lag` argument.
