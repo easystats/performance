@@ -96,6 +96,11 @@ The above three functions internally call `simulate_residuals()` for more comple
 Finally, you can even perform a visual check for the entire model, either by passing the model object directly, or the object returned from `simulate_residuals()`.
 
 ```{r fig.height=12, fig.width=10}
+#| fig.alt: >-
+#|   Grid of diagnostic panels from check_model() for a Poisson mixed model,
+#|   based on simulated residuals, including the posterior predictive check,
+#|   dispersion and zero-inflation, homogeneity of variance, collinearity and
+#|   the Q-Q plot.
 check_model(simulated_residuals, size_dot = 1.5)
 ```
 

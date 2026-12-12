@@ -83,6 +83,10 @@ squared error (RMSE). Based on these criteria, we can immediately see that
 If you don't like looking at tables, you can also plot them using a plotting method supported in `see` package:
 
 ```{r}
+#| fig.alt: >-
+#|   Radar plot comparing three linear models on the indices from
+#|   compare_performance(), with one colored polygon per model. The first
+#|   model has the best fit.
 library(see)
 
 plot(compare_performance(model1, model2, model3))
