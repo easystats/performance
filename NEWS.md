@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * New function `check_random()` tests each random effects term of `lmerMod`,
   `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
   without the term, and reports p-values that account for the boundary of the
