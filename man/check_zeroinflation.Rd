@@ -49,9 +49,12 @@ In case of negative binomial models, models with zero-inflation component,
 or hurdle models, the results from \code{check_zeroinflation()} are based on
 \code{\link[=simulate_residuals]{simulate_residuals()}}, i.e. \code{check_zeroinflation(simulate_residuals(model))}
 is internally called if necessary. \code{simulate_residuals()} does not support
-\code{zeroinfl} and \code{hurdle} models (package \strong{pscl}). For these models, the
-predicted number of zeros is the sum of the predicted probabilities of a zero
-count, and no p-value is computed.
+\code{zeroinfl} and \code{hurdle} models (package \strong{pscl}) or models from packages
+\strong{fixest} and \strong{glmx}. For these models, the predicted number of zeros is
+the sum of the predicted probabilities of a zero count, and no p-value is
+computed. For negative binomial models from \strong{fixest} and \strong{glmx}, these
+probabilities come from the negative binomial distribution with the
+estimated dispersion parameter \code{theta}.
 }
 \section{Tests based on simulated residuals}{
 
