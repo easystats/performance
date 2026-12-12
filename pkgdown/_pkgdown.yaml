@@ -18,6 +18,7 @@ reference:
   - title: "Check Model Performance or Quality"
     contents:
       - starts_with("performance_")
+      - dynamic_fit_cutoffs
       - icc
       - looic
 
