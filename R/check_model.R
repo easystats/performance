@@ -198,6 +198,18 @@
 #' use simulated quantile residuals (see [`simulate_residuals()`]) for
 #' non-Gaussian models and standardized residuals for linear models.
 #'
+#' @section Meta-analysis Models:
+#' For models of class `rma.uni` from package *metafor*, `check_model()` shows
+#' the Q-Q plot and the normal curve of the standardized residuals from
+#' `rstandard()`, the influential observations plot with the hat values from
+#' `hatvalues()` and Cook's distances from `cooks.distance()`, and, for models
+#' with at least two moderators, the variance inflation factors from `vif()`.
+#' Observations are flagged as influential when the chi-squared probability of
+#' Cook's distance, with degrees of freedom equal to the number of coefficients,
+#' is above 0.5, the rule that `influence()` uses. The sampling variances of the
+#' studies are known, so the checks of homogeneity of variance, linearity, and
+#' posterior predictive checks are not shown.
+#'
 #' @section Troubleshooting:
 #' For models with many observations, or for more complex models in general,
 #' generating the plot might become very slow. One reason might be that the
@@ -341,6 +353,8 @@ check_model.default <- function(
   assumptions_data <- tryCatch(
     if (minfo$is_bayesian) {
       suppressWarnings(.check_assumptions_stan(model, ...))
+    } else if (inherits(model, "rma.uni")) {
+      suppressWarnings(.check_assumptions_rma(model, minfo, check, verbose))
     } else if (minfo$is_linear) {
       suppressWarnings(.check_assumptions_linear(
         model,
@@ -1072,6 +1086,43 @@ check_model.DHARMa <- check_model.performance_simres
   }
 
   dat <- insight::compact_list(dat)
+  class(dat) <- c("check_model", "see_check_model")
+  dat
+}
+
+
+# compile plots for checks of meta-analysis models (metafor::rma.uni) ----------
+
+.check_assumptions_rma <- function(model, model_info, check = "all", verbose = TRUE) {
+  dat <- list()
+
+  # the sampling variances are known, so homogeneity of variance, linearity
+  # (NCV) and posterior predictive checks are not computed
+  if (any(c("all", "vif") %in% check)) {
+    dat$VIF <- .model_diagnostic_vif_rma(model)
+  }
+
+  # standardized residuals from `metafor::rstandard()`
+  z <- .rma_std_residuals(model)
+
+  if (any(c("all", "qq") %in% check)) {
+    dat$QQ <- data.frame(x = sort(as.numeric(stats::fitted(model))), y = sort(z))
+  }
+
+  if (any(c("all", "normality") %in% check)) {
+    dat$NORM <- .model_diagnostic_normality(model, residuals = z)
+  }
+
+  if (any(c("all", "outliers") %in% check)) {
+    dat$INFLUENTIAL <- .model_diagnostic_outlier_rma(model, z)
+  }
+
+  dat <- insight::compact_list(dat)
+  if (!length(dat)) {
+    insight::format_error(
+      "None of the requested checks is available for models of class `rma.uni`. Supported checks are `\"vif\"`, `\"qq\"`, `\"normality\"`, and `\"outliers\"`."
+    )
+  }
   class(dat) <- c("check_model", "see_check_model")
   dat
 }

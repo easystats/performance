@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `check_model()` supports `rma.uni` models from package *metafor*. It shows the
+  Q-Q plot, the normal curve of the standardized residuals, the influential
+  observations plot, and, with at least two moderators, the VIFs, using
+  *metafor*'s `rstandard()`, `hatvalues()`, `cooks.distance()`, and `vif()`.
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
