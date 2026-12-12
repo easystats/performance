@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `r2()`, `model_performance()`, and `check_model()` support GAMMs from
   `gamm4::gamm4()` and `mgcv::gamm()` (#198). `r2()` returns conditional and
   marginal R2 from the predictions of the whole model, including smooth terms
