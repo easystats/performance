@@ -2,6 +2,12 @@
 
 ## Changes
 
+* `check_model()`, `check_predictions()` and `model_performance()` support
+  models from `rethinking::ulam()`. `check_predictions()` simulates the outcome
+  with `rethinking::sim()`, `check_model()` shows the posterior predictive
+  check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
+  fitted with `log_lik = TRUE` (#412).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and

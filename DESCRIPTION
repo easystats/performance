@@ -148,6 +148,7 @@ Suggests:
     parallel,
     parameters (>= 0.28.0),
     patchwork,
+    posterior,
     pscl,
     psych,
     psychTools,
