@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `model_performance()` supports model tables (`mable`) from package *fable*
   and combines `fabletools::glance()` and `fabletools::accuracy()` (#546).
 
