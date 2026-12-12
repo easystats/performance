@@ -61,12 +61,12 @@ test_r2 <- function(..., ci = 0.95, iterations = 1000, verbose = TRUE) {
   # F-test and ordering of the models
   out <- .test_wald(my_objects, test = "F")
   # order of the models as used in the table
-  objects <- my_objects[match(out$Name, names(my_objects))]
+  nested_models <- my_objects[match(out$Name, names(my_objects))]
   if (anyNA(match(out$Name, names(my_objects)))) {
-    objects <- my_objects
+    nested_models <- my_objects
   }
 
-  r2_values <- vapply(objects, function(m) summary(m)$r.squared, numeric(1))
+  r2_values <- vapply(nested_models, function(m) summary(m)$r.squared, numeric(1))
   delta <- c(NA_real_, diff(r2_values))
 
   result <- data.frame(
@@ -78,7 +78,7 @@ test_r2 <- function(..., ci = 0.95, iterations = 1000, verbose = TRUE) {
   )
 
   if (!is.null(ci)) {
-    boot <- .test_r2_bootstrap(objects, iterations = iterations)
+    boot <- .test_r2_bootstrap(nested_models, iterations = iterations)
     alpha <- (1 - ci) / 2
     bounds <- apply(boot, 2, stats::quantile, probs = c(alpha, 1 - alpha), na.rm = TRUE)
     result$CI_low <- c(NA_real_, bounds[1, ])
@@ -100,13 +100,13 @@ test_r2 <- function(..., ci = 0.95, iterations = 1000, verbose = TRUE) {
 .test_r2_bootstrap <- function(objects, iterations = 1000) {
   # data of the largest model contains the variables of all models
   largest <- objects[[length(objects)]]
-  data <- insight::get_data(largest, verbose = FALSE)
-  n <- nrow(data)
+  model_data <- insight::get_data(largest, verbose = FALSE)
+  n <- nrow(model_data)
   models <- unname(as.list(objects))
 
   boot <- matrix(NA_real_, nrow = iterations, ncol = length(models) - 1L)
   for (i in seq_len(iterations)) {
-    sample_data <- data[sample.int(n, replace = TRUE), , drop = FALSE]
+    sample_data <- model_data[sample.int(n, replace = TRUE), , drop = FALSE]
     r2_boot <- vapply(
       models,
       function(m) {

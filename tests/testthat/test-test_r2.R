@@ -22,10 +22,10 @@ test_that("test_r2 bootstrap interval", {
   out <- test_r2(m1, m2, iterations = 100)
   expect_true(all(c("CI_low", "CI_high") %in% colnames(out)))
   expect_true(is.na(out$CI_low[1]))
-  expect_true(out$CI_low[2] <= out$CI_high[2])
-  expect_true(out$CI_low[2] > 0)
+  expect_lte(out$CI_low[2], out$CI_high[2])
+  expect_gt(out$CI_low[2], 0)
   set.seed(123)
-  expect_equal(test_r2(m1, m2, iterations = 100), out)
+  expect_equal(test_r2(m1, m2, iterations = 100), out, tolerance = 1e-12)
 })
 
 test_that("test_r2 errors for non-linear or non-nested models", {
