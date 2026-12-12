@@ -1,0 +1,112 @@
+---
+title: "Compute R2s and other performance indices for all your models!"
+author: "easystats"
+date: "2019-04-30"
+---
+
+This post was first published on the easystats blog on 2019-04-30. Code and output show the package versions of that time; see the current documentation for today's syntax.
+
+![](performance_presentation_files/logo.png)
+
+Indices of model **performance** (*i.e.*, model quality, goodness of fit, predictive accuracy etc.) are very important, both for model *comparison* and model *description* purposes. However, their computation or extraction for a wide variety of models can be complex.
+
+***To address this, please let us introduce the***  [**`performance`**](https://github.com/easystats/performance) ***package!***
+
+## performance
+
+[We](https://github.com/orgs/easystats/people) have recently decided to collaborate around the new [**easystats project**](https://github.com/easystats), a set of packages designed to make your life *easier* (currently WIP). This project encompasses several packages, devoted for instance to [model access](https://github.com/easystats/insight) or [Bayesian analysis](https://github.com/easystats/bayestestR), as well as [indices of model performance](https://github.com/easystats/performance).
+
+The goal of [`performance`](https://github.com/easystats/performance) is to provide lightweight tools to **assess and check the quality of your model**. It includes functions such as [`R2`](https://easystats.github.io/performance/reference/r2.html) for many models (including logistic, mixed and Bayesian models), [`ICC`](https://easystats.github.io/performance/reference/icc.html) or helpers to check [`convergence`](https://easystats.github.io/performance/reference/check_convergence.html), [`overdipsersion`](https://easystats.github.io/performance/reference/check_overdispersion.html) or [`zero-inflation`](https://easystats.github.io/performance/reference/check_zeroinflation.html). See the **list of functions** [here](https://easystats.github.io/performance/reference/index.html).
+
+`performance` can be installed as follows:
+
+```r
+install.packages("performance")  # Install the package
+library(performance)  # Load it
+```
+
+## Examples
+
+### Mixed Models
+
+First, we calculate the r-squared value and intra-class correlation coefficient (ICC) for a mixed model, using [**r2()**](https://easystats.github.io/performance/reference/r2.html) and [**icc()**](https://easystats.github.io/performance/reference/icc.html). `r2()` internally calls the appropriate function for the given model. In case of mixed models this will be [**r2\_nakagawa()**](https://easystats.github.io/performance/reference/r2_nakagawa.html). `r2_nakagawa()` computes the marginal and conditional r-squared values, while `icc()` calculates an adjusted and conditional ICC, both based on the proposals from *Nakagawa et al. 2017*. For more details on the computation of the variances, see [**get\_variance()**](https://easystats.github.io/insight/reference/get_variance.html).
+
+```r
+# Load the lme4 package
+library(lme4)
+
+# Fit a mixed model
+model <- lmer(Sepal.Width ~ Petal.Length + (1|Species), data = iris)
+
+# compute R2, based on Nakagawa et al. 2017
+r2(model)
+```
+
+```
+> # R2 for Mixed Models
+> 
+>   Conditional R2: 0.913
+>      Marginal R2: 0.216
+```
+
+```r
+# compute intra-class correlation coefficient (ICC)
+icc(model)
+```
+
+```
+> # Intraclass Correlation Coefficient
+> 
+>      Adjusted ICC: 0.889
+>   Conditional ICC: 0.697
+```
+
+Now let’s compute **all available** indices of performance appropriate for a given model. This can be done via the [**model\_performance()**](https://easystats.github.io/performance/reference/model_performance.html).
+
+```r
+# Compute all performance indices
+model_performance(model)
+```
+
+```
+> # Indices of model performance
+> 
+> AIC    |    BIC | R2 (cond.) | R2 (marg.) |  ICC | RMSE | Sigma
+> ---------------------------------------------------------------
+> 106.99 | 119.03 |       0.91 |       0.22 | 0.89 | 0.31 |  0.32
+```
+
+### Bayesian Mixed Models
+
+For Bayesian mixed models, we have the same features available (r-squared, ICC, …). In this example, we focus on the output from `model_performance()` only.
+
+```r
+# Load the rstanarm package
+library(rstanarm)
+
+# Fit a Bayesian mixed model
+model <- stan_glmer(Sepal.Width ~ Petal.Length + (1|Species), data = iris)
+
+# Compute performance indices
+model_performance(model)
+```
+
+```
+> # Indices of model performance
+> 
+> ELPD   | ELPD_SE | LOOIC | LOOIC_SE |  WAIC |   R2 | R2 (marg.) | R2 (adj.) | RMSE | Sigma
+> ------------------------------------------------------------------------------------------
+> -43.71 |   10.14 | 87.43 |    20.28 | 87.38 | 0.46 |       0.68 |      0.45 | 0.31 |  0.32
+```
+
+- **Don’t forget to check out the** [**documentation here**](https://easystats.github.io/performance/) **for more!**
+
+More details about `performance`’s features are comming soon, stay tuned ;)
+
+## Get Involved
+
+There is definitely room for improvement, and some new exciting features are already planned. Feel free to let us know how we could further improve this package!
+
+To conclude, note that *easystats* is a new project in active development. Thus, do not hesitate to contact us if **you want to get involved :)**
+
+- **Check out our other blog posts** [***here***](https://easystats.github.io/blog/posts/)!
