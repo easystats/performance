@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
   its confidence interval for nested models, computed from the F-statistic with
   *effectsize* (#197).
