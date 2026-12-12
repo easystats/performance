@@ -22,7 +22,8 @@
 #' The bootstrap resamples the rows of the data and refits all models in each
 #' sample. Delta R2 is non-negative for nested models, so the percentile
 #' interval is biased upwards and its lower limit is close to zero for small
-#' effects. Set a seed with [`set.seed()`] to reproduce the interval. The F-test is the same test as [`test_wald()`] and equals the
+#' effects. Set a seed with [`set.seed()`] to reproduce the interval. The
+#' F-test is the same test as [`test_wald()`] and equals the
 #' test of delta R2 for nested linear models.
 #'
 #' The R2 difference is only meaningful for linear models, for which the
@@ -48,7 +49,7 @@ test_r2 <- function(..., ci = 0.95, iterations = 1000, verbose = TRUE) {
   # ensure proper object names
   my_objects <- .check_objectnames(
     my_objects,
-    sapply(match.call(expand.dots = FALSE)[["..."]], as.character)
+    sapply(match.call(expand.dots = FALSE)[["..."]], as.character) # nolint: undesirable_function_linter.
   )
 
   if (!inherits(my_objects, "ListNestedRegressions")) {
