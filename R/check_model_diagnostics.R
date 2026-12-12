@@ -32,6 +32,8 @@
     inherits(model, c("lme", "lmerMod", "merMod", "afex_aov", "BFBayesFactor", "gam"))
   ) {
     res_ <- stats::residuals(model)
+  } else if (inherits(model, "mmrm")) {
+    res_ <- .standardized_residuals(model)
   } else if (inherits(model, "geeglm")) {
     res_ <- stats::residuals(model, type = "pearson")
   } else if (inherits(model, "glmmTMB")) {
@@ -544,6 +546,8 @@
       } else {
         r_pearson
       }
+    } else if (inherits(model, c("mmrm", "geeglm"))) {
+      .standardized_residuals(model)
     } else if (inherits(model, "glm")) {
       ## TODO: check if we can / should use deviance residuals (as for QQ plots) here as well?
       stats::rstandard(model, type = "pearson")

@@ -76,6 +76,41 @@ check_normality.default <- function(x, ...) {
   p.val
 }
 
+# mmrm and geeglm ---------------
+
+#' @export
+check_normality.mmrm <- function(x, ...) {
+  .is_model_valid(x)
+
+  # use normalized residuals, which are uncorrelated and have unit variance
+  p.val <- .check_normality(.standardized_residuals(x), x)
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
+#' @export
+check_normality.geeglm <- function(x, ...) {
+  # only Gaussian GEEs have normally distributed residuals
+  if (!insight::model_info(x)$is_linear) {
+    return(check_normality.glm(x, ...))
+  }
+  .is_model_valid(x)
+
+  p.val <- .check_normality(.standardized_residuals(x), x)
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
 # PCA / FA ---------------
 
 #' @export
