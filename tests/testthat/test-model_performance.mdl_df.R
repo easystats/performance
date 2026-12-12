@@ -3,7 +3,6 @@ skip_if_not_installed("fabletools")
 skip_if_not_installed("tsibble")
 
 test_that("model_performance.mdl_df", {
-  suppressPackageStartupMessages(library(fable))
   m <- fabletools::model(
     tsibble::as_tsibble(USAccDeaths),
     ets = fable::ETS(value),
@@ -25,7 +24,6 @@ test_that("model_performance.mdl_df", {
 })
 
 test_that("model_performance.mdl_df, keyed series", {
-  suppressPackageStartupMessages(library(fable))
   a <- as.data.frame(tsibble::as_tsibble(USAccDeaths))
   d <- rbind(transform(a, g = "a"), transform(a, g = "b", value = value * 2))
   d <- tsibble::as_tsibble(d, key = g, index = index)
@@ -34,4 +32,3 @@ test_that("model_performance.mdl_df, keyed series", {
   expect_identical(out$g, c("a", "b"))
   expect_gt(out$RMSE[2], out$RMSE[1])
 })
-
