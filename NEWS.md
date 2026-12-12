@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `check_normality()` supports `stanreg` and `brmsfit` models. It tests the
   residuals based on the posterior mean of the predictions (#354). Before,
   `check_normality()` failed for `brmsfit` objects.
