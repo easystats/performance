@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * New function `test_r2()`, which compares the R2 of nested linear models in
   sequential order. It returns the change in R2, a bootstrap confidence
   interval of the change, and the F-test (#28).
