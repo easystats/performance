@@ -26,7 +26,7 @@ test_that("r2_multilevel, random intercept", {
   )
   expect_equal(out$PRV_Raudenbush_Bryk[1], 0.50968725, tolerance = 1e-4)
   # user-supplied null model
-  expect_equal(r2_multilevel(m, null_model = m0), out)
+  expect_identical(r2_multilevel(m, null_model = m0), out)
 })
 
 test_that("r2_multilevel, random slope model uses intercept-only null model", {
