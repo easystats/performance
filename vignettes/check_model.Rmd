@@ -78,6 +78,10 @@ model_parameters(m1)
 There is nothing suspicious so far. Now let's start with model diagnostics. We use the `check_model()` function, which provides an overview with the most important and appropriate diagnostic plots for the model under investigation.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")]), fig.height=12, fig.width=10, out.width="100%", out.height="100%"}
+#| fig.alt: >-
+#|   Grid of six diagnostic panels from check_model() for a linear model:
+#|   posterior predictive check, linearity, homogeneity of variance,
+#|   influential observations, collinearity and normality of residuals.
 library(performance)
 check_model(m1)
 ```
@@ -94,6 +98,10 @@ diagnostic_plots <- plot(check_model(m1, panel = FALSE))
 The first plot is based on `check_predictions()`. Posterior predictive checks can be used to "look for systematic discrepancies between real and simulated data" (_Gelman et al. 2014, p. 169_). It helps to see whether the type of model (distributional family) fits well to the data (_Gelman and Hill, 2007, p. 158_).
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Posterior predictive check: density curves of data simulated from the
+#|   model (blue) and of the observed response (green) for the model of
+#|   Sepal.Width. The curves agree well.
 # posterior predicive checks
 diagnostic_plots[[1]]
 ```
@@ -105,6 +113,10 @@ This plot looks good, and thus we would not assume any violations of model assum
 Next, a different example. We use a Poisson-distributed outcome for our linear model, so we should expect some deviation from the distributional assumption of a linear model.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")]), warning=FALSE}
+#| fig.alt: >-
+#|   Posterior predictive check for a linear model of a Poisson-distributed
+#|   outcome. The observed data density (green) visibly deviates from the
+#|   model-simulated densities (blue).
 set.seed(99)
 d <- iris
 d$skewed <- rpois(150, 1)
@@ -124,6 +136,9 @@ The best way, if there are serious concerns that the model does not fit well to 
 For discrete or integer outcomes (like in logistic or Poisson regression), density plots are not always the best choice, as they look somewhat "wiggly" around the actual values of the dependent variables. In this case, use the `type` argument of the `plot()` method to change the plot-style. Available options are `type = "discrete_dots"` (dots for observed and replicated outcomes), `type = "discrete_interval"` (dots for observed, error bars for replicated outcomes) or `type = "discrete_both"` (both dots and error bars).
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")]), warning=FALSE}
+#| fig.alt: >-
+#|   Posterior predictive check for a Poisson model, drawn with dots for the
+#|   observed counts and error bars for the model-simulated counts.
 set.seed(99)
 d <- iris
 d$skewed <- rpois(150, 1)
@@ -141,6 +156,10 @@ plot(out, type = "discrete_both")
 This plot helps to check the assumption of linear relationship. It shows whether predictors may have a non-linear relationship with the outcome, in which case the reference line may roughly indicate that relationship. A straight and horizontal line indicates that the model specification seems to be ok.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Linearity plot of residuals against fitted values with a green reference
+#|   line. A straight and horizontal line indicates that the model
+#|   specification is appropriate.
 # linearity
 diagnostic_plots[[2]]
 ```
@@ -148,6 +167,9 @@ diagnostic_plots[[2]]
 Now to a different example, where we simulate data with a quadratic relationship of one of the predictors and the outcome.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Linearity plot of residuals against fitted values for a model that omits
+#|   the quadratic term. The green reference line is U-shaped.
 set.seed(1234)
 x <- rnorm(200)
 z <- rnorm(200)
@@ -167,6 +189,9 @@ out[[2]]
 If the green reference line is not roughly flat and horizontal, but rather - like in our example - U-shaped, this may indicate that some of the predictors probably should better be modeled as quadratic term. Transforming the response variable might be another solution when linearity assumptions are not met.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Linearity plot of residuals against fitted values for the model that
+#|   includes the quadratic term of x.
 # model quadratic term
 m <- lm(y ~ x + I(x^2) + z, data = d)
 out <- plot(check_model(m, panel = FALSE))
@@ -184,6 +209,10 @@ This plot helps to check the assumption of equal (or constant) variance, i.e. ho
 Usually, this can be easily inspected when plotting the residuals against fitted values, possibly adding trend lines to the plot. If these are horizontal and parallel, everything is ok. If the spread of the dot increases (decreases) across the x-axis, the model may suffer from heteroscedasticity.
 
 ```{r eval=all(successfully_loaded[c("ggplot2")])}
+#| fig.alt: >-
+#|   Scatter plot of residuals against fitted values of the linear model,
+#|   colored by whether the residual is positive or negative, with one
+#|   straight trend line per color.
 library(ggplot2)
 d <- data.frame(
   x = fitted(m1),
@@ -200,6 +229,10 @@ For our example model, we see that our model indeed violates the assumption of h
 But why does the diagnostic plot used in `check_model()` look different? `check_model()` plots the square-root of the absolute values of residuals. This makes the visual inspection slightly easier, as you only have one line that needs to be judged. A roughly flat and horizontal green reference line indicates homoscedasticity. A steeper slope of that line indicates that the model suffers from heteroscedasticity.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Homogeneity of variance plot: square root of the absolute standardized
+#|   residuals against fitted values, with a green reference line. A flat
+#|   horizontal line indicates constant variance.
 # homoscedasticiy - homogeneity of variance
 diagnostic_plots[[3]]
 ```
@@ -221,6 +254,10 @@ There are several ways to address heteroscedasticity.
 Outliers can be defined as particularly influential observations, and this plot helps detecting those outliers. Cook's distance (_Cook 1977_, _Cook & Weisberg 1982_) is used to define outliers, i.e. any point in this plot that falls outside of Cook's distance (the dashed lines) is considered an influential observation.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Influential observations plot: leverage against standardized residuals
+#|   with dashed contour lines for Cook's distance. Points outside the
+#|   contours are influential observations.
 # influential observations - outliers
 diagnostic_plots[[4]]
 ```
@@ -238,6 +275,10 @@ This plot checks for potential collinearity among predictors. Multicollinearity 
 Multicollinearity can arise when a third, unobserved variable causally affects multiple predictors that are associated with the outcome. When multicollinearity is present, the model may show that individual predictors do not appear reliably associated with the outcome (yielding low estimates and high standard errors), even when these predictors are actually strongly related to the outcome (_McElreath 2020, chapter 6.1_).
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Collinearity plot showing the variance inflation factor of each
+#|   predictor on a log scale, with colored bands for low, moderate and high
+#|   collinearity. All predictors have high values.
 # multicollinearity
 diagnostic_plots[[5]]
 ```
@@ -272,6 +313,10 @@ In linear regression, residuals should be normally distributed. This can be chec
 Usually, dots should fall along the green reference line. If there is some deviation (mostly at the tails), this indicates that the model doesn't predict the outcome well for the range that shows larger deviations from the reference line. In such cases, inferential statistics like the p-value or coverage of confidence intervals can be inaccurate.
 
 ```{r eval=all(successfully_loaded[c("see", "ggplot2")])}
+#| fig.alt: >-
+#|   Q-Q plot of the residuals against theoretical quantiles with a green
+#|   reference line. Most points follow the line, with some deviation at the
+#|   tails.
 # normally distributed residuals
 diagnostic_plots[[6]]
 ```
