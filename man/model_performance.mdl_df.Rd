@@ -30,7 +30,7 @@ taken from \code{accuracy()}. List columns (e.g. AR roots) are dropped. The resu
 has one row per model and, if the mable contains keys, per key.
 }
 \examples{
-\dontshow{if (insight::check_if_installed(c("fable", "tsibble"), quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (all(insight::check_if_installed(c("fable", "tsibble"), quietly = TRUE))) withAutoprint(\{ # examplesIf}
 library(fable)
 m <- tsibble::as_tsibble(USAccDeaths) |>
   model(ets = ETS(value), snaive = SNAIVE(value))

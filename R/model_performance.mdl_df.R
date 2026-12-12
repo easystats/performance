@@ -17,7 +17,7 @@
 #' @return A data frame with one row per model (and key) and one column per
 #' index. The model name is in the `Model` column.
 #'
-#' @examplesIf insight::check_if_installed(c("fable", "tsibble"), quietly = TRUE)
+#' @examplesIf all(insight::check_if_installed(c("fable", "tsibble"), quietly = TRUE))
 #' library(fable)
 #' m <- tsibble::as_tsibble(USAccDeaths) |>
 #'   model(ets = ETS(value), snaive = SNAIVE(value))
