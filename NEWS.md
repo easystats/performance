@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `r2()` and `model_performance()` for `svyglm` models no longer report an
   adjusted R2, because the design degrees of freedom gave invalid values (e.g.,
   -3.3), and no adjusted R2 is defined for design-based fits. AICc and BIC are
