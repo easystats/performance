@@ -43,6 +43,11 @@
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
 
+## New functions
+
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Bug fixes
 
 * `plot()` for `check_overdispersion()` results no longer fails when the test
