@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * New function `performance_classification()` computes accuracy, Cohen's Kappa,
   sensitivity, specificity, predictive values, F1 and related indices from the
   confusion matrix of predicted and observed classes, or for binary models
