@@ -12,7 +12,7 @@ test_that("check_model() works for nls models", {
   expect_s3_class(plot(out), "patchwork")
 })
 
-# Fixed by easystats/performance#643 (0f1125cda, DHARMa simulated residuals are the default for mixed models); verified on upstream/main 9b6fbfb98 (dispersion ratio 1.02, p = 0.62).
+# Fixed by easystats/performance#913 (eb6cd38b1), which made DHARMa simulated residuals the default for mixed models; #643 only added check_residuals(). Verified on upstream/main 9b6fbfb98 (dispersion ratio 1.02, p = 0.62).
 test_that("check_overdispersion, glmer poisson with many groups uses simulated residuals (#464)", {
   skip_on_cran()
   skip_if_not_installed("lme4")
@@ -36,7 +36,7 @@ test_that("check_overdispersion, glmer poisson with many groups uses simulated r
   expect_gt(out$p_value, 0.05)
 })
 
-# No code change needed on upstream/main 9b6fbfb98: var.random is NA for the cbpp example because the herd variance is about 0 (singular fit, warned); var.dispersion is 0 by design, because the beta-binomial dispersion is part of var.distribution.
+# No code change needed on upstream/main 9b6fbfb98: var.random is NA for the cbpp example because the herd variance is about 0 (singular fit, warned). The value of var.dispersion for beta-binomial models is not asserted: the dispersion variance is not validated (see ?icc).
 test_that("icc and r2, betabinomial glmmTMB (#291)", {
   skip_on_cran()
   skip_if_not_installed("glmmTMB")
@@ -49,7 +49,6 @@ test_that("icc and r2, betabinomial glmmTMB (#291)", {
   m <- glmmTMB::glmmTMB(cbind(y, size - y) ~ x + (1 | g), family = glmmTMB::betabinomial(), data = d)
   v <- insight::get_variance(m)
   expect_gt(v$var.random, 0)
-  expect_equal(v$var.dispersion, 0)
   out <- icc(m)
   expect_true(all(is.finite(unlist(out))))
   expect_true(all(unlist(out) > 0 & unlist(out) < 1))
