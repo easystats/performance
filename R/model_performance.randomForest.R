@@ -38,14 +38,14 @@ model_performance.randomForest <- function(model, metrics = "all", verbose = TRU
   }
 
   # out-of-bag predictions and the observed response
-  resid <- model$y - model$predicted
-  mse <- mean(resid^2, na.rm = TRUE)
+  res <- model$y - model$predicted
+  mse <- mean(res^2, na.rm = TRUE)
 
   out <- data.frame(
-    R2 = 1 - sum(resid^2, na.rm = TRUE) / sum((model$y - mean(model$y))^2, na.rm = TRUE),
+    R2 = 1 - sum(res^2, na.rm = TRUE) / sum((model$y - mean(model$y))^2, na.rm = TRUE),
     RMSE = sqrt(mse),
     MSE = mse,
-    MAE = mean(abs(resid), na.rm = TRUE)
+    MAE = mean(abs(res), na.rm = TRUE)
   )[, metrics, drop = FALSE]
 
   row.names(out) <- NULL
