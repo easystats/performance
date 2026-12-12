@@ -63,3 +63,9 @@ articles:
     navbar: ~
     contents:
       - check_model_practical
+
+  - title: From the easystats blog
+    navbar: ~
+    contents:
+      - articles/performance_check_collinearity
+      - articles/performance_presentation
