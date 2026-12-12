@@ -40,7 +40,8 @@ be inside the range of the related minimum and maximum values of \code{yrep}.}
 \item{re_formula}{Formula containing group-level effects (random effects) to
 be considered in the simulated data. If \code{NULL} (default), condition
 on all random effects. If \code{NA} or \code{~0}, condition on no random
-effects. See \code{simulate()} in \strong{lme4}.}
+effects. See \code{simulate()} in \strong{lme4}. For \code{lme} models (\strong{nlme}), only
+\code{NULL}, \code{NA} and \code{~0} are supported.}
 
 \item{bandwidth}{A character string indicating the smoothing bandwidth to
 be used. Unlike \code{stats::density()}, which used \code{"nrd0"} as default, the
