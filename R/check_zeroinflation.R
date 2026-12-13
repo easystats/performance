@@ -27,8 +27,8 @@
 #' In case of negative binomial models, models with zero-inflation component,
 #' or hurdle models, the results from `check_zeroinflation()` are based on
 #' [`simulate_residuals()`], i.e. `check_zeroinflation(simulate_residuals(model))`
-#' is internally called if necessary. `simulate_residuals()` does not support
-#' `zeroinfl` and `hurdle` models (package **pscl**) or models from packages
+#' is internally called if necessary. The current DHARMa simulation path
+#' excludes `zeroinfl` and `hurdle` models (package **pscl**) and models from
 #' **fixest** and **glmx**. For these models, the predicted number of zeros is
 #' the sum of the predicted probabilities of a zero count, and no p-value is
 #' computed. For negative binomial models from **fixest** and **glmx**, these
@@ -110,12 +110,12 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
 
   # get predictions of outcome
   mu <- stats::fitted(x)
-  # get predicted zero-counts. Negative binomial models from packages that
-  # simulate_residuals() does not support use the negative binomial distribution
-  if (model_info$is_negbin) {
-    p_zero <- stats::dnbinom(x = 0, size = .negbin_theta(x), mu = mu)
-  } else {
+  # get predicted zero-counts, using the fitted dispersion when available
+  theta <- if (model_info$is_negbin) .negbin_theta(x)
+  if (is.null(theta)) {
     p_zero <- stats::dpois(x = 0, lambda = mu)
+  } else {
+    p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
   }
   pred.zero <- round(sum(p_zero))
 
@@ -132,20 +132,18 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
 }
 
 
-# dispersion parameter theta of negative binomial models from packages that
-# simulate_residuals() does not support
+# dispersion parameter theta for fixest and glmx models
 .negbin_theta <- function(x) {
-  theta <- NULL
   if (inherits(x, "fixest")) {
     theta <- x$theta
   } else if (inherits(x, "glmx")) {
     # glmx stores the extra parameter on the scale of its link function
     theta <- x$xlink$linkinv(x$coefficients$extra)
+  } else {
+    return(NULL)
   }
-  if (!is.numeric(theta) || length(theta) != 1L) {
-    insight::format_error(
-      "Could not extract the dispersion parameter `theta` of the negative binomial model."
-    )
+  if (!is.numeric(theta) || length(theta) != 1L || !is.finite(theta) || theta <= 0) {
+    insight::format_error("The dispersion parameter `theta` must be a finite positive number.")
   }
   as.vector(theta)
 }

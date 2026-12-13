@@ -227,8 +227,6 @@ test_that("check_zeroinflation, negative binomial models from fixest and glmx", 
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("MASS")
   data(Salamanders, package = "glmmTMB")
-  # reference value of theta for the same model
-  theta <- MASS::glm.nb(count ~ mined + spp, data = Salamanders)$theta
   models <- list(
     fixest::fenegbin(count ~ mined + spp, data = Salamanders),
     fixest::fenegbin(count ~ mined | spp, data = Salamanders),
@@ -246,10 +244,10 @@ test_that("check_zeroinflation, negative binomial models from fixest and glmx", 
     expect_s3_class(out, "check_zi")
     expect_identical(out$observed.zeros, sum(Salamanders$count == 0))
     mu <- stats::fitted(m)
-    expect_equal(
+    theta <- if (inherits(m, "fixest")) m$theta else exp(stats::coef(m, model = "extra"))
+    expect_identical(
       out$predicted.zeros,
-      round(sum(stats::dnbinom(0, size = theta, mu = mu))),
-      tolerance = 1e-6
+      round(sum(stats::dnbinom(0, size = theta, mu = mu)))
     )
     # the Poisson distribution predicts fewer zeros
     expect_gt(out$predicted.zeros, round(sum(stats::dpois(0, mu))))
@@ -259,4 +257,17 @@ test_that("check_zeroinflation, negative binomial models from fixest and glmx", 
   m <- fixest::fepois(count ~ mined + spp, data = Salamanders)
   out <- check_zeroinflation(m)
   expect_identical(out$predicted.zeros, round(sum(stats::dpois(0, stats::fitted(m)))))
+})
+
+
+test_that("check_zeroinflation validates the negative binomial dispersion", {
+  for (theta in list(NULL, NA_real_, Inf, 0, -1, c(1, 2), "1")) {
+    model <- structure(list(theta = theta), class = "fixest")
+    expect_error(.negbin_theta(model), "dispersion parameter `theta`", fixed = TRUE)
+  }
+})
+
+
+test_that("negative binomial dispersion extraction is limited to supported classes", {
+  expect_null(.negbin_theta(list(theta = 1)))
 })
