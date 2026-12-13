@@ -27,7 +27,8 @@
 #' @param re_formula Formula containing group-level effects (random effects) to
 #'   be considered in the simulated data. If `NULL` (default), condition
 #'   on all random effects. If `NA` or `~0`, condition on no random
-#'   effects. See `simulate()` in **lme4**.
+#'   effects. See `simulate()` in **lme4**. For `lme` models (**nlme**), only
+#'   `NULL`, `NA` and `~0` are supported.
 #' @param bandwidth A character string indicating the smoothing bandwidth to
 #'   be used. Unlike `stats::density()`, which used `"nrd0"` as default, the
 #'   default used here is `"nrd"` (which seems to give more plausible results
@@ -477,14 +478,6 @@ check_predictions.BFBayesFactor <- function(
 pp_check.BFBayesFactor <- check_predictions.BFBayesFactor
 
 
-#' @export
-check_predictions.lme <- function(model = NULL, ...) {
-  insight::format_error(
-    "`check_predictions()` does currently not work for models of class `lme`."
-  )
-}
-
-
 # `parsnip` model fits wrap the underlying model in `$fit`
 #' @export
 check_predictions.model_fit <- function(model = NULL, ...) {
@@ -558,9 +551,13 @@ pp_check.lm <- function(
     ))
   }
 
-  # else, proceed as usual. multinom and bracl models have no `simulate()`
-  # method, so we draw categories from the fitted class probabilities
-  if (inherits(object, c("multinom", "brmultinom"))) {
+  # else, proceed as usual. `nlme::simulate.lme()` returns log-likelihoods of
+  # refitted models, not responses, so lme models use their own simulation.
+  # multinom and bracl models have no `simulate()` method, so we draw
+  # categories from the fitted class probabilities
+  if (inherits(object, "lme")) {
+    out <- .simulate_lme(object, nsim = iterations, re_formula = re_formula, ...)
+  } else if (inherits(object, c("multinom", "brmultinom"))) {
     out <- .simulate_categories(object, iterations)
   } else {
     out <- .safe(stats::simulate(object, nsim = iterations, re.form = re_formula, ...))
@@ -861,6 +858,83 @@ plot.performance_pp_check <- function(x, ...) {
 
 
 # helper --------------------
+
+# Simulate responses from a `nlme::lme()` model. Follows the parametric
+# simulation in `nlme::simulate.lme()` (https://stats.stackexchange.com/a/28627):
+# y = X * beta + Z * b + e, with b drawn from N(0, sigma^2 * D) for each
+# grouping level and e drawn from N(0, sigma^2). Models with `correlation` or
+# `weights` structures are not supported, as in `nlme::simulate.lme()`. `seed`
+# is handled as in `stats::simulate()`.
+.simulate_lme <- function(model, nsim = 50, re_formula = NULL, seed = NULL, ...) {
+  unsupported <- c(
+    "`correlation`" = !is.null(model$modelStruct$corStruct),
+    "`weights` (variance function)" = !is.null(model$modelStruct$varStruct)
+  )
+  if (any(unsupported)) {
+    insight::format_error(paste0(
+      "`check_predictions()` does not support `lme` models with ",
+      toString(names(unsupported)[unsupported]),
+      " structures."
+    ))
+  }
+  if (!is.null(seed)) {
+    if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      stats::runif(1)
+    }
+    old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+    on.exit(assign(".Random.seed", old_seed, envir = .GlobalEnv))
+    set.seed(seed)
+  }
+  # random effects are either all drawn (NULL) or all dropped (NA, ~0)
+  if (is.null(re_formula)) {
+    use_re <- TRUE
+  } else if (
+    isTRUE(is.na(re_formula)) ||
+      (inherits(re_formula, "formula") && identical(deparse(re_formula[[length(re_formula)]]), "0"))
+  ) {
+    use_re <- FALSE
+  } else {
+    insight::format_error(
+      "For `lme` models, `re_formula` must be `NULL` (all random effects), `NA` or `~0` (no random effects)."
+    )
+  }
+
+  fixed <- as.numeric(stats::predict(model, level = 0))
+  n <- length(fixed)
+  sig <- model$sigma
+  sims <- matrix(fixed, nrow = n, ncol = nsim) +
+    matrix(stats::rnorm(n * nsim, sd = sig), nrow = n, ncol = nsim)
+
+  if (use_re) {
+    re_struct <- model$modelStruct$reStruct
+    dat <- nlme::getData(model)
+    groups <- model$groups
+    if (nrow(dat) != nrow(groups)) {
+      dat <- dat[-model$na.action, , drop = FALSE]
+    }
+    for (nm in names(re_struct)) {
+      z <- stats::model.matrix(
+        stats::formula(re_struct[[nm]]),
+        data = dat,
+        contrasts.arg = model$contrasts
+      )
+      # covariance matrix of the random effects, Sigma = sigma^2 * D
+      eig <- eigen(sig^2 * as.matrix(re_struct[[nm]]), symmetric = TRUE)
+      root <- eig$vectors %*% diag(sqrt(pmax(eig$values, 0)), nrow = length(eig$values))
+      grp <- as.integer(factor(groups[[nm]]))
+      n_grp <- max(grp)
+      for (i in seq_len(nsim)) {
+        b <- matrix(stats::rnorm(n_grp * ncol(z)), n_grp) %*% t(root)
+        sims[, i] <- sims[, i] + rowSums(z * b[grp, , drop = FALSE])
+      }
+    }
+  }
+
+  out <- as.data.frame(sims)
+  colnames(out) <- paste0("sim_", seq_len(nsim))
+  out
+}
+
 
 .backtransform_sims <- function(sims, resp_string) {
   trans <- insight::get_transformation(resp_string)

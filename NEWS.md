@@ -46,6 +46,10 @@
   (#471). This requires a version of *insight* with `get_residuals()` support
   for `lrm` models.
 
+* `check_predictions()` and the `"pp_check"` panel of `check_model()` support
+  linear mixed models from package *nlme* (`lme`). Responses are simulated
+  from the fixed effects, new random effects and the residual variance.
+  Models with `correlation` or `weights` structures give an error (#499).
 * `check_model()` stops with an informative error naming the model class when no
   check can be computed, e.g., for `glmnet` models, instead of failing with a
   viewport error (#301).
