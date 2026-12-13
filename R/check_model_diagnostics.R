@@ -611,8 +611,7 @@
         # proportion or a count; getFitted() consistently returns proportions.
         predicted <- .binomial_fitted(model) * trials * response_scale
       }
-      # Use response-scale residuals (observed - predicted) so that Res2 and V
-      # are on the same scale as the family variance formula.
+      # Keep the squared residuals and both variance references on the response scale.
       raw_res <- simres$observedResponse - predicted
       d <- data.frame(
         Predicted = predicted,
@@ -639,9 +638,8 @@
           response_scale = response_scale
         )
       }
-      # Pearson-like standardized residuals: divide by sqrt of expected variance.
-      # Use 1e-6 floor to avoid division by near-zero values when predicted
-      # means are very small, while keeping the value practically interpretable.
+      # Standardize by the square root of the simulated squared-error reference
+      # or expected family variance. Use a floor to avoid division by zero.
       d$StdRes <- d$Residuals / sqrt(pmax(d$V, 1e-6))
       return(d)
     }
