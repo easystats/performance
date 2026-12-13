@@ -12,6 +12,7 @@ test_that("check_predictions() works for lme models, #499", {
 })
 
 test_that("check_predictions() simulates from the lme variance components, #499", {
+  skip_if_not_installed("lme4")
   m <- nlme::lme(Reaction ~ Days, random = ~ Days | Subject, data = lme4::sleepstudy)
   set.seed(1)
   out <- check_predictions(m, iterations = 200)
@@ -50,7 +51,7 @@ test_that("check_predictions() gives informative errors for unsupported lme mode
     weights = nlme::varIdent(form = ~ 1 | Sex),
     data = nlme::Orthodont
   )
-  expect_error(check_predictions(m), regex = "correlation", fixed = TRUE)
+  expect_error(check_predictions(m), regex = "`weights`", fixed = TRUE)
   m <- nlme::lme(
     distance ~ age,
     random = ~ 1 | Subject,
@@ -60,6 +61,17 @@ test_that("check_predictions() gives informative errors for unsupported lme mode
   expect_error(check_predictions(m), regex = "correlation", fixed = TRUE)
   m <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)
   expect_error(check_predictions(m, re_formula = ~age), regex = "re_formula", fixed = TRUE)
+})
+
+test_that("check_predictions() uses `seed` for lme models, #499", {
+  m <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)
+  set.seed(1)
+  out1 <- check_predictions(m, iterations = 5, seed = 42)
+  state <- .Random.seed
+  out2 <- check_predictions(m, iterations = 5, seed = 42)
+  expect_identical(out1, out2)
+  # as in `stats::simulate()`, `seed` leaves the random number stream unchanged
+  expect_identical(.Random.seed, state)
 })
 
 test_that("check_model() includes the PP_CHECK panel for lme models, #499", {

@@ -401,7 +401,7 @@ pp_check.lm <- function(
   # else, proceed as usual. `nlme::simulate.lme()` returns log-likelihoods of
   # refitted models, not responses, so lme models use their own simulation
   if (inherits(object, "lme")) {
-    out <- .simulate_lme(object, nsim = iterations, re_formula = re_formula)
+    out <- .simulate_lme(object, nsim = iterations, re_formula = re_formula, ...)
   } else {
     out <- .safe(stats::simulate(object, nsim = iterations, re.form = re_formula, ...))
   }
@@ -706,15 +706,27 @@ plot.performance_pp_check <- function(x, ...) {
 # simulation in `nlme::simulate.lme()` (https://stats.stackexchange.com/a/28627):
 # y = X * beta + Z * b + e, with b drawn from N(0, sigma^2 * D) for each
 # grouping level and e drawn from N(0, sigma^2). Models with `correlation` or
-# `weights` structures are not supported, as in `nlme::simulate.lme()`.
-.simulate_lme <- function(model, nsim = 50, re_formula = NULL) {
-  if (length(model$modelStruct) > 1) {
-    insight::format_error(
-      paste(
-        "`check_predictions()` does not support `lme` models with `correlation`",
-        "or `weights` (variance function) structures."
-      )
-    )
+# `weights` structures are not supported, as in `nlme::simulate.lme()`. `seed`
+# is handled as in `stats::simulate()`.
+.simulate_lme <- function(model, nsim = 50, re_formula = NULL, seed = NULL, ...) {
+  unsupported <- c(
+    "`correlation`" = !is.null(model$modelStruct$corStruct),
+    "`weights` (variance function)" = !is.null(model$modelStruct$varStruct)
+  )
+  if (any(unsupported)) {
+    insight::format_error(paste0(
+      "`check_predictions()` does not support `lme` models with ",
+      toString(names(unsupported)[unsupported]),
+      " structures."
+    ))
+  }
+  if (!is.null(seed)) {
+    if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      stats::runif(1)
+    }
+    old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+    on.exit(assign(".Random.seed", old_seed, envir = .GlobalEnv))
+    set.seed(seed)
   }
   # random effects are either all drawn (NULL) or all dropped (NA, ~0)
   if (is.null(re_formula)) {
