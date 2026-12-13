@@ -266,8 +266,8 @@ test_that("check_collinearity | afex", {
     aB <- afex::aov_car(value ~ treatment * gender + Error(id), data = obk.long)
   }))
 
-  expect_message(ccoM <- check_collinearity(aM)) # nolint
-  expect_message(ccoW <- check_collinearity(aW)) # nolint
+  expect_message(ccoM <- check_collinearity(aM), regexp = "All predictors") # nolint
+  expect_message(ccoW <- check_collinearity(aW), regexp = "All predictors") # nolint
   expect_message(ccoB <- check_collinearity(aB), regexp = NA) # nolint
 
   expect_identical(nrow(ccoM), 15L)
@@ -296,8 +296,8 @@ test_that("check_collinearity | afex", {
     )
   }))
 
-  expect_message(ccoM <- check_collinearity(aM)) # nolint
-  expect_message(ccoW <- check_collinearity(aW)) # nolint
+  expect_message(ccoM <- check_collinearity(aM), regexp = "All predictors") # nolint
+  expect_message(ccoW <- check_collinearity(aW), regexp = "All predictors") # nolint
   expect_message(ccoB <- check_collinearity(aB), regexp = NA) # nolint
 
   expect_identical(nrow(ccoM), 15L)
