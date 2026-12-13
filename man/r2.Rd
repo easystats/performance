@@ -60,6 +60,8 @@ above (like \code{nbinom1}, \code{compois}, \code{betabinomial} etc.) default to
 \link[=r2_mcfadden]{McFadden's R2}.
 \item R2 for models from package \emph{gamlss} is extracted directly from the
 \code{summary()}, if available. Else, \link[=r2_mcfadden]{McFadden's R2} is returned.
+\item Quantile regression (package \emph{quantreg}): R1 of Koenker and Machado
+(1999), returned as \code{R2} (see 'Details').
 }
 }
 \description{
@@ -78,6 +80,14 @@ because their log-likelihood is a log density and mostly positive (see
 \code{\link[=r2_nagelkerke]{r2_nagelkerke()}} and \code{\link[=r2_mcfadden]{r2_mcfadden()}}). Cox and Snell's R2 depends only on
 the likelihood-ratio statistic and stays defined. It is available via
 \code{\link[=r2_coxsnell]{r2_coxsnell()}}.
+
+For quantile regression models (\code{rq} and \code{rqs} from package \emph{quantreg}),
+\code{r2()} returns the R1 of Koenker and Machado (1999). It compares the check
+loss of the model with the check loss of the intercept-only model at the
+same quantile. The value is returned as \code{R2}, so that functions that use the
+\code{R2} column, such as \code{\link[=model_performance]{model_performance()}} and \code{\link[=compare_performance]{compare_performance()}},
+find it. Its name and the printed output label it R1. \code{rqs} objects give one
+value per quantile.
 
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
@@ -103,6 +113,11 @@ r2(model)
 \dontshow{\}) # examplesIf}
 }
 \references{
+Koenker, R., and Machado, J. A. F. (1999). Goodness of fit and related
+inference processes for quantile regression. Journal of the American
+Statistical Association, 94(448), 1296-1310.
+\doi{10.1080/01621459.1999.10473882}
+
 Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
 niche conservatism in non-native plants is largely dependent on their
 climatic niche breadth in the native range. Journal of Ecology.
