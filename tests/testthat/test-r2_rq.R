@@ -10,12 +10,12 @@ test_that("r2 for rq is Koenker-Machado R1", {
   expect_equal(expected, 0.6087, tolerance = 1e-3)
 
   out <- suppressWarnings(r2(m))
-  expect_equal(as.numeric(out$R1), expected, tolerance = 1e-6)
-  expect_named(out$R1, "R1 (Koenker-Machado)")
+  expect_equal(as.numeric(out$R2), expected, tolerance = 1e-6)
+  expect_named(out$R2, "R1 (Koenker-Machado)")
 
   mp <- suppressWarnings(model_performance(m))
-  expect_named(mp, c("AIC", "BIC", "R1", "RMSE", "Sigma"))
-  expect_equal(mp$R1, expected, tolerance = 1e-6)
+  expect_named(mp, c("AIC", "BIC", "R2", "RMSE", "Sigma"))
+  expect_equal(mp$R2, expected, tolerance = 1e-6)
 })
 
 test_that("r2 for rqs gives one value per tau", {
@@ -31,5 +31,5 @@ test_that("r2 for rqs gives one value per tau", {
     },
     numeric(1)
   )
-  expect_equal(as.numeric(out$R1), expected, tolerance = 1e-6)
+  expect_equal(as.numeric(out$R2), expected, tolerance = 1e-6)
 })
