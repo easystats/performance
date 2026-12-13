@@ -355,9 +355,21 @@ check_predictions.ulam <- function(
   sim <- get("sim", envir = asNamespace("rethinking"))
   post <- .ulam_posterior(model)
   n_draws <- NROW(post[[1]])
+  if (n_draws < 2L) {
+    insight::format_error(
+      "Posterior predictive checks need at least two posterior draws."
+    )
+  }
   draws <- sort(sample.int(n_draws, min(iterations, n_draws)))
-  post <- lapply(post, .subset_draws, draws = draws)
-  out <- as.data.frame(t(sim(model, post = post, ...)))
+  # for a single draw, `rethinking::link()` drops the dimension of the draws
+  # and `rethinking::sim()` fails, so we simulate one more draw and drop it
+  sim_draws <- draws
+  if (length(draws) == 1L) {
+    sim_draws <- c(draws, draws %% n_draws + 1L)
+  }
+  post <- lapply(post, .subset_draws, draws = sim_draws)
+  sims <- sim(model, post = post, ...)
+  out <- as.data.frame(t(sims[seq_along(draws), , drop = FALSE]))
   colnames(out) <- paste0("sim_", seq_len(ncol(out)))
   out$y <- insight::get_response(model)
 

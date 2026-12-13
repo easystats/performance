@@ -69,6 +69,13 @@ test_that("check_predictions, ulam", {
 })
 
 
+test_that("check_predictions, ulam with one iteration", {
+  set.seed(1)
+  out <- check_predictions(m_gauss, iterations = 1)
+  expect_named(out, c("sim_1", "y"))
+  expect_equal(out$y, d$y, ignore_attr = TRUE)
+})
+
 test_that("check_predictions, ulam without linear model", {
   # `rethinking::sim()` fails for models without a linear model, e.g.
   # `y ~ dnorm(mu, sigma)` with a prior for `mu`
