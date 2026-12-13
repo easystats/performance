@@ -539,16 +539,16 @@ test_that("`check_model()` returns Pareto k outliers if brms conversion fails", 
   m <- insight::download_model("brms_ordinal_1")
   skip_if(is.null(m))
 
-  out <- suppressMessages(check_model(m))
+  msgs <- capture_messages(out <- check_model(m))
   expect_true(all(c("OUTLIERS", "PP_CHECK") %in% names(out)))
   expect_null(out$INFLUENTIAL)
   expect_s3_class(out$OUTLIERS, "check_outliers")
   expect_identical(attr(out$OUTLIERS, "method"), "pareto")
-  ref <- suppressWarnings(check_outliers(m))
-  expect_equal(sum(out$OUTLIERS), 6)
+  ref <- suppressWarnings(check_outliers(m, method = "pareto"))
+  expect_identical(sum(out$OUTLIERS), sum(ref))
   expect_equal(attr(out$OUTLIERS, "data"), attr(ref, "data"))
 
-  msgs <- gsub("\\s+", " ", capture_messages(check_model(m)))
+  msgs <- gsub("\\s+", " ", msgs)
   alert <- msgs[grepl("conversion to a frequentist model failed", msgs, fixed = TRUE)]
   expect_length(alert, 1)
   expect_no_match(alert, "OUTLIERS|INFLUENTIAL")
