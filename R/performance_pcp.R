@@ -80,6 +80,18 @@ performance_pcp <- function(model, ci = 0.95, method = "Herron", verbose = TRUE)
     return(NULL)
   }
 
+  # proportions in (0, 1) are no binary outcomes, PCP is not defined for them
+  if (!all(.recode_to_zero(resp) %in% c(0, 1))) {
+    if (verbose) {
+      insight::print_color(
+        "`performance_pcp()` only works for models with binary response values.
+",
+        "red"
+      )
+    }
+    return(NULL)
+  }
+
   m0 <- suppressWarnings(stats::glm(
     formula = stats::as.formula(sprintf("%s ~ 1", insight::find_response(model))),
     family = stats::binomial(link = "logit"),

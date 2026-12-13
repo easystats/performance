@@ -2,12 +2,48 @@
 
 ## Changes
 
+* `check_predictions()` supports models fit with *parsnip* by checking the
+  underlying model (easystats/easystats#452).
+
+* `check_predictions()` supports `multinom` models from package *nnet* and
+  `bracl` models from package *brglm2*. Responses are simulated by drawing one
+  category per observation from the fitted class probabilities
+  (easystats/easystats#452).
+
 * `check_model()`, `check_outliers()` and `check_predictions()` support models
   of class `nls`. Cook's distance uses the hat values from `hatvalues()`, and
   `check_predictions()` draws responses from a normal distribution around the
   fitted values (#327).
 
 * The package license changed from GPL-3 to MIT (#368).
+
+* `test_vuong()` gives an informative error for mixed models. Vuong's test
+  assumes independent observations, and it previously failed with an error from
+  `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
+  models, it skips Vuong's test and reports the Bayes factor only (#186).
+
+* `r2_nagelkerke()` for `DirichletRegModel` models uses an intercept-only null
+  model for all components (requires a version of *insight* with `null_model()`
+  support for these models). It returns `NULL` with a warning when the null
+  log-likelihood is non-negative, which is the usual case for Dirichlet models
+  because the log-likelihood is a log density. Use `r2_coxsnell()` instead
+  (#683).
+
+* `r2()` for `DirichletRegModel` models returns the pseudo-R2 of Riera et al. (2025),
+  the squared correlation between observed and fitted proportions, averaged
+  across response categories. The values per category are returned as
+  `R2_categories`. `r2_mcfadden()` supports `DirichletRegModel` models (#683).
+
+* `r2_mcfadden()` returns `NA` with a warning when the log-likelihood of the
+  model or of the null model is not negative, because McFadden's R2 is
+  undefined then. This affects models with positive log-likelihoods, such as
+  Dirichlet or Gaussian models with small residual variance (#683).
+
+* `model_performance()`, `performance_logloss()`, `performance_score()`,
+  `r2_tjur()`, and `binned_residuals()` work for binary models from
+  `rms::lrm()`, and `check_model()` shows the binned residuals plot for them
+  (#471). This requires a version of *insight* with `get_residuals()` support
+  for `lrm` models.
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
@@ -49,6 +85,10 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `performance_pcp()` returns `NULL` for binomial models with a proportion
+  response instead of a meaningless percentage. `model_performance()` omits `PCP`
+  for these models.
 
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
