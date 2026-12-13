@@ -204,8 +204,10 @@
 # available in recent R versions), which approximate the leverage of a
 # nonlinear least-squares fit.
 
-.rstandard_nls <- function(model) {
-  hat_values <- .safe(unname(stats::hatvalues(model)))
+.rstandard_nls <- function(model, hat_values = NULL) {
+  if (is.null(hat_values)) {
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+  }
   if (is.null(hat_values)) {
     hat_values <- 0
   }
@@ -259,12 +261,16 @@
     cooks_distance <- influence_glmmTMB$cooks_distance
     std_resid <- influence_glmmTMB$std_resid
   } else if (inherits(model, "nls")) {
+    # older R versions have no `stats::hatvalues()` method for `nls` objects
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+    if (is.null(hat_values)) {
+      return(NULL)
+    }
     model_resid <- as.numeric(stats::residuals(model))
     predicted <- data.frame(Predicted = as.numeric(stats::fitted(model)))
     n_params <- length(stats::coef(model))
-    cooks_distance <- .cooks_distance_nls(model)
-    hat_values <- unname(stats::hatvalues(model))
-    std_resid <- .rstandard_nls(model)
+    cooks_distance <- .cooks_distance_nls(model, hat_values)
+    std_resid <- .rstandard_nls(model, hat_values)
   } else {
     model_resid <- as.numeric(insight::get_residuals(model))
     predicted <- insight::get_predicted(model, ci = NULL)
