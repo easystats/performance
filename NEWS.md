@@ -40,6 +40,10 @@
   (#471). This requires a version of *insight* with `get_residuals()` support
   for `lrm` models.
 
+* `check_model()` stops with an informative error naming the model class when no
+  check can be computed, e.g., for `glmnet` models, instead of failing with a
+  viewport error (#301).
+
 * `r2()` and `model_performance()` for quantile regression models from package
   *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
   compares the check loss of the model with that of the intercept-only model at
