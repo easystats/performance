@@ -89,3 +89,10 @@ test_that("test_vuong - nested compares residual df numerically", {
   expect_equal(rez_asc[2L, "p_LR"], rez_desc[2L, "p_LR"], tolerance = 1e-6)
   expect_gt(rez_asc[2L, "LR"], 0)
 })
+
+test_that("test_vuong - mixed models give an informative error", {
+  skip_if_not_installed("lme4")
+  m1 <- lme4::lmer(Sepal.Length ~ Sepal.Width + (1 | Species), data = iris)
+  m2 <- lme4::lmer(Sepal.Length ~ Petal.Width + (1 | Species), data = iris)
+  expect_error(suppressMessages(test_vuong(m1, m2)), "not available for mixed models")
+})

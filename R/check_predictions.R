@@ -72,6 +72,10 @@
 #' package that imports **bayesplot** such as **rstanarm** or **brms**)
 #' is loaded, `pp_check()` is also available as an alias for `check_predictions()`.
 #'
+#' Models of class `multinom` (**nnet**) and `bracl` (**brglm2**) have no
+#' `simulate()`-method. For these models, one category per observation is drawn
+#' from the fitted class probabilities.
+#'
 #' If `check_predictions()` doesn't work as expected, try setting `verbose = TRUE`
 #' to get hints about possible problems.
 #'
@@ -363,7 +367,45 @@ check_predictions.BFBayesFactor <- function(
 pp_check.BFBayesFactor <- check_predictions.BFBayesFactor
 
 
+# `parsnip` model fits wrap the underlying model in `$fit`
+#' @export
+check_predictions.model_fit <- function(model = NULL, ...) {
+  check_predictions(model$fit, ...)
+}
+
+
 # pp-check functions -------------------------------------
+
+# Simulate responses for models without a `simulate()` method, but with
+# fitted class probabilities (`nnet::multinom()`, `brglm2::bracl()`). One
+# category is drawn per observation from its fitted probabilities. Returns a
+# data frame of factors with the levels of the observed response.
+.simulate_categories <- function(model, iterations = 50) {
+  probs <- .safe(stats::predict(model, type = "probs"))
+  response <- insight::get_response(model)
+  if (is.null(probs) || !is.factor(response)) {
+    return(NULL)
+  }
+  response_levels <- levels(response)
+  # binary models return the probability of the second level only
+  if (!is.matrix(probs)) {
+    probs <- cbind(1 - probs, probs)
+  }
+  if (ncol(probs) != length(response_levels) || nrow(probs) != length(response)) {
+    return(NULL)
+  }
+  cum_probs <- t(apply(probs, 1, cumsum))
+  n_obs <- nrow(probs)
+  out <- lapply(seq_len(iterations), function(i) {
+    # inverse CDF sampling, the min() guards against rounding at 1
+    idx <- 1 + rowSums(stats::runif(n_obs) > cum_probs)
+    factor(response_levels[pmin(idx, length(response_levels))], levels = response_levels)
+  })
+  out <- as.data.frame(out)
+  colnames(out) <- paste0("sim_", seq_len(iterations))
+  out
+}
+
 
 pp_check.lm <- function(
   object,
@@ -399,9 +441,13 @@ pp_check.lm <- function(
   }
 
   # else, proceed as usual. `nlme::simulate.lme()` returns log-likelihoods of
-  # refitted models, not responses, so lme models use their own simulation
+  # refitted models, not responses, so lme models use their own simulation.
+  # multinom and bracl models have no `simulate()` method, so we draw
+  # categories from the fitted class probabilities
   if (inherits(object, "lme")) {
     out <- .simulate_lme(object, nsim = iterations, re_formula = re_formula, ...)
+  } else if (inherits(object, c("multinom", "brmultinom"))) {
+    out <- .simulate_categories(object, iterations)
   } else {
     out <- .safe(stats::simulate(object, nsim = iterations, re.form = re_formula, ...))
   }
