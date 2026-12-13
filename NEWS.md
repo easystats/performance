@@ -10,6 +10,12 @@
   category per observation from the fitted class probabilities
   (easystats/easystats#452).
 
+* `check_model()`, `check_predictions()` and `model_performance()` support
+  models from `rethinking::ulam()`. `check_predictions()` simulates the outcome
+  with `rethinking::sim()`, `check_model()` shows the posterior predictive
+  check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
+  fitted with `log_lik = TRUE` (#412).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `test_vuong()` gives an informative error for mixed models. Vuong's test
@@ -44,6 +50,17 @@
   linear mixed models from package *nlme* (`lme`). Responses are simulated
   from the fixed effects, new random effects and the residual variance.
   Models with `correlation` or `weights` structures give an error (#499).
+* `check_model()` stops with an informative error naming the model class when no
+  check can be computed, e.g., for `glmnet` models, instead of failing with a
+  viewport error (#301).
+
+* `r2()` and `model_performance()` for quantile regression models from package
+  *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
+  compares the check loss of the model with that of the intercept-only model at
+  the same quantile. They previously reported a squared-error R2, which is not
+  a quantile regression measure. `rqs` objects give one value per quantile.
+  The value is returned as `R2`, so that functions that use the `R2` column find
+  it, and the printed output labels it R1.
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
