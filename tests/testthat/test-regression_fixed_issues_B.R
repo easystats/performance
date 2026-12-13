@@ -16,7 +16,7 @@ test_that("check_model() works for nls models", {
 test_that("check_overdispersion, glmer poisson with many groups uses simulated residuals (#464)", {
   skip_on_cran()
   skip_if_not_installed("lme4")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   set.seed(101)
   d <- data.frame(x = runif(1000), f = factor(sample(1:200, size = 1000, replace = TRUE)))
   suppressMessages(

@@ -22,7 +22,7 @@ test_that("check_zeroinflation", {
 
 test_that("check_zeroinflation, glmmTMB with and without zero-inflation component", {
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   set.seed(123)
   data(Salamanders, package = "glmmTMB")
 
@@ -74,7 +74,7 @@ test_that("check_zeroinflation, glmer.nb", {
   skip_on_os("linux")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   set.seed(101)
   data(Salamanders, package = "glmmTMB")
   dd <- expand.grid(
@@ -110,7 +110,7 @@ test_that("check_zeroinflation, glmer.nb", {
 
 test_that("check_zeroinflation, glmmTMB nbinom", {
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   skip_on_cran()
 
   data(Salamanders, package = "glmmTMB")
@@ -139,7 +139,7 @@ test_that("check_zeroinflation, glmmTMB nbinom", {
 
 test_that("check_zeroinflation, MASS::negbin", {
   skip_if_not_installed("MASS")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   set.seed(3)
   mu <- rpois(500, lambda = 3)
   x <- rnorm(500, mu, mu * 3)
@@ -166,7 +166,7 @@ test_that("check_zeroinflation, MASS::negbin", {
 
 test_that("check_zeroinflation, genpois", {
   skip_if_not_installed("glmmTMB")
-  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   skip_if_not(getRversion() >= "4.0.0")
   data(Salamanders, package = "glmmTMB")
 

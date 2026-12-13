@@ -7,7 +7,7 @@ test_that("check_overdispersion, plot without simulated residuals", {
   expect_s3_class(plot(out), "ggplot")
 })
 
-skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
 
 test_that("check_overdispersion, glmmTMB-poisson", {
   skip_if_not_installed("glmmTMB")
