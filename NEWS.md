@@ -12,6 +12,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `test_vuong()` gives an informative error for mixed models. Vuong's test
+  assumes independent observations, and it previously failed with an error from
+  `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
+  models, it skips Vuong's test and reports the Bayes factor only (#186).
+
 * `r2_nagelkerke()` for `DirichletRegModel` models uses an intercept-only null
   model for all components (requires a version of *insight* with `null_model()`
   support for these models). It returns `NULL` with a warning when the null
