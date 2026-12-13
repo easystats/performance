@@ -43,7 +43,7 @@ test_that("model_performance.brmsfit", {
   skip_if(is.null(model))
   expect_message({
     perf <- model_performance(model)
-  })
+  }, regexp = "Response residuals")
   # brms 2.24.0 uses model-based residual variance in bayes_R2() for Gaussian
   # models
   if (packageVersion("brms") >= "2.24.0") {
@@ -72,7 +72,7 @@ test_that("model_performance.brmsfit", {
   skip_if(is.null(model))
   expect_message({
     perf <- model_performance(model)
-  })
+  }, regexp = "Response residuals")
   expect_equal(perf$R2, 0.954538, tolerance = 1e-2)
   expect_equal(perf$R2_adjusted, 0.9526158, tolerance = 1e-2)
   expect_equal(perf$ELPD, -70.40493, tolerance = 1e-2)
@@ -107,13 +107,13 @@ test_that("model_performance.BFBayesFactor", {
   mod <- BayesFactor::ttestBF(mtcars$wt, mu = 3)
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   mod <- BayesFactor::ttestBF(mtcars$wt, factor(mtcars$am))
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   mods <- BayesFactor::contingencyTableBF(
@@ -123,19 +123,19 @@ test_that("model_performance.BFBayesFactor", {
   )
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   mod <- BayesFactor::correlationBF(mtcars$wt, mtcars$am)
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   mod <- BayesFactor::proportionBF(y = 15, N = 25, p = 0.5)
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   t <- c(-0.15, 2.39, 2.42, 2.43, -0.15, 2.39, 2.42, 2.43)
@@ -143,7 +143,7 @@ test_that("model_performance.BFBayesFactor", {
   mod <- BayesFactor::meta.ttestBF(t, N)
   expect_warning({
     p <- model_performance(mod)
-  })
+  }, regexp = "Bayes factor")
   expect_null(p)
 
   skip_on_os("linux")
