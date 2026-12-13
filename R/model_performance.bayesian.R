@@ -131,8 +131,8 @@ model_performance.stanreg <- function(model, metrics = "all", verbose = TRUE, ..
   if ("R2" %in% metrics) {
     r2 <- r2_bayes(model, verbose = verbose)
     if (inherits(r2, "r2_bayes_mv")) {
-      # one R2 per response, in the order of `out$Response`
-      out <- append(out, .r2_bayes_mv_columns(r2))
+      # one R2 per response, matched by name to `out$Response`
+      out <- append(out, .r2_bayes_mv_columns(r2, out$Response))
     } else if (!is.null(r2)) {
       # save attributes
       attri_r2$SE$R2_Bayes <- attributes(r2)$SE$R2_Bayes
@@ -363,14 +363,14 @@ model_performance.BFBayesFactor <- function(
 
 # r2_bayes() names the values of multivariate models "<response>.R2_Bayes"
 # and, for mixed models, "<response>.R2_Bayes_marginal"
-.r2_bayes_mv_columns <- function(r2) {
+.r2_bayes_mv_columns <- function(r2, responses) {
   r2 <- unclass(r2)
   types <- intersect(
     c("R2_Bayes", "R2_Bayes_marginal"),
     sub("^.*[.]", "", names(r2))
   )
   out <- lapply(types, function(type) {
-    unname(r2[endsWith(names(r2), paste0(".", type))])
+    unname(r2[paste0(responses, ".", type)])
   })
   names(out) <- gsub("_Bayes", "", types, fixed = TRUE)
   out
