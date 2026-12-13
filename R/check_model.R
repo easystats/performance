@@ -399,6 +399,8 @@ check_model.default <- function(
   # nothing to plot: either the homogeneity plot is not drawn for binary
   # outcomes (see `.check_assumptions_glm()`), or the model class provides
   # neither residuals nor predictions (e.g., `glmnet`)
+  # This runs only when no check returned data. Checks that do not use model
+  # residuals, such as posterior predictive checks, are not affected.
   if (!length(assumptions_data) && .check_model_nothing_to_plot(model, minfo, check)) {
     insight::format_error(paste0(
       "None of the requested checks could be computed for models of class `",
