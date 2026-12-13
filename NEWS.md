@@ -10,6 +10,11 @@
   category per observation from the fitted class probabilities
   (easystats/easystats#452).
 
+* `check_model()`, `check_outliers()` and `check_predictions()` support models
+  of class `nls`. Cook's distance uses the hat values from `hatvalues()`, and
+  `check_predictions()` draws responses from a normal distribution around the
+  fitted values (#327).
+
 * `check_model()`, `check_predictions()` and `model_performance()` support
   models from `rethinking::ulam()`. `check_predictions()` simulates the outcome
   with `rethinking::sim()`, `check_model()` shows the posterior predictive
