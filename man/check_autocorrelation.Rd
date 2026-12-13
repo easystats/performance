@@ -21,8 +21,7 @@ passed to \code{DHARMa::testTemporalAutocorrelation()}.}
 \item{nsim}{Number of simulations for the Durbin-Watson-Test.}
 
 \item{lag.max}{Maximum lag of the residual autocorrelation function. Defaults
-to \code{stats::acf()}'s default, \code{10 * log10(n)}, with \code{n} the number of
-observations.}
+to the default selected by \code{stats::acf()}.}
 
 \item{time}{A vector with time values to specify the temporal order of the data.
 Only used if \code{x} is an object returned by \code{simulate_residuals()} or by \code{DHARMa}.}
@@ -32,8 +31,9 @@ Invisibly returns the p-value of the test statistics. A p-value < 0.05
 indicates autocorrelated residuals. The Durbin-Watson statistic is available
 in the \code{statistic} attribute. The attribute \code{acf} is a data frame with the
 columns \code{Lag}, \code{ACF}, \code{CI_low} and \code{CI_high}. It holds the autocorrelation of
-the residuals at lags 1 to \code{lag.max} and the bounds \code{+-qnorm(0.975) / sqrt(n)}
-that the autocorrelations should stay within for independent residuals.
+the residuals at positive lags in observation steps and the bounds
+\code{+-qnorm(0.975) / sqrt(n)} for independent residuals. Here, \code{n} counts
+nonmissing residuals.
 \code{plot()} draws this residual autocorrelogram and requires the \emph{see} package.
 }
 \description{

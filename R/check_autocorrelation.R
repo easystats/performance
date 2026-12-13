@@ -9,8 +9,7 @@
 #' @param time A vector with time values to specify the temporal order of the data.
 #' Only used if `x` is an object returned by `simulate_residuals()` or by `DHARMa`.
 #' @param lag.max Maximum lag of the residual autocorrelation function. Defaults
-#' to `stats::acf()`'s default, `10 * log10(n)`, with `n` the number of
-#' observations.
+#' to the default selected by `stats::acf()`.
 #' @param ... Currently not used for models. For simulated residuals, arguments are
 #' passed to `DHARMa::testTemporalAutocorrelation()`.
 #'
@@ -18,8 +17,9 @@
 #' indicates autocorrelated residuals. The Durbin-Watson statistic is available
 #' in the `statistic` attribute. The attribute `acf` is a data frame with the
 #' columns `Lag`, `ACF`, `CI_low` and `CI_high`. It holds the autocorrelation of
-#' the residuals at lags 1 to `lag.max` and the bounds `+-qnorm(0.975) / sqrt(n)`
-#' that the autocorrelations should stay within for independent residuals.
+#' the residuals at positive lags in observation steps and the bounds
+#' `+-qnorm(0.975) / sqrt(n)` for independent residuals. Here, `n` counts
+#' nonmissing residuals.
 #' `plot()` draws this residual autocorrelogram and requires the *see* package.
 #'
 #' @family functions to check model assumptions and and assess model quality
@@ -148,9 +148,11 @@ print.check_autocorrelation <- function(x, ...) {
   out <- stats::acf(.residuals, lag.max = lag.max, plot = FALSE, na.action = stats::na.pass)
   # drop lag 0, which is always 1
   keep <- as.vector(out$lag) > 0
-  ci <- stats::qnorm(0.975) / sqrt(n)
+  # acf() stores lag in time units for time series.
+  lag <- round(as.vector(out$lag)[keep] * stats::frequency(.residuals))
+  ci <- rep(stats::qnorm(0.975) / sqrt(n), length(lag))
   data.frame(
-    Lag = as.vector(out$lag)[keep],
+    Lag = lag,
     ACF = as.vector(out$acf)[keep],
     CI_low = -ci,
     CI_high = ci
