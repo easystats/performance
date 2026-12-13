@@ -149,6 +149,7 @@ Suggests:
     parameters (>= 0.28.0),
     parsnip,
     patchwork,
+    posterior,
     pscl,
     psych,
     psychTools,

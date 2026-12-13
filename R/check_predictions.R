@@ -320,6 +320,117 @@ check_predictions.brmsfit <- check_predictions.stanreg
 
 
 #' @export
+check_predictions.ulam <- function(
+  model = NULL,
+  iterations = 50,
+  check_range = FALSE,
+  bandwidth = "nrd",
+  type = "density",
+  verbose = TRUE,
+  response = NULL,
+  ...
+) {
+  insight::check_if_installed(
+    "rethinking",
+    "to create posterior predictive checks for models from `rethinking::ulam()`"
+  )
+  .check_ulam_link(model)
+  minfo <- insight::model_info(model, verbose = FALSE)
+
+  # try to find sensible default for "type" argument
+  suggest_dots <- minfo$is_bernoulli || minfo$is_count || minfo$is_ordinal ||
+    minfo$is_categorical || minfo$is_multinomial
+  if (missing(type) && suggest_dots) {
+    type <- "discrete_interval"
+  }
+  type <- insight::validate_argument(
+    type,
+    c("density", "discrete_dots", "discrete_interval", "discrete_both")
+  )
+
+  # `rethinking::sim()` simulates the outcome of the first likelihood of the
+  # model, with one row per posterior draw. For `ulam` models, it ignores `n`
+  # (rmcelreath/rethinking#339) and uses as many draws as `post` has, so we
+  # pass a random subset of draws.
+  sim <- get("sim", envir = asNamespace("rethinking"))
+  post <- .ulam_posterior(model)
+  n_draws <- NROW(post[[1]])
+  if (n_draws < 2L) {
+    insight::format_error(
+      "Posterior predictive checks need at least two posterior draws."
+    )
+  }
+  draws <- sort(sample.int(n_draws, min(iterations, n_draws)))
+  # for a single draw, `rethinking::link()` drops the dimension of the draws
+  # and `rethinking::sim()` fails, so we simulate one more draw and drop it
+  sim_draws <- draws
+  if (length(draws) == 1L) {
+    sim_draws <- c(draws, draws %% n_draws + 1L)
+  }
+  post <- lapply(post, .subset_draws, draws = sim_draws)
+  sims <- sim(model, post = post, ...)
+  out <- as.data.frame(t(sims[seq_along(draws), , drop = FALSE]))
+  colnames(out) <- paste0("sim_", seq_len(ncol(out)))
+  out$y <- insight::get_response(model)
+
+  attr(out, "check_range") <- check_range
+  attr(out, "response_name") <- insight::find_response(model)
+  attr(out, "bandwidth") <- bandwidth
+  attr(out, "model_info") <- minfo
+  attr(out, "type") <- type
+  class(out) <- c("performance_pp_check", "see_performance_pp_check", class(out))
+  out
+}
+
+
+# `rethinking::sim()` uses `rethinking::link()`, which fails for models without
+# a linear model, e.g. `y ~ dnorm(mu, sigma)` with a prior for `mu`
+.check_ulam_link <- function(model) {
+  if (!length(model@formula_parsed$link_funcs)) {
+    insight::format_error(
+      paste(
+        "Posterior predictive checks need a linear model in the formula list",
+        "of `rethinking::ulam()`, for example `mu <- a` with a prior for `a`."
+      ),
+      "`rethinking::sim()` cannot simulate the outcome of models without a linear model."
+    )
+  }
+}
+
+
+# posterior draws in the format of `rethinking::extract.samples()`: a list with
+# one array per variable, with the draws in the first dimension
+.ulam_posterior <- function(model) {
+  fit <- attr(model, "cstanfit")
+  if (is.null(fit)) {
+    # rstan fits, for which `extract.samples()` calls `rstan::extract()`
+    extract_samples <- get("extract.samples", envir = asNamespace("rethinking"))
+    return(extract_samples(model))
+  }
+  # cmdstanr fits. `extract.samples()` calls functions from *posterior* that it
+  # does not import, so it fails unless *posterior* is attached.
+  insight::check_if_installed("posterior")
+  variables <- setdiff(
+    fit$metadata()$stan_variables,
+    c("lp__", "log_lik", "dev")
+  )
+  draws <- posterior::as_draws_rvars(fit$draws(variables = variables))
+  lapply(draws, posterior::draws_of)
+}
+
+
+# select posterior draws, i.e. elements of the first dimension, of a vector,
+# matrix or array
+.subset_draws <- function(x, draws) {
+  if (is.null(dim(x))) {
+    return(x[draws])
+  }
+  other_dims <- rep(list(TRUE), length(dim(x)) - 1)
+  do.call(`[`, c(list(x, draws), other_dims, list(drop = FALSE)))
+}
+
+
+#' @export
 check_predictions.BFBayesFactor <- function(
   model = NULL,
   iterations = 50,

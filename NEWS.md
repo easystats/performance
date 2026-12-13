@@ -10,6 +10,12 @@
   category per observation from the fitted class probabilities
   (easystats/easystats#452).
 
+* `check_model()`, `check_predictions()` and `model_performance()` support
+  models from `rethinking::ulam()`. `check_predictions()` simulates the outcome
+  with `rethinking::sim()`, `check_model()` shows the posterior predictive
+  check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
+  fitted with `log_lik = TRUE` (#412).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `test_vuong()` gives an informative error for mixed models. Vuong's test
