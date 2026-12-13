@@ -8,6 +8,7 @@ Ameijeiras
 Ankerst
 Archimbaud
 Arel
+Arima
 Asq
 Azen
 BCI
@@ -16,6 +17,7 @@ BMJ
 Baayen
 BayesFactor
 Benthem
+Bentler
 Betancourt
 Bezdek
 Biometrics
@@ -80,8 +82,19 @@ Fligner
 Forschungsmethoden
 Fragebogenkonstruktion
 Francoeur
+GAMM
+GAMMs
 GFI
 GL
+MAPE
+MASE
+MPE
+MacCallum
+Mardia
+Mardia's
+RMSSE
+gamm
+geepack
 glb
 GLMM
 GLMMadaptive
@@ -150,6 +163,8 @@ Liu
 Lohse
 Lomax
 MADs
+glmtoolbox
+mable
 Machado
 mclogit
 Melero
@@ -175,6 +190,7 @@ Morrissey
 Multicollinearity
 MuMIn
 NFI
+mmrm
 nnet
 NNFI
 Nagelkerke
@@ -391,6 +407,7 @@ rstanarm
 se
 serp
 smicd
+spaMM
 sphericity
 strengejacke
 suboptimal
