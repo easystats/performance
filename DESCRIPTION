@@ -147,6 +147,7 @@ Suggests:
     ordinal,
     parallel,
     parameters (>= 0.28.0),
+    parsnip,
     patchwork,
     pscl,
     psych,
