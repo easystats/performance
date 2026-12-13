@@ -1,5 +1,5 @@
 ---
-title: "Check your (Mixed) Model for Multicollinearity with 'performance"
+title: "Check your (Mixed) Model for Multicollinearity with 'performance'"
 author: "easystats"
 date: "2019-08-06"
 ---
@@ -8,11 +8,11 @@ This post was first published on the easystats blog on 2019-08-06. Code and outp
 
 ![](performance_check_collinearity_files/logo.png)
 
-The goal of [**performance**](https://github.com/easystats/performance) is to provide lightweight tools to assess and check the quality of your model. It includes functions such as [`r2()`](https://easystats.github.io/performance/reference/r2.html) for many models (including logistic, mixed and Bayesian models), [`icc()`](https://easystats.github.io/performance/reference/icc.html) or helpers to [`check_convergence()`](https://easystats.github.io/performance/reference/check_convergence.html), [`check_overdipsersion()`](https://easystats.github.io/performance/reference/check_overdispersion.html) or [`check_zero-inflation()`](https://easystats.github.io/performance/reference/check_zeroinflation.html) (see a complete list of functions [here](https://easystats.github.io/performance/reference/index.html)).
+The goal of [**performance**](https://github.com/easystats/performance) is to provide lightweight tools to assess and check the quality of your model. It includes functions such as [`r2()`](https://easystats.github.io/performance/reference/r2.html) for many models (including logistic, mixed and Bayesian models), [`icc()`](https://easystats.github.io/performance/reference/icc.html) or helpers to [`check_convergence()`](https://easystats.github.io/performance/reference/check_convergence.html), [`check_overdispersion()`](https://easystats.github.io/performance/reference/check_overdispersion.html) or [`check_zeroinflation()`](https://easystats.github.io/performance/reference/check_zeroinflation.html) (see a complete list of functions [here](https://easystats.github.io/performance/reference/index.html)).
 
-In this posting, we want to focus on *multicollinearity*. Multicollinearity “is a phenomenon in which one predictor variable in a multiple regression model can be linearly predicted from the others” ([source](https://en.wikipedia.org/wiki/Multicollinearity)), i.e. two or more predictors are more or less strongly correlated (also described as *non-independent covariates*). Multicollinearity may lead to severly biased regression coefficients and standard errors.
+In this posting, we want to focus on *multicollinearity*. Multicollinearity “is a phenomenon in which one predictor variable in a multiple regression model can be linearly predicted from the others” ([source](https://en.wikipedia.org/wiki/Multicollinearity)), i.e. two or more predictors are more or less strongly correlated (also described as *non-independent covariates*). Multicollinearity may lead to severely biased regression coefficients and standard errors.
 
-[`check_collinearity()`](https://easystats.github.io/performance/reference/check_convergence.html) checks your model predictors for collinearity. The function works for “simple” models, but also for mixed models, including zero-inflated mixed models fitted with the **glmmTMB** or **GLMMadapative** packages. The function provides a nice `print()` and `plot()` method, and examples are shown below.
+[`check_collinearity()`](https://easystats.github.io/performance/reference/check_collinearity.html) checks your model predictors for collinearity. The function works for “simple” models, but also for mixed models, including zero-inflated mixed models fitted with the **glmmTMB** or **GLMMadaptive** packages. The function provides a nice `print()` and `plot()` method, and examples are shown below.
 
 ## Check Linear Models for Multicollinearity
 
