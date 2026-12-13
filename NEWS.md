@@ -112,6 +112,10 @@
   response instead of a meaningless percentage. `model_performance()` omits `PCP`
   for these models.
 
+* `model_performance()` no longer fails for multivariate *brms* models with
+  "$ operator is invalid for atomic vectors". It returns one row per response
+  with the R2 of that response, and the marginal R2 for mixed models.
+
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 
