@@ -21,6 +21,12 @@
   undefined then. This affects models with positive log-likelihoods, such as
   Dirichlet or Gaussian models with small residual variance (#683).
 
+* `model_performance()`, `performance_logloss()`, `performance_score()`,
+  `r2_tjur()`, and `binned_residuals()` work for binary models from
+  `rms::lrm()`, and `check_model()` shows the binned residuals plot for them
+  (#471). This requires a version of *insight* with `get_residuals()` support
+  for `lrm` models.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
