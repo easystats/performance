@@ -15,6 +15,8 @@
 #' (effective degrees of freedom), `k_index`, and `p`. A `k_index` clearly
 #' below 1 and a low `p` value indicate that `k` may be too small. Raise `k`
 #' and refit the model to check this.
+#' The `k_index` and `p` values are `NA` for smooths that `mgcv::k.check()`
+#' cannot assess, such as factor-based random-effect smooths.
 #'
 #' @details Low `k_index` values also occur for omitted covariates or
 #' interactions, and a high EDF close to `k` suggests that `k` limits the fit.
@@ -64,15 +66,18 @@ print.check_smooth <- function(x, ...) {
   out <- x
   class(out) <- "data.frame"
   cat(insight::export_table(out, digits = 2, protect_ampersand = TRUE), "\n")
-  low <- !is.na(x$p) & x$p < 0.05 & x$k_index < 1
+  assessed <- is.finite(x$p) & is.finite(x$k_index)
+  low <- assessed & x$p < 0.05 & x$k_index < 1
   if (any(low)) {
     insight::format_alert(paste0(
       "The basis dimension may be too small for: ",
       toString(x$Term[low]),
       ". Refit the model with a larger `k`."
     ))
-  } else {
+  } else if (any(assessed)) {
     insight::print_color("OK: No sign of an insufficient basis dimension.\n", "green")
+  } else {
+    insight::format_alert("The basis dimension check is unavailable for all smooth terms.")
   }
   invisible(x)
 }

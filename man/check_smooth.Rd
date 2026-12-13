@@ -3,6 +3,9 @@
 \name{check_smooth}
 \alias{check_smooth}
 \title{Check the basis dimension of smooth terms in GAMs}
+\usage{
+check_smooth(x, ...)
+}
 \arguments{
 \item{x}{A model fitted with \code{\link[mgcv:gam]{mgcv::gam()}}.}
 
@@ -15,6 +18,8 @@ and the columns \code{Term}, \code{k} (maximum degrees of freedom, \verb{k'}), \
 (effective degrees of freedom), \code{k_index}, and \code{p}. A \code{k_index} clearly
 below 1 and a low \code{p} value indicate that \code{k} may be too small. Raise \code{k}
 and refit the model to check this.
+The \code{k_index} and \code{p} values are \code{NA} for smooths that \code{mgcv::k.check()}
+cannot assess, such as factor-based random-effect smooths.
 }
 \description{
 \code{check_smooth()} checks whether the basis dimension \code{k} of the

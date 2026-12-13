@@ -32,6 +32,15 @@ test_that("check_smooth() errors without smooth terms", {
   expect_error(check_smooth(m), "no smooth terms")
 })
 
+test_that("check_smooth() reports when no smooth term can be assessed", {
+  skip_if_not_installed("mgcv")
+  m <- mgcv::gam(Sepal.Length ~ s(Species, bs = "re"), data = iris)
+  out <- check_smooth(m)
+  expect_true(all(is.na(out$k_index) & is.na(out$p)))
+  expect_message(printed <- capture.output(print(out)), "unavailable for all smooth terms")
+  expect_no_match(printed, "OK:", fixed = TRUE)
+})
+
 test_that("check_smooth() has no method for lm", {
   expect_error(check_smooth(lm(mpg ~ wt, mtcars)))
 })
