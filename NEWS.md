@@ -64,6 +64,12 @@
 * `binned_residuals()` now uses the fitted observations for models fitted with
   `na.action = na.exclude` (#1038).
 
+* `check_model()` builds the Homogeneity of Variance panel of non-Gaussian
+  models from simulated quantile residuals when `residual_type = "simulated"`.
+  The reference line is flat for a correctly specified model, also for
+  binomial models with few trials and for Poisson and negative binomial models
+  with small counts (#1003).
+
 * `check_model()` no longer shows the Homogeneity of Variance panel for
   binomial models with a binary outcome. For these models, the panel's
   reference line is curved even when the model is correct, so earlier plots

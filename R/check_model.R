@@ -190,9 +190,12 @@
 #' inside the error bounds. See [`binned_residuals()`] for further details.
 #'
 #' @section Residuals for (Generalized) Linear Models:
-#' Plots that check the homogeneity of variance use standardized Pearson's
-#' residuals for generalized linear models, and standardized residuals for
-#' linear models. The plots for the normality of residuals (with overlayed
+#' Plots that check the homogeneity of variance use the square root of the
+#' absolute simulated quantile residuals, transformed to the normal scale, for
+#' non-Gaussian models when `residual_type = "simulated"`. They use
+#' standardized Pearson's residuals for generalized linear models when
+#' `residual_type = "normal"`, and standardized residuals for linear models.
+#' The plots for the normality of residuals (with overlayed
 #' normal curve) and for the linearity assumption use the default residuals
 #' for `lm` and `glm` (which are deviance residuals for `glm`). The Q-Q plots
 #' use simulated quantile residuals (see [`simulate_residuals()`]) for
@@ -1118,7 +1121,13 @@ check_model.DHARMa <- check_model.performance_simres
       ))
     }
   } else if (any(c("all", "homogeneity") %in% check)) {
-    dat$HOMOGENEITY <- .model_diagnostic_homogeneity(model, verbose = verbose)
+    dat$HOMOGENEITY <- .check_model_homogeneity_glm(
+      model,
+      residual_type,
+      dat$QQ,
+      verbose,
+      ...
+    )
   }
 
   # Random Effects Q-Q plot (normality of BLUPs) --------------
