@@ -1,6 +1,6 @@
 test_that("check_residuals and simulate_residuals", {
   skip_on_cran()
-  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
   set.seed(123)
   dat <- DHARMa::createData(sampleSize = 100, overdispersion = 0.5, family = poisson())
   m <- glm(observedResponse ~ Environment1, family = poisson(), data = dat)
@@ -8,13 +8,13 @@ test_that("check_residuals and simulate_residuals", {
   # check raw residuals
   expect_equal(
     head(residuals(res)),
-    c(0.01412, 0.53685, 0.43647, 0.04743, 0.32595, 0.13989),
+    c(0.01582, 0.53671, 0.43788, 0.0479, 0.32736, 0.14135),
     tolerance = 1e-4,
     ignore_attr = TRUE
   )
   expect_equal(
     head(residuals(res, quantile_function = stats::qnorm)),
-    c(-2.19387, 0.0925, -0.15993, -1.67034, -0.45112, -1.08081),
+    c(-2.14882, 0.09216, -0.15635, -1.66554, -0.44722, -1.07426),
     tolerance = 1e-4,
     ignore_attr = TRUE
   )
@@ -40,7 +40,7 @@ test_that("check_residuals and simulate_residuals", {
     ignore_attr = TRUE
   )
   # outlier_values works
-  expect_identical(sum(is.infinite(residuals(res, quantile_function = stats::qnorm))), 2L)
+  expect_identical(sum(is.infinite(residuals(res, quantile_function = stats::qnorm))), 0L)
   expect_identical(
     sum(is.infinite(residuals(
       res,
@@ -56,10 +56,10 @@ test_that("check_residuals and simulate_residuals", {
 
   # check_residuals
   out <- check_residuals(res)
-  expect_equal(as.numeric(out), 0.00961, ignore_attr = TRUE, tolerance = 1e-4)
+  expect_equal(as.numeric(out), 0.0165511, ignore_attr = TRUE, tolerance = 1e-4)
   expect_identical(
     capture.output(print(out)),
-    "Warning: Non-uniformity of simulated residuals detected (p = 0.010)."
+    "Warning: Non-uniformity of simulated residuals detected (p = 0.017)."
   )
   expect_error(simulate_residuals(m, iterations = 1), "`iterations` must be")
 
@@ -72,5 +72,5 @@ test_that("check_residuals and simulate_residuals", {
   quine.nb1 <- MASS::glm.nb(x ~ mu)
   set.seed(123)
   result <- check_residuals(quine.nb1)
-  expect_equal(result, 0.000665414, tolerance = 1e-3, ignore_attr = TRUE)
+  expect_equal(result, 0.0001454503, tolerance = 1e-3, ignore_attr = TRUE)
 })

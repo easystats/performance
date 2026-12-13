@@ -7,7 +7,7 @@ test_that("check_overdispersion, plot without simulated residuals", {
   expect_s3_class(plot(out), "ggplot")
 })
 
-skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
 
 test_that("check_overdispersion, glmmTMB-poisson", {
   skip_if_not_installed("glmmTMB")
@@ -585,7 +585,11 @@ test_that("check_overdispersion, pscl zeroinfl and hurdle", {
     expect_identical(out$residual_df, rdf)
     expect_equal(out$chisq_statistic, chisq, tolerance = 1e-8)
     expect_equal(out$dispersion_ratio, chisq / rdf, tolerance = 1e-8)
-    expect_equal(out$p_value, stats::pchisq(chisq, rdf, lower.tail = FALSE), tolerance = 1e-8)
+    expect_equal(
+      out$p_value,
+      stats::pchisq(chisq, rdf, lower.tail = FALSE),
+      tolerance = 1e-8
+    )
   }
 
   # same Pearson test as for the zero-inflated Poisson model fitted with glmmTMB

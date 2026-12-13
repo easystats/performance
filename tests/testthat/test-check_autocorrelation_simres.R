@@ -1,5 +1,5 @@
 test_that("check_autocorrelation works with simulated residuals", {
-  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
   skip_if_not_installed("glmmTMB")
   skip_if_not(getRversion() >= "4.0.0")
 
@@ -25,12 +25,12 @@ test_that("check_autocorrelation works with simulated residuals", {
   expect_type(out, "double")
   expect_s3_class(out, "check_autocorrelation")
 
-  expect_equal(as.vector(out), 0.6558933, tolerance = 1e-3, ignore_attr = TRUE)
+  expect_equal(as.vector(out), 0.9917842, tolerance = 1e-3, ignore_attr = TRUE)
 })
 
 
 test_that("check_autocorrelation.DHARMa works", {
-  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
 
   # Test that the DHARMa method works
   data(mtcars)
@@ -49,5 +49,5 @@ test_that("check_autocorrelation.DHARMa works", {
   expect_type(out, "double")
   expect_s3_class(out, "check_autocorrelation")
 
-  expect_equal(as.vector(out), 0.4163168, tolerance = 1e-3, ignore_attr = TRUE)
+  expect_equal(as.vector(out), 0.4119603, tolerance = 1e-3, ignore_attr = TRUE)
 })

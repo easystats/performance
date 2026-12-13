@@ -16,7 +16,7 @@ test_that("check_model() works for nls models", {
 test_that("check_overdispersion, glmer poisson with many groups uses simulated residuals (#464)", {
   skip_on_cran()
   skip_if_not_installed("lme4")
-  skip_if_not_installed("DHARMa", minimum_version = "0.4.7")
+  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
   set.seed(101)
   d <- data.frame(x = runif(1000), f = factor(sample(1:200, size = 1000, replace = TRUE)))
   suppressMessages(
@@ -45,8 +45,17 @@ test_that("icc and r2, betabinomial glmmTMB (#291)", {
   g <- factor(rep(seq_len(n_g), each = 20))
   x <- rnorm(length(g))
   p <- plogis(-0.5 + 0.5 * x + rnorm(n_g, 0, 1)[g])
-  d <- data.frame(g, x, size = 20, y = rbinom(length(p), 20, rbeta(length(p), p * 5, (1 - p) * 5)))
-  m <- glmmTMB::glmmTMB(cbind(y, size - y) ~ x + (1 | g), family = glmmTMB::betabinomial(), data = d)
+  d <- data.frame(
+    g,
+    x,
+    size = 20,
+    y = rbinom(length(p), 20, rbeta(length(p), p * 5, (1 - p) * 5))
+  )
+  m <- glmmTMB::glmmTMB(
+    cbind(y, size - y) ~ x + (1 | g),
+    family = glmmTMB::betabinomial(),
+    data = d
+  )
   v <- insight::get_variance(m)
   expect_gt(v$var.random, 0)
   out <- icc(m)
@@ -64,4 +73,3 @@ test_that("icc and r2, betabinomial glmmTMB (#291)", {
   expect_warning(out2 <- icc(m2), regexp = "singularity")
   expect_true(is.na(out2))
 })
-
