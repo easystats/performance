@@ -23,6 +23,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `check_model()` for *brms* models that cannot be converted to frequentist
+  models now also returns the outlier check, which uses Pareto k values from
+  `loo()`, in addition to the posterior predictive check and the check for
+  multicollinearity (#461).
+
 * `test_vuong()` gives an informative error for mixed models. Vuong's test
   assumes independent observations, and it previously failed with an error from
   `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
