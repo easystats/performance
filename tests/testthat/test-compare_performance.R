@@ -336,13 +336,15 @@ test_that("compare_performance, no LOOIC weights for models fit to different num
   )
 
   expect_warning(
-    out <- suppressMessages(compare_performance(m1, m2)),
+    {
+      out <- suppressMessages(compare_performance(m1, m2))
+    },
     "different numbers of observations"
   )
   expect_identical(out$LOOIC_wt, c(NA_real_, NA_real_))
 
   out <- suppressWarnings(suppressMessages(compare_performance(m1, m2, rank = TRUE)))
-  expect_identical(nrow(out), 2L)
+  expect_length(rownames(out), 2L)
 })
 
 

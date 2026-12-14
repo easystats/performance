@@ -113,13 +113,13 @@ test_that("check_model, glmmTMB outlier panel is skipped with a reason for unsup
     )
   ))
   for (reason in names(fits)) {
-    msgs <- capture_messages(
+    msgs <- capture_messages({
       out <- suppressWarnings(check_model(
         fits[[reason]],
         check = "outliers",
         verbose = TRUE
       ))
-    )
+    })
     expect_null(out$INFLUENTIAL)
     expect_match(
       gsub("\\s+", " ", msgs),
@@ -137,9 +137,9 @@ test_that("check_model, glmmTMB outlier panel is skipped with a reason for unsup
     dispformula = ~ 1 + offset(off),
     data = d
   )
-  msgs <- capture_messages(
+  msgs <- capture_messages({
     out <- suppressWarnings(check_model(m, check = "outliers", verbose = TRUE))
-  )
+  })
   expect_null(out$INFLUENTIAL)
   expect_match(
     gsub("\\s+", " ", msgs),
@@ -193,7 +193,9 @@ test_that("check_model, glmmTMB outlier panel alerts when hat values fail", {
     stop("failed", call. = FALSE)
   })
   m <- glmmTMB::glmmTMB(count ~ mined + (1 | site), family = poisson, data = Salamanders)
-  msgs <- capture_messages(out <- check_model(m, check = "outliers", verbose = TRUE))
+  msgs <- capture_messages({
+    out <- check_model(m, check = "outliers", verbose = TRUE)
+  })
   expect_null(out$INFLUENTIAL)
   expect_match(
     gsub("\\s+", " ", msgs),
