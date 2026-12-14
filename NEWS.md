@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
+  mean deviance of the held-out observations (#413).
+
 * `compare_performance()` orders columns with
   `insight::standardize_column_order()`. This needs a version of *insight* that
   has the method for `compare_performance` objects (#502).
