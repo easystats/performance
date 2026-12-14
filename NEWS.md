@@ -108,6 +108,11 @@
 
 ## Bug fixes
 
+* `check_zeroinflation()` uses the negative binomial distribution to predict
+  zeros for negative binomial models from *fixest* and *glmx*. It used the
+  Poisson distribution before, which underestimates the expected zeros and
+  reported zero-inflation for models that fit the zeros.
+
 * `performance_pcp()` returns `NULL` for binomial models with a proportion
   response instead of a meaningless percentage. `model_performance()` omits `PCP`
   for these models.
