@@ -1,4 +1,5 @@
-skip_if_not_installed("DHARMa")
+skip_on_cran()
+skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
 skip_if_not_installed("lme4")
 
 test_that("overdispersion plot data agree with the test for mixed models (#464)", {
