@@ -8,7 +8,7 @@
 #' @param nsim Number of simulations for the Durbin-Watson-Test.
 #' @param time A vector with time values to specify the temporal order of the data.
 #' Only used if `x` is an object returned by `simulate_residuals()` or by `DHARMa`.
-#' @param lag.max Maximum lag of the residual autocorrelation function. Defaults
+#' @param maximum_lag Maximum lag of the residual autocorrelation function. Defaults
 #' to the default selected by `stats::acf()`.
 #' @param ... Currently not used for models. For simulated residuals, arguments are
 #' passed to `DHARMa::testTemporalAutocorrelation()`.
@@ -50,7 +50,7 @@ check_autocorrelation <- function(x, ...) {
 
 #' @rdname check_autocorrelation
 #' @export
-check_autocorrelation.default <- function(x, nsim = 1000, lag.max = NULL, ...) {
+check_autocorrelation.default <- function(x, nsim = 1000, maximum_lag = NULL, ...) {
   .is_model_valid(x)
 
   .residuals <- stats::residuals(x)
@@ -67,14 +67,19 @@ check_autocorrelation.default <- function(x, nsim = 1000, lag.max = NULL, ...) {
   p.val <- 2 * (min(p, 1 - p))
 
   attr(p.val, "statistic") <- c(DW = dw)
-  attr(p.val, "acf") <- .residual_acf(.residuals, lag.max)
+  attr(p.val, "acf") <- .residual_acf(.residuals, maximum_lag)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
 
 #' @rdname check_autocorrelation
 #' @export
-check_autocorrelation.performance_simres <- function(x, time = NULL, lag.max = NULL, ...) {
+check_autocorrelation.performance_simres <- function(
+  x,
+  time = NULL,
+  maximum_lag = NULL,
+  ...
+) {
   insight::check_if_installed("DHARMa")
 
   if (is.null(time)) {
@@ -95,7 +100,7 @@ check_autocorrelation.performance_simres <- function(x, time = NULL, lag.max = N
   attr(p.val, "statistic") <- result$statistic
   # DHARMa averages residuals that share a time point and sorts by time
   res_by_time <- tapply(x$scaledResiduals, time, mean)
-  attr(p.val, "acf") <- .residual_acf(as.vector(res_by_time), lag.max)
+  attr(p.val, "acf") <- .residual_acf(as.vector(res_by_time), maximum_lag)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
@@ -143,9 +148,14 @@ print.check_autocorrelation <- function(x, ...) {
   (sum((.residuals[2:n] - .residuals[1:(n - 1)])^2)) / den
 }
 
-.residual_acf <- function(.residuals, lag.max = NULL) {
+.residual_acf <- function(.residuals, maximum_lag = NULL) {
   n <- sum(!is.na(.residuals))
-  out <- stats::acf(.residuals, lag.max = lag.max, plot = FALSE, na.action = stats::na.pass)
+  out <- stats::acf(
+    .residuals,
+    lag.max = maximum_lag,
+    plot = FALSE,
+    na.action = stats::na.pass
+  )
   # drop lag 0, which is always 1
   keep <- as.vector(out$lag) > 0
   # acf() stores lag in time units for time series.

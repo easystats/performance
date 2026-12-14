@@ -14,27 +14,27 @@ test_that("check_autocorrelation returns the residual autocorrelogram", {
   expect_equal(acf_data$CI_low, -acf_data$CI_high)
 })
 
-test_that("check_autocorrelation respects the order of observations and lag.max", {
+test_that("check_autocorrelation respects the order of observations and maximum_lag", {
   set.seed(1)
   d <- data.frame(x = rnorm(60))
   d$y <- 0.5 * d$x + stats::filter(rnorm(60), 0.7, method = "recursive")
   m <- lm(y ~ x, data = d)
   set.seed(1)
-  out <- check_autocorrelation(m, lag.max = 5)
+  out <- check_autocorrelation(m, maximum_lag = 5)
   acf_data <- attr(out, "acf")
   expect_equal(acf_data$Lag, 1:5)
   expect_gt(acf_data$ACF[1], acf_data$CI_high[1])
 
   # shuffled rows change the autocorrelogram
   m_shuffled <- lm(y ~ x, data = d[sample(nrow(d)), ])
-  acf_shuffled <- attr(check_autocorrelation(m_shuffled, lag.max = 5), "acf")
+  acf_shuffled <- attr(check_autocorrelation(m_shuffled, maximum_lag = 5), "acf")
   expect_false(isTRUE(all.equal(acf_data$ACF, acf_shuffled$ACF)))
 })
 
 test_that("autocorrelogram lag counts observation steps in time series", {
   residuals <- stats::ts(datasets::lh, frequency = 4)
-  acf_data <- .residual_acf(residuals, lag.max = 3)
-  expected <- stats::acf(residuals, lag.max = 3, plot = FALSE)
+  acf_data <- .residual_acf(residuals, maximum_lag = 3)
+  expected <- stats::acf(residuals, maximum_lag = 3, plot = FALSE)
 
   expect_equal(acf_data$Lag, 1:3)
   expect_equal(acf_data$ACF, as.vector(expected$acf)[-1])
@@ -43,7 +43,7 @@ test_that("autocorrelogram lag counts observation steps in time series", {
 test_that("check_autocorrelation accepts a maximum lag of zero", {
   set.seed(123)
   m <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
-  acf_data <- attr(check_autocorrelation(m, nsim = 20, lag.max = 0), "acf")
+  acf_data <- attr(check_autocorrelation(m, nsim = 20, maximum_lag = 0), "acf")
 
   expect_named(acf_data, c("Lag", "ACF", "CI_low", "CI_high"))
   expect_equal(nrow(acf_data), 0L)

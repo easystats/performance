@@ -3,7 +3,7 @@
 ## Changes
 
 * `check_autocorrelation()` stores the residual autocorrelation function in the
-  `acf` attribute and gains a `lag.max` argument. `plot()` draws the residual
+  `acf` attribute and gains a `maximum_lag` argument. `plot()` draws the residual
   autocorrelogram with the *see* package (#274).
 
 * `check_predictions()` supports models fit with *parsnip* by checking the

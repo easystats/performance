@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.37
+Version: 0.20.0.38
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -180,4 +180,4 @@ Config/Needs/website:
     r-lib/pkgdown,
     easystats/easystatstemplate
 Config/rcmdcheck/ignore-inconsequential-notes: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

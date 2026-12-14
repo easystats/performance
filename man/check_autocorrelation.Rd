@@ -8,9 +8,9 @@
 \usage{
 check_autocorrelation(x, ...)
 
-\method{check_autocorrelation}{default}(x, nsim = 1000, lag.max = NULL, ...)
+\method{check_autocorrelation}{default}(x, nsim = 1000, maximum_lag = NULL, ...)
 
-\method{check_autocorrelation}{performance_simres}(x, time = NULL, lag.max = NULL, ...)
+\method{check_autocorrelation}{performance_simres}(x, time = NULL, maximum_lag = NULL, ...)
 }
 \arguments{
 \item{x}{A model object, or an object returned by \code{simulate_residuals()}.}
@@ -20,7 +20,7 @@ passed to \code{DHARMa::testTemporalAutocorrelation()}.}
 
 \item{nsim}{Number of simulations for the Durbin-Watson-Test.}
 
-\item{lag.max}{Maximum lag of the residual autocorrelation function. Defaults
+\item{maximum_lag}{Maximum lag of the residual autocorrelation function. Defaults
 to the default selected by \code{stats::acf()}.}
 
 \item{time}{A vector with time values to specify the temporal order of the data.
