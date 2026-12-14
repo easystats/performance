@@ -2,6 +2,9 @@
 
 ## Changes
 
+* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
+  model is below tolerance thresholds (equivalence test) (#614).
+
 * The QQ data of `check_model()` have an `Index` column with the position of 
   the observation of each residual in the model data, and the row names are the 
   observation names of the residuals. Before, the row names came from the 
