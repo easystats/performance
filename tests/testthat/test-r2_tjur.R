@@ -5,5 +5,5 @@ test_that("r2_tjur", {
 
 test_that("r2_tjur", {
   model <- lm(mpg ~ wt + cyl, data = mtcars)
-  expect_error(r2_tjur(model))
+  expect_error(r2_tjur(model), regexp = "binomial")
 })

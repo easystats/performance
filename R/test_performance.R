@@ -127,7 +127,8 @@
 #'
 #' - **Vuong's Test** - `test_vuong()`: Vuong's (1989) test can
 #'   be used both for nested and non-nested models, and actually consists of two
-#'   tests.
+#'   tests. It assumes independent observations and is not available for
+#'   mixed models.
 #'
 #'   - The **Test of Distinguishability** (the `Omega2` column and
 #'     its associated p-value) indicates whether or not the models can possibly be
@@ -549,7 +550,15 @@ test_performance.ListLavaan <- function(
     objects,
     function(i) {
       nm <- insight::model_name(i, include_formula = include_formula)
-      if (length(nm) == 1L) nm else class(i)[1]
+      if (length(nm) == 1L) {
+        return(nm)
+      }
+      model_class <- class(i)[1]
+      if (include_formula && inherits(i, c("gamm4", "gamm"))) {
+        f <- insight::find_formula(i, component = "conditional", verbose = FALSE)$conditional
+        return(paste0(model_class, "(", deparse1(f), ")"))
+      }
+      model_class
     },
     character(1)
   )

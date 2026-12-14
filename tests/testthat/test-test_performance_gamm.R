@@ -15,6 +15,10 @@ test_that("test_performance() reports one row and one model class per GAMM", {
   expect_identical(out$Name, c("m1", "m2"))
   expect_identical(out$Model, c("gamm4", "lmerMod"))
   expect_shape(out, nrow = 2L)
+
+  out <- suppressWarnings(test_performance(m1, m2, include_formula = TRUE))
+  expect_identical(out$Model[1], "gamm4(Sepal.Length ~ s(Petal.Width))")
+  expect_identical(out$Model[2], insight::model_name(m2, include_formula = TRUE))
 })
 
 test_that("test_performance() for mgcv::gamm models", {
@@ -28,4 +32,7 @@ test_that("test_performance() for mgcv::gamm models", {
   expect_identical(out$Name, c("m1", "m2"))
   expect_identical(out$Model, c("gamm", "lmerMod"))
   expect_shape(out, nrow = 2L)
+
+  out <- suppressWarnings(test_performance(m1, m2, include_formula = TRUE))
+  expect_identical(out$Model[1], "gamm(Sepal.Length ~ s(Petal.Width))")
 })
