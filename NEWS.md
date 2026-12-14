@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `check_model()` supports `lavaan` models. It reports Mardia's tests of
+  multivariate normality, multivariate outliers (Mahalanobis distance), and
+  standardized residual covariances (#128).
+
 * `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
   mean deviance of the held-out observations (#413).
 
