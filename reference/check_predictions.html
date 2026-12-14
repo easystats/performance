@@ -29,7 +29,7 @@ verbose = TRUE to get hints about possible problems."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.33</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -142,7 +142,8 @@ be inside the range of the related minimum and maximum values of <code>yrep</cod
 <dd><p>Formula containing group-level effects (random effects) to
 be considered in the simulated data. If <code>NULL</code> (default), condition
 on all random effects. If <code>NA</code> or <code>~0</code>, condition on no random
-effects. See <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> in <strong>lme4</strong>.</p></dd>
+effects. See <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code> in <strong>lme4</strong>. For <code>lme</code> models (<strong>nlme</strong>), only
+<code>NULL</code>, <code>NA</code> and <code>~0</code> are supported.</p></dd>
 
 
 <dt id="arg-bandwidth">bandwidth<a class="anchor" aria-label="anchor" href="#arg-bandwidth"></a></dt>
@@ -195,9 +196,15 @@ lists the names of the responses.</p>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
     <p>Every model object that has a <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>-method should work with
-<code>check_predictions()</code>. On R 3.6.0 and higher, if <strong>bayesplot</strong> (or a
+<code>check_predictions()</code>. For models of class <code>nls</code>, which have no <code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>
+method, responses are drawn from a normal distribution with the fitted values
+as mean and the residual standard deviation as standard deviation. These
+draws do not include the uncertainty of the parameter estimates. On R 3.6.0 and higher, if <strong>bayesplot</strong> (or a
 package that imports <strong>bayesplot</strong> such as <strong>rstanarm</strong> or <strong>brms</strong>)
 is loaded, <code><a href="https://mc-stan.org/bayesplot/reference/pp_check.html" class="external-link">pp_check()</a></code> is also available as an alias for <code>check_predictions()</code>.</p>
+<p>Models of class <code>multinom</code> (<strong>nnet</strong>) and <code>bracl</code> (<strong>brglm2</strong>) have no
+<code><a href="https://rdrr.io/r/stats/simulate.html" class="external-link">simulate()</a></code>-method. For these models, one category per observation is drawn
+from the fitted class probabilities.</p>
 <p>If <code>check_predictions()</code> doesn't work as expected, try setting <code>verbose = TRUE</code>
 to get hints about possible problems.</p>
     </div>

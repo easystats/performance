@@ -25,7 +25,7 @@ and their interpretation."><meta property="og:image" content="https://easystats.
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.33</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -246,7 +246,8 @@ on the <code>estimator</code> argument. For <strong>lavaan</strong> models (SEM,
 calls <code><a href="https://rdrr.io/pkg/lavaan/man/lavTestLRT.html" class="external-link">lavaan::lavTestLRT()</a></code>.</p></li>
 <li><p><strong>Vuong's Test</strong> - <code>test_vuong()</code>: Vuong's (1989) test can
 be used both for nested and non-nested models, and actually consists of two
-tests.</p><ul><li><p>The <strong>Test of Distinguishability</strong> (the <code>Omega2</code> column and
+tests. It assumes independent observations and is not available for
+mixed models.</p><ul><li><p>The <strong>Test of Distinguishability</strong> (the <code>Omega2</code> column and
 its associated p-value) indicates whether or not the models can possibly be
 distinguished on the basis of the observed data. If its p-value is
 significant, it means the models are distinguishable.</p></li>

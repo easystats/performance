@@ -247,9 +247,10 @@ resulting outlier object after loading the {see} package.
     > $elbow_threshold
     > [1] 9.5
 
-![Visual depiction of outliers using the robust z-score method. The
-distance represents an aggregate score for variables mpg, cyl, disp, and
-hp.](check_outliers_files/figure-html/univariate_implicit-1.png)
+![Scree plot of sorted robust z-score distances for each observation
+with a dashed red threshold line. Observations 33 and 34 lie far above
+the threshold and are
+labeled.](check_outliers_files/figure-html/univariate_implicit-1.png)
 
 Visual depiction of outliers using the robust z-score method. The
 distance represents an aggregate score for variables mpg, cyl, disp, and
@@ -313,10 +314,10 @@ variables of our dataset together).
     > $elbow_threshold
     > [1] 3547
 
-![Visual depiction of outliers using the Minimum Covariance Determinant
-(MCD) method, a robust version of the Mahalanobis distance. The distance
-represents the MCD scores for variables mpg, cyl, disp, and
-hp.](check_outliers_files/figure-html/multivariate_implicit-1.png)
+![Scree plot of sorted Minimum Covariance Determinant distances for each
+observation with a dashed red threshold line. Observations above the
+line are flagged as
+outliers.](check_outliers_files/figure-html/multivariate_implicit-1.png)
 
 Visual depiction of outliers using the Minimum Covariance Determinant
 (MCD) method, a robust version of the Mahalanobis distance. The distance
@@ -375,9 +376,10 @@ supports the pipe operators (`|>` or `%>%`), it does not support
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``outliers``)`
 
-![Visual depiction of outliers based on Cook's distance (leverage and
-standardized residuals), based on the fitted
-model.](check_outliers_files/figure-html/model-1.png)
+![Influential observations plot: leverage against standardized residuals
+with dashed contour lines for Cook's distance. Two observations outside
+the contours are flagged as
+outliers.](check_outliers_files/figure-html/model-1.png)
 
 Visual depiction of outliers based on Cook’s distance (leverage and
 standardized residuals), based on the fitted model.
@@ -432,9 +434,10 @@ outlier may have a disproportionate influence on our model.
 `model`` ``<-`` `[`lm`](https://rdrr.io/r/stats/lm.html)`(``weight`` ``~`` ``height``, ``data``)`\
 `rempsyc``::`[`nice_scatter`](https://rempsyc.remi-theriault.com/reference/nice_scatter.html)`(``data``, ``"height"``, ``"weight"``)`
 
-![Scatter plot of height and weight, with two extreme observations: one
-model-consistent (top-right) and the other, model-inconsistent (i.e., an
-outlier; bottom-right).](check_outliers_files/figure-html/scatter-1.png)
+![Scatter plot of weight against height with a regression line and two
+extreme observations. One extreme point lies at the top right near the
+line, the other at the bottom right far from the
+line.](check_outliers_files/figure-html/scatter-1.png)
 
 Scatter plot of height and weight, with two extreme observations: one
 model-consistent (top-right) and the other, model-inconsistent (i.e., an
@@ -463,9 +466,10 @@ light, without flagging the person who is both tall and heavy.
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``outliers``)`
 
-![The leverage method (Cook's distance) correctly distinguishes the true
-outlier from the model-consistent extreme observation), based on the
-fitted model.](check_outliers_files/figure-html/model2-1.png)
+![Influential observations plot: leverage against standardized residuals
+with Cook's distance contour lines. Only the model-inconsistent extreme
+observation is flagged as an
+outlier.](check_outliers_files/figure-html/model2-1.png)
 
 The leverage method (Cook’s distance) correctly distinguishes the true
 outlier from the model-consistent extreme observation), based on the

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.33</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -177,7 +177,7 @@ checks</em>, <em>dispersion and zero-inflation</em> as well as the Q-Q
 plot (<em>uniformity of residuals</em>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_model.html">check_model</a></span><span class="op">(</span><span class="va">model1</span>, size_dot <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="check_model_practical_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="100%" height="100%"></p>
+<p><img src="check_model_practical_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="Grid of diagnostic panels from check_model() for a Poisson mixed model, including the posterior predictive check, dispersion and zero-inflation, homogeneity of variance, collinearity and the Q-Q plot of simulated residuals." width="100%" height="100%"></p>
 <p>Note that unlike <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, which is a base R function to
 create diagnostic plots, <code><a href="../reference/check_model.html">check_model()</a></code> relies on
 <em>simulated residuals</em> for the Q-Q plot, which is more accurate
@@ -221,7 +221,7 @@ zero-inflation component:</p>
 <span>  data <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/Salamanders.html" class="external-link">Salamanders</a></span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_model.html">check_model</a></span><span class="op">(</span><span class="va">model2</span>, size_dot <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="check_model_practical_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%" height="100%"></p>
+<p><img src="check_model_practical_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="Grid of diagnostic panels from check_model() for the Poisson mixed model with a zero-inflation component. The posterior predictive check and Q-Q plot show the zero-inflation addressed, while the dispersion panel still suggests overdispersion." width="100%" height="100%"></p>
 <p>Looking at the above plots, the zero-inflation seems to be addressed
 properly (see especially <em>posterior predictive checks</em> and
 <em>uniformity of residuals</em>, the Q-Q plot). However, the
@@ -259,7 +259,7 @@ instead of using a Poisson distribution.</p>
 <span>  data <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/Salamanders.html" class="external-link">Salamanders</a></span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_model.html">check_model</a></span><span class="op">(</span><span class="va">model3</span>, size_dot <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="check_model_practical_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%" height="100%"></p>
+<p><img src="check_model_practical_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="Grid of diagnostic panels from check_model() for the zero-inflated negative binomial (nbinom1) mixed model. The dispersion and zero- inflation panel suggests that overdispersion is better addressed than before." width="100%" height="100%"></p>
 <p>Now we see that the plot showing <em>misspecified dispersion and
 zero-inflation</em> suggests that the overdispersion is better addressed
 than before. Let us check again:</p>
@@ -304,7 +304,7 @@ compare the models using <code><a href="../reference/compare_performance.html">c
 <span><span class="co">#&gt; model3 | glmmTMB | 1653.7 (&gt;.999) | 1654.8 (&gt;.999) | 1734.1 (&gt;.999) |    -1.275 |           0.032</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span><span class="op">)</span></span></code></pre></div>
-<p><img src="check_model_practical_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%" height="100%"></p>
+<p><img src="check_model_practical_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="Radar plot comparing three models on the selected fit indices, with one colored polygon per model." width="100%" height="100%"></p>
 <p>The weighted AIC and BIC range from 0 to 1, indicating better model
 fit the closer the value is to 1. The AICc is a corrected version of the
 AIC for small sample sizes. The Proper Scoring Rules range from -Inf to
@@ -408,7 +408,7 @@ might find a better distributional family for our model, and try
 <span>  data <span class="op">=</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/glmmTMB/man/Salamanders.html" class="external-link">Salamanders</a></span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_model.html">check_model</a></span><span class="op">(</span><span class="va">model4</span>, size_dot <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="check_model_practical_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%" height="100%"></p>
+<p><img src="check_model_practical_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="Grid of diagnostic panels from check_model() for the zero-inflated negative binomial (nbinom2) mixed model, with posterior predictive check, dispersion and zero-inflation, homogeneity of variance, collinearity and Q-Q plots." width="100%" height="100%"></p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="../reference/check_overdispersion.html">check_overdispersion</a></span><span class="op">(</span><span class="va">model4</span><span class="op">)</span></span>

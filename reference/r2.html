@@ -11,7 +11,7 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.33</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.36</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,6 +126,9 @@ list below:</p><ul><li><p>Logistic models: <a href="r2_tjur.html">Tjur's R2</a><
 <li><p>Generalized linear models: <a href="r2_nagelkerke.html">Nagelkerke's R2</a></p></li>
 <li><p>Multinomial Logit: <a href="r2_mcfadden.html">McFadden's R2</a></p></li>
 <li><p>Beta or ordered Beta: <a href="r2_ferrari.html">Ferrari's R2</a></p></li>
+<li><p>Dirichlet regression (package <em>DirichletReg</em>): squared correlation
+between observed and fitted proportions, averaged across categories
+(see 'Details'). The per-category values are returned as <code>R2_categories</code>.</p></li>
 <li><p>Models with zero-inflation: <a href="r2_zeroinflated.html">R2 for zero-inflated models</a></p></li>
 <li><p>Mixed models: <a href="r2_nakagawa.html">Nakagawa's R2</a></p></li>
 <li><p>Bayesian models: <a href="r2_bayes.html">R2 bayes</a></p></li>
@@ -134,10 +137,29 @@ above (like <code>nbinom1</code>, <code>compois</code>, <code>betabinomial</code
 <a href="r2_mcfadden.html">McFadden's R2</a>.</p></li>
 <li><p>R2 for models from package <em>gamlss</em> is extracted directly from the
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, if available. Else, <a href="r2_mcfadden.html">McFadden's R2</a> is returned.</p></li>
+<li><p>Quantile regression (package <em>quantreg</em>): R1 of Koenker and Machado
+(1999), returned as <code>R2</code> (see 'Details').</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For <code>lavaan</code> models, <code>R2</code> contains the point estimates from
+    <p>For <code>DirichletRegModel</code> objects, <code>r2()</code> returns the pseudo-R2 of Riera et al.
+(2025). It is the squared correlation between the observed proportions and
+the fitted (expected) proportions of each response category, averaged across
+categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+default here. Use <code>method = "pearson"</code> for the squared Pearson correlation.
+Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+because their log-likelihood is a log density and mostly positive (see
+<code><a href="r2_nagelkerke.html">r2_nagelkerke()</a></code> and <code><a href="r2_mcfadden.html">r2_mcfadden()</a></code>). Cox and Snell's R2 depends only on
+the likelihood-ratio statistic and stays defined. It is available via
+<code><a href="r2_coxsnell.html">r2_coxsnell()</a></code>.</p>
+<p>For quantile regression models (<code>rq</code> and <code>rqs</code> from package <em>quantreg</em>),
+<code>r2()</code> returns the R1 of Koenker and Machado (1999). It compares the check
+loss of the model with the check loss of the intercept-only model at the
+same quantile. The value is returned as <code>R2</code>, so that functions that use the
+<code>R2</code> column, such as <code><a href="model_performance.html">model_performance()</a></code> and <code><a href="compare_performance.html">compare_performance()</a></code>,
+find it. Its name and the printed output label it R1. <code>rqs</code> objects give one
+value per quantile.</p>
+<p>For <code>lavaan</code> models, <code>R2</code> contains the point estimates from
 <code><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavaan::lavInspect()</a></code>. The estimates are named by response. For models with
 multiple groups, <code>R2</code> is a named list with one vector per group.</p>
     </div>
@@ -146,6 +168,17 @@ multiple groups, <code>R2</code> is a named list with one vector per group.</p>
     <p>If there is no <code>r2()</code>-method defined for the given model class, <code>r2()</code> tries
 to return a "generic" r-quared value, calculated as following:
 <code>1-sum((y-y_hat)^2)/sum((y-y_bar)^2)</code></p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Koenker, R., and Machado, J. A. F. (1999). Goodness of fit and related
+inference processes for quantile regression. Journal of the American
+Statistical Association, 94(448), 1296-1310.
+<a href="https://doi.org/10.1080/01621459.1999.10473882" class="external-link">doi:10.1080/01621459.1999.10473882</a></p>
+<p>Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+niche conservatism in non-native plants is largely dependent on their
+climatic niche breadth in the native range. Journal of Ecology.
+<a href="https://doi.org/10.1111/1365-2745.70092" class="external-link">doi:10.1111/1365-2745.70092</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

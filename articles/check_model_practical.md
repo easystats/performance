@@ -96,7 +96,11 @@ residuals*).
 \
 [`check_model`](https://easystats.github.io/performance/reference/check_model.md)`(``model1``, size_dot ``=`` ``1.2``)`
 
-![](check_model_practical_files/figure-html/unnamed-chunk-4-1.png)
+![Grid of diagnostic panels from check_model() for a Poisson mixed
+model, including the posterior predictive check, dispersion and
+zero-inflation, homogeneity of variance, collinearity and the Q-Q plot
+of simulated
+residuals.](check_model_practical_files/figure-html/unnamed-chunk-4-1.png)
 
 Note that unlike
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html), which is a
@@ -150,7 +154,11 @@ zero-inflation component:
 `)`\
 [`check_model`](https://easystats.github.io/performance/reference/check_model.md)`(``model2``, size_dot ``=`` ``1.2``)`
 
-![](check_model_practical_files/figure-html/unnamed-chunk-6-1.png)
+![Grid of diagnostic panels from check_model() for the Poisson mixed
+model with a zero-inflation component. The posterior predictive check
+and Q-Q plot show the zero-inflation addressed, while the dispersion
+panel still suggests
+overdispersion.](check_model_practical_files/figure-html/unnamed-chunk-6-1.png)
 
 Looking at the above plots, the zero-inflation seems to be addressed
 properly (see especially *posterior predictive checks* and *uniformity
@@ -194,7 +202,10 @@ instead of using a Poisson distribution.
 `)`\
 [`check_model`](https://easystats.github.io/performance/reference/check_model.md)`(``model3``, size_dot ``=`` ``1.2``)`
 
-![](check_model_practical_files/figure-html/unnamed-chunk-8-1.png)
+![Grid of diagnostic panels from check_model() for the zero-inflated
+negative binomial (nbinom1) mixed model. The dispersion and zero-
+inflation panel suggests that overdispersion is better addressed than
+before.](check_model_practical_files/figure-html/unnamed-chunk-8-1.png)
 
 Now we see that the plot showing *misspecified dispersion and
 zero-inflation* suggests that the overdispersion is better addressed
@@ -243,7 +254,9 @@ and [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``result``)`
 
-![](check_model_practical_files/figure-html/unnamed-chunk-10-1.png)
+![Radar plot comparing three models on the selected fit indices, with
+one colored polygon per
+model.](check_model_practical_files/figure-html/unnamed-chunk-10-1.png)
 
 The weighted AIC and BIC range from 0 to 1, indicating better model fit
 the closer the value is to 1. The AICc is a corrected version of the AIC
@@ -363,7 +376,11 @@ better distributional family for our model, and try `nbinom2` now.
 `)`\
 [`check_model`](https://easystats.github.io/performance/reference/check_model.md)`(``model4``, size_dot ``=`` ``1.2``)`
 
-![](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
+![Grid of diagnostic panels from check_model() for the zero-inflated
+negative binomial (nbinom2) mixed model, with posterior predictive
+check, dispersion and zero-inflation, homogeneity of variance,
+collinearity and Q-Q
+plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 
 \
 \

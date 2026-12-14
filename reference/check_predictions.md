@@ -69,6 +69,7 @@ check_predictions(
   considered in the simulated data. If `NULL` (default), condition on
   all random effects. If `NA` or `~0`, condition on no random effects.
   See [`simulate()`](https://rdrr.io/r/stats/simulate.html) in **lme4**.
+  For `lme` models (**nlme**), only `NULL`, `NA` and `~0` are supported.
 
 - bandwidth:
 
@@ -124,11 +125,20 @@ lists the names of the responses.
 
 Every model object that has a
 [`simulate()`](https://rdrr.io/r/stats/simulate.html)-method should work
-with `check_predictions()`. On R 3.6.0 and higher, if **bayesplot** (or
-a package that imports **bayesplot** such as **rstanarm** or **brms**)
-is loaded,
+with `check_predictions()`. For models of class `nls`, which have no
+[`simulate()`](https://rdrr.io/r/stats/simulate.html) method, responses
+are drawn from a normal distribution with the fitted values as mean and
+the residual standard deviation as standard deviation. These draws do
+not include the uncertainty of the parameter estimates. On R 3.6.0 and
+higher, if **bayesplot** (or a package that imports **bayesplot** such
+as **rstanarm** or **brms**) is loaded,
 [`pp_check()`](https://mc-stan.org/bayesplot/reference/pp_check.html) is
 also available as an alias for `check_predictions()`.
+
+Models of class `multinom` (**nnet**) and `bracl` (**brglm2**) have no
+[`simulate()`](https://rdrr.io/r/stats/simulate.html)-method. For these
+models, one category per observation is drawn from the fitted class
+probabilities.
 
 If `check_predictions()` doesn't work as expected, try setting
 `verbose = TRUE` to get hints about possible problems.

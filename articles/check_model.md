@@ -76,7 +76,10 @@ appropriate diagnostic plots for the model under investigation.
 [`library`](https://rdrr.io/r/base/library.html)`(`[`performance`](https://easystats.github.io/performance/)`)`\
 [`check_model`](https://easystats.github.io/performance/reference/check_model.md)`(``m1``)`
 
-![](check_model_files/figure-html/unnamed-chunk-4-1.png)
+![Grid of six diagnostic panels from check_model() for a linear model:
+posterior predictive check, linearity, homogeneity of variance,
+influential observations, collinearity and normality of
+residuals.](check_model_files/figure-html/unnamed-chunk-4-1.png)
 
 Now let’s take a closer look for each plot. To do so, we ask
 [`check_model()`](https://easystats.github.io/performance/reference/check_model.md)
@@ -101,7 +104,10 @@ family) fits well to the data (*Gelman and Hill, 2007, p. 158*).
 `# posterior predicive checks`\
 `diagnostic_plots``[[``1``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-6-1.png)
+![Posterior predictive check: density curves of data simulated from the
+model (blue) and of the observed response (green) for the model of
+Sepal.Width. The curves agree
+well.](check_model_files/figure-html/unnamed-chunk-6-1.png)
 
 The blue lines are simulated data based on the model, if the model were
 true and distributional assumptions met. The green line represents the
@@ -122,7 +128,10 @@ assumption of a linear model.
 `out`` ``<-`` `[`check_predictions`](https://easystats.github.io/performance/reference/check_predictions.md)`(``m2``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``out``)`
 
-![](check_model_files/figure-html/unnamed-chunk-7-1.png)
+![Posterior predictive check for a linear model of a Poisson-distributed
+outcome. The observed data density (green) visibly deviates from the
+model-simulated densities
+(blue).](check_model_files/figure-html/unnamed-chunk-7-1.png)
 
 As you can see, the green line in this plot deviates visibly from the
 blue lines. This may indicate that our linear model is not appropriate,
@@ -161,7 +170,9 @@ bars).
 `out`` ``<-`` `[`check_predictions`](https://easystats.github.io/performance/reference/check_predictions.md)`(``m3``)`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``out``, type ``=`` ``"discrete_both"``)`
 
-![](check_model_files/figure-html/unnamed-chunk-8-1.png)
+![Posterior predictive check for a Poisson model, drawn with dots for
+the observed counts and error bars for the model-simulated
+counts.](check_model_files/figure-html/unnamed-chunk-8-1.png)
 
 ### Linearity
 
@@ -175,7 +186,10 @@ seems to be ok.
 `# linearity`\
 `diagnostic_plots``[[``2``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-9-1.png)
+![Linearity plot of residuals against fitted values with a green
+reference line. A straight and horizontal line indicates that the model
+specification is
+appropriate.](check_model_files/figure-html/unnamed-chunk-9-1.png)
 
 Now to a different example, where we simulate data with a quadratic
 relationship of one of the predictors and the outcome.
@@ -194,7 +208,9 @@ relationship of one of the predictors and the outcome.
 `# linearity plot`\
 `out``[[``2``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-10-1.png)
+![Linearity plot of residuals against fitted values for a model that
+omits the quadratic term. The green reference line is
+U-shaped.](check_model_files/figure-html/unnamed-chunk-10-1.png)
 
 #### How to fix this?
 
@@ -212,7 +228,9 @@ linearity assumptions are not met.
 `# linearity plot`\
 `out``[[``2``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-11-1.png)
+![Linearity plot of residuals against fitted values for the model that
+includes the quadratic term of
+x.](check_model_files/figure-html/unnamed-chunk-11-1.png)
 
 **Some caution is needed** when interpreting these plots. Although these
 plots are helpful to check model assumptions, they do not necessarily
@@ -247,7 +265,10 @@ heteroscedasticity.
 `  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
 `  `[`geom_smooth`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)`(``method ``=`` ``"lm"``, se ``=`` ``FALSE``)`
 
-![](check_model_files/figure-html/unnamed-chunk-12-1.png)
+![Scatter plot of residuals against fitted values of the linear model,
+colored by whether the residual is positive or negative, with one
+straight trend line per
+color.](check_model_files/figure-html/unnamed-chunk-12-1.png)
 
 For our example model, we see that our model indeed violates the
 assumption of homoscedasticity.
@@ -266,7 +287,10 @@ the model suffers from heteroscedasticity.
 `# homoscedasticiy - homogeneity of variance`\
 `diagnostic_plots``[[``3``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-13-1.png)
+![Homogeneity of variance plot: square root of the absolute standardized
+residuals against fitted values, with a green reference line. A flat
+horizontal line indicates constant
+variance.](check_model_files/figure-html/unnamed-chunk-13-1.png)
 
 #### How to fix this?
 
@@ -304,7 +328,10 @@ considered an influential observation.
 `# influential observations - outliers`\
 `diagnostic_plots``[[``4``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-14-1.png)
+![Influential observations plot: leverage against standardized residuals
+with dashed contour lines for Cook's distance. Points outside the
+contours are influential
+observations.](check_model_files/figure-html/unnamed-chunk-14-1.png)
 
 In our example, everything looks well.
 
@@ -346,7 +373,10 @@ actually strongly related to the outcome (*McElreath 2020, chapter
 `# multicollinearity`\
 `diagnostic_plots``[[``5``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-15-1.png)
+![Collinearity plot showing the variance inflation factor of each
+predictor on a log scale, with colored bands for low, moderate and high
+collinearity. All predictors have high
+values.](check_model_files/figure-html/unnamed-chunk-15-1.png)
 
 The variance inflation factor (VIF) indicates the magnitude of
 multicollinearity of model terms. Common thresholds suggest that VIF
@@ -423,7 +453,9 @@ inaccurate.
 `# normally distributed residuals`\
 `diagnostic_plots``[[``6``]``]`
 
-![](check_model_files/figure-html/unnamed-chunk-16-1.png)
+![Q-Q plot of the residuals against theoretical quantiles with a green
+reference line. Most points follow the line, with some deviation at the
+tails.](check_model_files/figure-html/unnamed-chunk-16-1.png)
 
 In our example, we see that most data points are ok, except some
 observations at the tails. Whether any action is needed to fix this or

@@ -144,7 +144,7 @@ model <- suppressWarnings(brms::brm(
 r2_bayes(model)
 #> # Bayesian R2 with Compatibility Interval
 #> 
-#>   Conditional R2: 0.816 (95% CI [0.705, 0.895])
+#>   Conditional R2: 0.815 (95% CI [0.709, 0.897])
 
 model <- suppressWarnings(brms::brm(
   Petal.Length ~ Petal.Width + (1 | Species),
@@ -155,7 +155,7 @@ model <- suppressWarnings(brms::brm(
 r2_bayes(model)
 #> # Bayesian R2 with Compatibility Interval
 #> 
-#>   Conditional R2: 0.954 (95% CI [0.942, 0.964])
-#>      Marginal R2: 0.817 (95% CI [0.704, 0.896])
+#>   Conditional R2: 0.954 (95% CI [0.942, 0.963])
+#>      Marginal R2: 0.815 (95% CI [0.708, 0.901])
 # }
 ```

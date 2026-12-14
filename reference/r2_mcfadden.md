@@ -12,7 +12,8 @@ r2_mcfadden(model, ...)
 
 - model:
 
-  Generalized linear or multinomial logit (`mlogit`) model.
+  Generalized linear, multinomial logit (`mlogit`), or Dirichlet
+  regression (`DirichletRegModel`) model.
 
 - ...:
 
