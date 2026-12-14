@@ -130,7 +130,10 @@ model_performance.stanreg <- function(model, metrics = "all", verbose = TRUE, ..
   attri_r2 <- list()
   if ("R2" %in% metrics) {
     r2 <- r2_bayes(model, verbose = verbose)
-    if (!is.null(r2)) {
+    if (inherits(r2, "r2_bayes_mv")) {
+      # one R2 per response, matched by name to `out$Response`
+      out <- append(out, .r2_bayes_mv_columns(r2, out$Response))
+    } else if (!is.null(r2)) {
       # save attributes
       attri_r2$SE$R2_Bayes <- attributes(r2)$SE$R2_Bayes
       attri_r2$CI$R2_Bayes <- attributes(r2)$CI$R2_Bayes
@@ -293,7 +296,79 @@ model_performance.BFBayesFactor <- function(
 }
 
 
+#' @export
+model_performance.ulam <- function(model, metrics = "all", verbose = TRUE, ...) {
+  all_metrics <- c("LOOIC", "WAIC")
+  if (all(metrics %in% c("all", "common"))) {
+    metrics <- all_metrics
+  }
+  metrics <- toupper(.check_bad_metrics(metrics, all_metrics, verbose))
+
+  insight::check_if_installed("loo")
+  log_lik <- .ulam_log_lik(model)
+  if (is.null(log_lik)) {
+    if (verbose) {
+      insight::format_warning(
+        "`model_performance()` needs the pointwise log-likelihood of the model.",
+        "Fit the model with `rethinking::ulam(..., log_lik = TRUE)`."
+      )
+    }
+    return(NULL)
+  }
+
+  out <- list()
+  attri <- list()
+
+  # LOOIC ------------------
+  if ("LOOIC" %in% metrics) {
+    res_loo <- suppressWarnings(
+      loo::loo(log_lik, r_eff = loo::relative_eff(exp(log_lik)))
+    )
+    loo_df <- res_loo$estimates
+    out$ELPD <- loo_df["elpd_loo", "Estimate"]
+    out$ELPD_SE <- loo_df["elpd_loo", "SE"]
+    out$LOOIC <- loo_df["looic", "Estimate"]
+    out$LOOIC_SE <- loo_df["looic", "SE"]
+    attri$loo <- res_loo[c("pointwise", "diagnostics")]
+  }
+
+  # WAIC ------------------
+  if ("WAIC" %in% metrics) {
+    out$WAIC <- suppressWarnings(loo::waic(log_lik))$estimates["waic", "Estimate"]
+  }
+
+  out <- as.data.frame(out)
+  attributes(out) <- c(attributes(out), attri)
+  class(out) <- c("performance_model", class(out))
+  out
+}
+
+
 # helper -------------------
+
+# pointwise log-likelihood of a model from `rethinking::ulam(log_lik = TRUE)`,
+# as an array of iterations x chains x observations
+.ulam_log_lik <- function(model) {
+  # cmdstanr fits are stored in "cstanfit", rstan fits in "stanfit"
+  fit <- attr(model, "cstanfit")
+  if (is.null(fit)) {
+    fit <- attr(model, "stanfit")
+  }
+  if (inherits(fit, "CmdStanFit")) {
+    if (!"log_lik" %in% fit$metadata()$stan_variables) {
+      return(NULL)
+    }
+    out <- unclass(fit$draws("log_lik"))
+  } else if (inherits(fit, "stanfit")) {
+    if (!"log_lik" %in% fit@model_pars) {
+      return(NULL)
+    }
+    out <- loo::extract_log_lik(fit, merge_chains = FALSE)
+  } else {
+    return(NULL)
+  }
+  out
+}
 
 .get_sigma_bfbayesfactor <- function(
   model,
@@ -353,4 +428,22 @@ model_performance.BFBayesFactor <- function(
     bayestestR::weighted_posteriors,
     c(params, list(missing = 0, prior_odds = posterior_odds))
   )[[1]]
+}
+
+
+# helper ------------------
+
+# r2_bayes() names the values of multivariate models "<response>.R2_Bayes"
+# and, for mixed models, "<response>.R2_Bayes_marginal"
+.r2_bayes_mv_columns <- function(r2, responses) {
+  r2 <- unclass(r2)
+  types <- intersect(
+    c("R2_Bayes", "R2_Bayes_marginal"),
+    sub("^.*[.]", "", names(r2))
+  )
+  out <- lapply(types, function(type) {
+    unname(r2[paste0(responses, ".", type)])
+  })
+  names(out) <- gsub("_Bayes", "", types, fixed = TRUE)
+  out
 }
