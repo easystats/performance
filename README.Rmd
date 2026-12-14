@@ -77,6 +77,11 @@ There is a nice introduction into the package on [youtube](https://www.youtube.c
 ## The *performance* workflow
 
 ```{r workflow, echo=FALSE, out.width="75%"}
+#| fig.alt: >-
+#|   Workflow diagram titled Using the performance R package. Two models each
+#|   pass through check_model() and model_performance(). Their results feed
+#|   compare_performance(), a table of AIC, BIC and R2, and then
+#|   test_performance().
 knitr::include_graphics("man/figures/figure_workflow.png")
 ```
 
@@ -252,6 +257,10 @@ check_heteroscedasticity(model)
 get a comprehensive check, use `check_model()`.
 
 ```{r, fig.height=12, fig.width=10, out.width="80%"}
+#| fig.alt: >-
+#|   Grid of six diagnostic panels from check_model() for a linear model:
+#|   posterior predictive check, linearity, homogeneity of variance,
+#|   influential observations, collinearity and normality of residuals.
 # defining a model
 model <- lm(mpg ~ wt + am + gear + vs * cyl, data = mtcars)
 
@@ -315,6 +324,10 @@ Finally, we provide convenient visualisation (the `see` package must be
 installed).
 
 ```{r}
+#| fig.alt: >-
+#|   Radar plot comparing three models on the indices from
+#|   compare_performance(), with one colored polygon per model and the
+#|   rescaled indices on the axes.
 plot(compare_performance(m1, m2, m4, rank = TRUE, verbose = FALSE))
 ```
 

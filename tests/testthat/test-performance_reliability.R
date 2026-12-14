@@ -68,30 +68,3 @@ test_that("performance_reliability - Bayesian", {
 
 ## FIXME: doesn't work yet for Bayesian models
 
-# test_that("performance_reliability - Bayesian", {
-#   skip_if_not_installed("curl")
-#   skip_if_offline()
-#   skip_if_not_installed("httr2")
-#   skip_if_not_installed("brms")
-
-#   # m <- rstanarm::stan_lmer(
-#   #   Sepal.Width ~ Petal.Width + (Petal.Width | Group),
-#   #   data = d,
-#   #   refresh = 0
-#   # )
-#   # m <- brms::brm(
-#   #   Sepal.Width ~ Petal.Width + (Petal.Width | Group),
-#   #   data = d,
-#   #   refresh = 0,
-#   #   backend="cmdstanr"
-#   # )
-#   m <- insight::download_model("brms_mixed_10")
-#   skip_if(is.null(m))
-#   out <- performance_reliability(m)
-#   expect_identical(dim(out), c(2L, 5L))
-
-#   m <- insight::download_model("brms_sigma_3")
-#   skip_if(is.null(m))
-#   out <- performance_reliability(m)
-#   expect_identical(dim(out), c(4L, 6L))
-# })
