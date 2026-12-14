@@ -205,7 +205,10 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
   p_zero <- stats::predict(m1, type = "zero")
   mu <- stats::predict(m1, type = "count")
-  expect_identical(out$predicted.zeros, round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu))))
+  expect_identical(
+    out$predicted.zeros,
+    round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu)))
+  )
 
   out <- check_zeroinflation(m2)
   p_zero <- stats::predict(m2, type = "zero")

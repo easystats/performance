@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.33
+Version: 0.20.0.36
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -147,7 +147,9 @@ Suggests:
     ordinal,
     parallel,
     parameters (>= 0.28.0),
+    parsnip,
     patchwork,
+    posterior,
     pscl,
     psych,
     psychTools,
