@@ -13,11 +13,10 @@
 #'   leave-one-out (`"loo"`). If `data` is supplied, this argument is ignored.
 #' @param metrics Can be `"all"`, `"common"` or a character vector of metrics to
 #'   be computed (some of `"MSE"`, `"RMSE"`, `"R2"`, `"Deviance"`). `"common"`
-#'   will compute R2 and RMSE. `"Deviance"` is the mean deviance of the
-#'   held-out observations. It is available for `glm` models, which also
-#'   support `"MSE"` and `"RMSE"` on the response scale. For `glm` models,
-#'   `"all"` returns `"MSE"`, `"RMSE"`, and `"Deviance"`, and `"R2"` is not
-#'   available.
+#'   computes R2 and RMSE. `"Deviance"` is the mean deviance of held-out
+#'   observations and is available for `glm` models. For non-Gaussian `glm`
+#'   models, `"all"` returns MSE, RMSE and deviance, and `"common"` returns
+#'   RMSE and deviance. MSE and RMSE are computed on the response scale.
 #' @param prop If `method = "holdout"`, what proportion of the sample to hold
 #'   out as the test sample?
 #' @param k If `method = "k_fold"`, the number of folds to use.
@@ -53,37 +52,7 @@ performance_cv <- function(
   # 1. Parse and standardize requested metrics
   is_glm <- inherits(model, "glm")
   is_nongaussian <- is_glm && !.is_gaussian_family(model)
-  # glm models with non-Gaussian families have no R2 on the response scale
-  supported <- if (is_nongaussian) {
-    c("MSE", "RMSE", "Deviance")
-  } else if (is_glm) {
-    c("MSE", "RMSE", "R2", "Deviance")
-  } else {
-    c("MSE", "RMSE", "R2")
-  }
-  if (all(metrics == "all")) {
-    metrics <- setdiff(supported, if (!is_nongaussian && is_glm) "Deviance")
-  } else if (all(metrics == "common")) {
-    metrics <- intersect(c("RMSE", "R2"), supported)
-    if (is_nongaussian) metrics <- c(metrics, "Deviance")
-  } else {
-    metrics <- supported[match(tolower(metrics), tolower(supported))] |>
-      stats::setNames(metrics)
-  }
-
-  # Warn user about requested metrics that aren't implemented yet
-  missing_metrics <- names(metrics)[is.na(metrics)]
-  metrics <- unname(metrics)
-  if (length(missing_metrics)) {
-    insight::format_error(
-      paste0(
-        "Metric",
-        ifelse(length(missing_metrics) > 1, "s '", " '"),
-        paste0(missing_metrics, collapse = "', '"),
-        "' not yet supported."
-      )
-    )
-  }
+  metrics <- .performance_cv_metrics(metrics, is_glm, is_nongaussian)
 
   # 2. Validate cross-validation method (ignored if external data is provided)
   if (is.null(data)) {
@@ -149,7 +118,7 @@ performance_cv <- function(
     test_resd <- test_resp - test_pred
 
     # Branch C: Leave-One-Out (LOO) shortcut for least-squares models
-  } else if (method == "loo" && .loo_hat_shortcut_is_exact(model)) {
+  } else if (method == "loo" && !use_deviance && .loo_hat_shortcut_is_exact(model)) {
     # Shortcut for exact LOO MSE using hat values (leverage), avoiding the
     # need to refit the model N times. Exact only when the fit is a linear
     # smoother whose hat matrix does not depend on y (see helper below).
@@ -191,13 +160,12 @@ performance_cv <- function(
     })
 
     # Extract predictions and actual responses for each fold
-    test_pred <- mapply(
+    test_pred <- Map(
       function(.x, .y) {
         insight::get_predicted(.y, ci = NULL, data = model_data[.x$test, ])
       },
       cv_folds,
-      models_upd,
-      SIMPLIFY = FALSE
+      models_upd
     )
     test_resp <- lapply(cv_folds, function(.x) {
       as.data.frame(model_data[.x$test, ])[[resp.name]]
@@ -225,13 +193,12 @@ performance_cv <- function(
       }
     } else {
       # Calculate metrics *within* each fold, then average the results
-      test_resd <- mapply(
+      test_resd <- Map(
         function(.x, .y) {
           .x - .y
         },
         test_resp,
-        test_pred,
-        SIMPLIFY = FALSE
+        test_pred
       )
 
       MSEs <- sapply(test_resd, function(x) mean(x^2, na.rm = TRUE))
@@ -271,6 +238,42 @@ performance_cv <- function(
 
   class(out) <- c("performance_cv", "data.frame")
   out
+}
+
+.performance_cv_metrics <- function(metrics, is_glm, is_nongaussian) {
+  # glm models with non-Gaussian families have no R2 on the response scale
+  supported <- if (is_nongaussian) {
+    c("MSE", "RMSE", "Deviance")
+  } else if (is_glm) {
+    c("MSE", "RMSE", "R2", "Deviance")
+  } else {
+    c("MSE", "RMSE", "R2")
+  }
+  if (all(metrics == "all")) {
+    metrics <- setdiff(supported, if (!is_nongaussian && is_glm) "Deviance")
+  } else if (all(metrics == "common")) {
+    metrics <- intersect(c("RMSE", "R2"), supported)
+    if (is_nongaussian) metrics <- c(metrics, "Deviance")
+  } else {
+    matches <- match(tolower(metrics), tolower(supported))
+    metrics <- stats::setNames(supported[matches], metrics)
+  }
+
+  # Warn user about requested metrics that aren't implemented yet
+  missing_metrics <- names(metrics)[is.na(metrics)]
+  metrics <- unname(metrics)
+  if (length(missing_metrics)) {
+    insight::format_error(
+      paste0(
+        "Metric",
+        ifelse(length(missing_metrics) > 1, "s '", " '"),
+        paste(missing_metrics, collapse = "', '"),
+        "' not yet supported."
+      )
+    )
+  }
+
+  metrics
 }
 
 .is_gaussian_family <- function(model) {

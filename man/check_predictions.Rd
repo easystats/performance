@@ -40,7 +40,8 @@ be inside the range of the related minimum and maximum values of \code{yrep}.}
 \item{re_formula}{Formula containing group-level effects (random effects) to
 be considered in the simulated data. If \code{NULL} (default), condition
 on all random effects. If \code{NA} or \code{~0}, condition on no random
-effects. See \code{simulate()} in \strong{lme4}.}
+effects. See \code{simulate()} in \strong{lme4}. For \code{lme} models (\strong{nlme}), only
+\code{NULL}, \code{NA} and \code{~0} are supported.}
 
 \item{bandwidth}{A character string indicating the smoothing bandwidth to
 be used. Unlike \code{stats::density()}, which used \code{"nrd0"} as default, the
@@ -97,9 +98,16 @@ lists the names of the responses.
 }
 \note{
 Every model object that has a \code{simulate()}-method should work with
-\code{check_predictions()}. On R 3.6.0 and higher, if \strong{bayesplot} (or a
+\code{check_predictions()}. For models of class \code{nls}, which have no \code{simulate()}
+method, responses are drawn from a normal distribution with the fitted values
+as mean and the residual standard deviation as standard deviation. These
+draws do not include the uncertainty of the parameter estimates. On R 3.6.0 and higher, if \strong{bayesplot} (or a
 package that imports \strong{bayesplot} such as \strong{rstanarm} or \strong{brms})
 is loaded, \code{pp_check()} is also available as an alias for \code{check_predictions()}.
+
+Models of class \code{multinom} (\strong{nnet}) and \code{bracl} (\strong{brglm2}) have no
+\code{simulate()}-method. For these models, one category per observation is drawn
+from the fitted class probabilities.
 
 If \code{check_predictions()} doesn't work as expected, try setting \code{verbose = TRUE}
 to get hints about possible problems.

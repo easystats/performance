@@ -51,6 +51,12 @@ test_that("performance_cv, loo shortcut matches refitting for least squares", {
     loo_refit(m_glm),
     tolerance = 1e-8
   )
+
+  expect_equal(
+    performance_cv(m_glm, method = "loo", metrics = "Deviance")$Deviance,
+    loo_refit(m_glm),
+    tolerance = 1e-8
+  )
 })
 
 test_that("performance_cv, loo refits mixed models instead of using hat values", {
