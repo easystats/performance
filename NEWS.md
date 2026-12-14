@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `compare_performance()` orders columns with
+  `insight::standardize_column_order()`. This needs a version of *insight* that
+  has the method for `compare_performance` objects (#502).
+
 * New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
   model is below tolerance thresholds (equivalence test) (#614).
 
