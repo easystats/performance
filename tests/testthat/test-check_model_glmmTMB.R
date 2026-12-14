@@ -224,6 +224,6 @@ test_that("check_model, glmmTMB outlier panel is skipped when the threshold fail
 
 test_that("check_model, glmmTMB nbinom1 overdispersion data use V = mu (1 + phi)", {
   m <- glmmTMB::glmmTMB(count ~ mined + (1 | site), family = glmmTMB::nbinom1, data = Salamanders)
-  out <- .model_diagnostic_overdispersion(m)
+  out <- .model_diagnostic_overdispersion(m, residual_type = "normal")
   expect_equal(out$V, out$Predicted * (1 + stats::sigma(m)), tolerance = 1e-10)
 })

@@ -34,7 +34,7 @@ test_that("check_autocorrelation respects the order of observations and maximum_
 test_that("autocorrelogram lag counts observation steps in time series", {
   residuals <- stats::ts(datasets::lh, frequency = 4)
   acf_data <- .residual_acf(residuals, maximum_lag = 3)
-  expected <- stats::acf(residuals, maximum_lag = 3, plot = FALSE)
+  expected <- stats::acf(residuals, lag.max = 3, plot = FALSE)
 
   expect_equal(acf_data$Lag, 1:3)
   expect_equal(acf_data$ACF, as.vector(expected$acf)[-1])
