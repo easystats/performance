@@ -2,6 +2,11 @@
 
 ## Changes
 
+* The QQ data of `check_model()` have an `Index` column with the position of 
+  the observation of each residual in the model data, and the row names are the 
+  observation names of the residuals. Before, the row names came from the 
+  sorted fitted values (#849).
+
 * `check_autocorrelation()` stores the residual autocorrelation function in the
   `acf` attribute and gains a `maximum_lag` argument. `plot()` draws the residual
   autocorrelogram with the *see* package (#274).
