@@ -139,6 +139,21 @@ test_that("`check_model()` works for quantreg", {
   expect_s3_class(x, "check_model")
 })
 
+test_that("`check_model()` keeps checks that do not use model residuals", {
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+  set.seed(1)
+  d <- data.frame(x = rnorm(100))
+  d$y <- rpois(100, exp(0.5 + 0.3 * d$x))
+  m <- glm(y ~ x, data = d, family = poisson())
+  out <- check_model(
+    m,
+    check = c("pp_check", "overdispersion", "qq"),
+    residual_type = "simulated",
+    verbose = FALSE
+  )
+  expect_true(all(c("PP_CHECK", "OVERDISPERSION", "QQ") %in% names(out)))
+})
+
 test_that("`check_model()` includes random-effects QQ for split random terms", {
   skip_if_not_installed("lme4")
   data(sleepstudy, package = "lme4")
@@ -187,7 +202,7 @@ test_that("`check_model()` does not warn about simulated residuals without QQ pl
 
 test_that("`check_model()` uses model residuals when the default simulation fails", {
   skip_if_not_installed("mgcv")
-  skip_if_not_installed("DHARMa")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   local_mocked_bindings(simulate_residuals = function(...) {
     stop("Simulation unavailable", call. = FALSE)
   })

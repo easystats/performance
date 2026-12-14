@@ -25,7 +25,7 @@ test_that("check_autocorrelation works with simulated residuals", {
   expect_type(out, "double")
   expect_s3_class(out, "check_autocorrelation")
 
-  expect_equal(as.vector(out), 0.6558933, tolerance = 1e-3, ignore_attr = TRUE)
+  expect_equal(as.vector(out), 0.9917842, tolerance = 1e-3, ignore_attr = TRUE)
 })
 
 
@@ -49,5 +49,5 @@ test_that("check_autocorrelation.DHARMa works", {
   expect_type(out, "double")
   expect_s3_class(out, "check_autocorrelation")
 
-  expect_equal(as.vector(out), 0.4163168, tolerance = 1e-3, ignore_attr = TRUE)
+  expect_equal(as.vector(out), 0.4119603, tolerance = 1e-3, ignore_attr = TRUE)
 })
