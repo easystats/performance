@@ -108,6 +108,12 @@
 
 ## Bug fixes
 
+* The overdispersion panel of `check_model()` and `plot()` for
+  `check_overdispersion()` use the mean squared simulated residual of each
+  observation as reference when the test uses simulated residuals. The
+  reference now includes the random effects of mixed models, so that the plot
+  agrees with the test (#464).
+
 * `check_zeroinflation()` uses the negative binomial distribution to predict
   zeros for negative binomial models from *fixest* and *glmx*. It used the
   Poisson distribution before, which underestimates the expected zeros and
