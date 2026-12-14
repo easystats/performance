@@ -6,8 +6,15 @@
   makes the `"zscore"`, `"zscore_robust"`, `"iqr"`, `"ci"`, `"eti"` and `"hdi"`
   methods 5 to 30 times faster on data frames with many rows.
 
+* `check_model()` supports `lavaan` models. It reports Mardia's tests of
+  multivariate normality, multivariate outliers (Mahalanobis distance), and
+  standardized residual covariances (#128).
+
 * `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
   mean deviance of the held-out observations (#413).
+
+* `check_predictions()` and `check_model()` work for *sdmTMB* models, and
+  `check_overdispersion()` supports them using simulated residuals (#800).
 
 * `compare_performance()` orders columns with
   `insight::standardize_column_order()`. This needs a version of *insight* that
