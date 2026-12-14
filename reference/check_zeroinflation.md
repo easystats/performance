@@ -61,11 +61,13 @@ component, or hurdle models, the results from `check_zeroinflation()`
 are based on
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md),
 i.e. `check_zeroinflation(simulate_residuals(model))` is internally
-called if necessary.
-[`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
-does not support `zeroinfl` and `hurdle` models (package **pscl**). For
-these models, the predicted number of zeros is the sum of the predicted
-probabilities of a zero count, and no p-value is computed.
+called if necessary. The current DHARMa simulation path excludes
+`zeroinfl` and `hurdle` models (package **pscl**) and models from
+**fixest** and **glmx**. For these models, the predicted number of zeros
+is the sum of the predicted probabilities of a zero count, and no
+p-value is computed. For negative binomial models from **fixest** and
+**glmx**, these probabilities come from the negative binomial
+distribution with the estimated dispersion parameter `theta`.
 
 ## Tests based on simulated residuals
 

@@ -116,10 +116,13 @@ negative binomial or zero-inflated models.</p>
 <p>In case of negative binomial models, models with zero-inflation component,
 or hurdle models, the results from <code>check_zeroinflation()</code> are based on
 <code><a href="simulate_residuals.html">simulate_residuals()</a></code>, i.e. <code>check_zeroinflation(simulate_residuals(model))</code>
-is internally called if necessary. <code><a href="simulate_residuals.html">simulate_residuals()</a></code> does not support
-<code>zeroinfl</code> and <code>hurdle</code> models (package <strong>pscl</strong>). For these models, the
-predicted number of zeros is the sum of the predicted probabilities of a zero
-count, and no p-value is computed.</p>
+is internally called if necessary. The current DHARMa simulation path
+excludes <code>zeroinfl</code> and <code>hurdle</code> models (package <strong>pscl</strong>) and models from
+<strong>fixest</strong> and <strong>glmx</strong>. For these models, the predicted number of zeros is
+the sum of the predicted probabilities of a zero count, and no p-value is
+computed. For negative binomial models from <strong>fixest</strong> and <strong>glmx</strong>, these
+probabilities come from the negative binomial distribution with the
+estimated dispersion parameter <code>theta</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="tests-based-on-simulated-residuals">Tests based on simulated residuals<a class="anchor" aria-label="anchor" href="#tests-based-on-simulated-residuals"></a></h2>
