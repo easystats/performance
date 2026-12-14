@@ -181,3 +181,50 @@ test_that("icc, glmmTMB 1.1.9+", {
     tolerance = 1e-4
   )
 })
+
+test_that("variance_decomposition() works per response for multivariate brms models", {
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  m <- insight::download_model("brms_mv_2")
+  skip_if(is.null(m))
+  set.seed(123)
+  out <- variance_decomposition(m)
+  expect_s3_class(out, "icc_decomposed_list")
+  expect_named(out, c("mpg", "wt"))
+  expect_output(print(out), "Response: mpg")
+  for (r in names(out)) {
+    # posterior predictive variances computed by hand for one response
+    set.seed(123)
+    ppd <- brms::posterior_predict(m, resp = r, summary = FALSE)
+    ppd0 <- brms::posterior_predict(m, resp = r, re_formula = NA, summary = FALSE)
+    v_total <- stats::median(apply(ppd, 1, stats::var))
+    v_fixed <- stats::median(apply(ppd0, 1, stats::var))
+    expect_s3_class(out[[r]], "icc_decomposed")
+    # variances are positive, covariances between responses are not included
+    expect_gt(attr(out[[r]], "var_total"), 0)
+    expect_gt(attr(out[[r]], "var_rand_intercept"), 0)
+    expect_equal(attr(out[[r]], "var_total"), v_total, tolerance = 0.1)
+    expect_equal(attr(out[[r]], "var_rand_intercept"), v_fixed, tolerance = 0.1)
+  }
+  # the scale of the two responses differs (mpg vs. wt)
+  expect_gt(attr(out$mpg, "var_total"), 10 * attr(out$wt, "var_total"))
+})
+
+test_that("variance_decomposition() for multivariate brms has plausible scale per response", {
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  m <- insight::download_model("brms_mv_2")
+  skip_if(is.null(m))
+  set.seed(1)
+  out <- variance_decomposition(m)
+  # the observed response variance bounds the predictive variance
+  d <- insight::get_data(m)
+  expect_lt(attr(out$mpg, "var_total"), 3 * stats::var(d$mpg))
+  expect_gt(attr(out$mpg, "var_total"), 0.3 * stats::var(d$mpg))
+  expect_lt(attr(out$wt, "var_total"), 3 * stats::var(d$wt))
+  expect_gt(attr(out$wt, "var_total"), 0.3 * stats::var(d$wt))
+})
