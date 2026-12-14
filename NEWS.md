@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
+  mean deviance of the held-out observations (#413).
+
 * `check_predictions()` and `check_model()` work for *sdmTMB* models, and
   `check_overdispersion()` supports them using simulated residuals (#800).
 
