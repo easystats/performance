@@ -521,4 +521,12 @@ test_that("check_outliers row-wise distances handle missing values", {
   expect_true(is.na(i$Outlier_IQR[6]))
   expect_equal(i$Outlier_IQR[c(5, 8)], c(1, 1))
   expect_equal(performance:::.row_max(d[0, ]), numeric(0))
+  missing <- data.frame(a = c(NaN, NA_real_, 8), b = c(NA_real_, NaN, NaN))
+  expect_identical(performance:::.row_max(missing), c(NA_real_, NA_real_, 8))
+
+  constant <- data.frame(a = rep(1, 8))
+  for (robust in c(FALSE, TRUE)) {
+    z <- performance:::.check_outliers_zscore(constant, robust = robust)$data_zscore
+    expect_identical(z$Distance_Zscore, rep(NA, nrow(constant)))
+  }
 })

@@ -2057,6 +2057,7 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     return(rep(NA_real_, nrow(x)))
   }
   out <- as.numeric(do.call(pmax, c(unname(as.list(x)), na.rm = TRUE)))
+  out[is.nan(out)] <- NA_real_
   out
 }
 
@@ -2094,7 +2095,12 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     out <- cbind(out, ID.names)
   }
 
-  out$Distance_Zscore <- .row_max(d)
+  max_distance <- .row_max(d)
+  # Keep the logical NA vector used when no row has a defined distance.
+  if (length(max_distance) > 0L && all(is.na(max_distance))) {
+    max_distance <- as.logical(max_distance)
+  }
+  out$Distance_Zscore <- max_distance
 
   # Filter
   out$Outlier_Zscore <- as.numeric(out$Distance_Zscore > threshold)
@@ -2386,6 +2392,8 @@ check_outliers.DHARMa <- check_outliers.performance_simres
         " returned different fixed-effect terms."
       ))
     }
+  } else if (inherits(x, "nls")) {
+    d <- .cooks_distance_nls(x)
   } else {
     d <- unname(stats::cooks.distance(x))
   }

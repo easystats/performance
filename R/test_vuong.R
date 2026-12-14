@@ -67,6 +67,20 @@ test_vuong.ListLavaan <- function(objects, ...) {
 # - CompQuadForm::imhof()
 
 .test_vuong <- function(objects, nested = FALSE, reference = NULL, ...) {
+  # Vuong's test needs independent log-likelihood contributions and scores for
+  # each observation. In mixed models, observations within a group share random
+  # effects and are not independent, so the test statistic and its null
+  # distribution are not valid. A cluster-level variant would need
+  # cluster-level scores and is only defined for non-nested, non-crossed
+  # random effects.
+  is_mixed <- vapply(objects, insight::is_mixed_model, logical(1))
+  if (any(is_mixed)) {
+    insight::format_error(
+      "Vuong's test is not available for mixed models, because the observations within a group are not independent.",
+      "Try `test_likelihoodratio()` for nested models, or compare information criteria with `compare_performance()`."
+    )
+  }
+
   n <- length(objects)
   out <- data.frame(
     Omega2 = rep(NA_real_, n),
