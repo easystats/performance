@@ -365,13 +365,11 @@ variance_decomposition <- function(
     insight::format_error("Only models from package `brms` are supported.")
   }
 
-  mi <- insight::model_info(model)
-
-  # for multivariate response models, we need a more complicated check...
+  # for multivariate response models, `find_random()` is named by the brms
+  # response names and lists only responses with group-level terms
   if (insight::is_multivariate(model)) {
-    resp <- insight::find_response(model)
-    is.mixed <- unlist(lapply(resp, function(i) mi[[i]]$is_mixed), use.names = FALSE)
-    if (!any(is.mixed)) {
+    re <- insight::find_random(model)
+    if (length(re) == 0) {
       insight::format_warning("`model` has no random effects.")
       return(NULL)
     }
@@ -388,13 +386,24 @@ variance_decomposition <- function(
     fun <- get("mean", asNamespace("base"))
   }
 
-  # multivariate models: one decomposition per response with random effects
   if (insight::is_multivariate(model)) {
-    resp <- resp[is.mixed]
-    result <- lapply(resp, function(r) {
-      .variance_decomposition(model, re_formula, fun, ci, model$ranef$group[1], resp = r, ...)
+    # `resp` passed by the user: a single decomposition for that response
+    if ("resp" %in% names(list(...))) {
+      resp <- list(...)$resp
+      return(.variance_decomposition(
+        model,
+        re_formula,
+        fun,
+        ci,
+        re[[resp[1]]]$random[1],
+        ...
+      ))
+    }
+    # one decomposition per response with group-level terms
+    result <- lapply(names(re), function(r) {
+      .variance_decomposition(model, re_formula, fun, ci, re[[r]]$random[1], resp = r, ...)
     })
-    names(result) <- resp
+    names(result) <- names(re)
     return(structure(result, class = c("icc_decomposed_list", "list")))
   }
 

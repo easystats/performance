@@ -228,3 +228,61 @@ test_that("variance_decomposition() for multivariate brms has plausible scale pe
   expect_lt(attr(out$wt, "var_total"), 3 * stats::var(d$wt))
   expect_gt(attr(out$wt, "var_total"), 0.3 * stats::var(d$wt))
 })
+
+test_that("variance_decomposition() handles addition terms in multivariate brms models", {
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  m <- insight::download_model("brms_mv_7")
+  skip_if(is.null(m))
+  re <- insight::find_random(m)
+  set.seed(123)
+  out <- variance_decomposition(m)
+  expect_s3_class(out, "icc_decomposed_list")
+  expect_named(out, names(re))
+  expect_false(any(startsWith(names(out), "trials")))
+  for (r in names(out)) {
+    expect_gt(attr(out[[r]], "var_total"), 0)
+  }
+})
+
+test_that("variance_decomposition() accepts `resp` for multivariate brms models", {
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  m <- insight::download_model("brms_mv_2")
+  skip_if(is.null(m))
+  set.seed(123)
+  out <- variance_decomposition(m, resp = "mpg")
+  expect_s3_class(out, "icc_decomposed")
+  expect_identical(attr(out, "ranef"), "gear")
+  expect_gt(attr(out, "var_total"), 0)
+})
+
+test_that("variance_decomposition() uses the brms response names and group per response", {
+  skip_on_cran()
+  skip_if_not_installed("brms")
+  d <- mtcars
+  d$mpg_x <- d$mpg
+  d$wt_y <- d$wt
+  m <- skip_if_fit_failed(brms::brm(
+    brms::bf(mpg_x ~ wt + (1 | gear)) +
+      brms::bf(wt_y ~ disp) +
+      brms::bf(qsec ~ hp + (1 | carb)) +
+      brms::set_rescor(FALSE),
+    data = d,
+    chains = 1,
+    iter = 300,
+    refresh = 0,
+    silent = 2,
+    seed = 1
+  ))
+  set.seed(1)
+  out <- variance_decomposition(m)
+  # brms removes underscores from response names; `wty` has no group-level terms
+  expect_named(out, c("mpgx", "qsec"))
+  expect_identical(attr(out$mpgx, "ranef"), "gear")
+  expect_identical(attr(out$qsec, "ranef"), "carb")
+})
