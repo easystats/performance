@@ -14,7 +14,7 @@ test_that("QQ data of lm map each point to its residual", {
   m <- lm(mpg ~ wt + hp, data = d)
   qq <- qq_data(m)
   res <- stats::rstudent(m)
-  expect_identical(nrow(qq), length(res))
+  expect_identical(dim(qq)[1L], length(res))
   expect_false(is.unsorted(qq$y))
   expect_identical(qq$y, unname(res[qq$Index]))
   expect_identical(rownames(qq), names(res)[qq$Index])
