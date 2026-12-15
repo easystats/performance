@@ -353,9 +353,11 @@ test_that("pareto which", {
   model <- rstanarm::stan_glm(mpg ~ qsec + wt, data = mtcars, refresh = 0)
   invisible(capture.output(model))
 
+  threshold <- 0.5
+  pareto_k <- suppressWarnings(loo::pareto_k_values(loo::loo(model)))
   expect_identical(
-    which(check_outliers(model, method = "pareto", threshold = list(pareto = 0.5))),
-    c(17L, 18L)
+    which(check_outliers(model, method = "pareto", threshold = list(pareto = threshold))),
+    which(unname(pareto_k) > threshold)
   )
 })
 
@@ -457,7 +459,7 @@ test_that("check_outliers with DHARMa", {
 test_that("check_outliers numeric, z-score", {
   data(mtcars)
   out <- check_outliers(mtcars$mpg, method = "zscore", threshold = 2)
-  expect_equal(which(as.numeric(out) == 1), c(18, 20))
+  expect_identical(which(as.numeric(out) == 1), c(18L, 20L))
 })
 
 
@@ -483,7 +485,7 @@ test_that("influential observations plot data uses the Cook's distance threshold
   for (th in list(NULL, list(cook = 2))) {
     out <- check_outliers(m, method = "cook", threshold = th)
     d <- attributes(out)$influential_obs
-    expect_equal(attributes(d)$cook_levels, attributes(out)$threshold$cook)
+    expect_identical(attributes(d)$cook_levels, attributes(out)$threshold$cook)
     expect_identical(
       which(d$Influential == "Influential"),
       which(as.numeric(out) == 1)
@@ -497,9 +499,9 @@ test_that("check_outliers with psych", {
   data(Harman.5, package = "psych")
   pc <- psych::principal(Harman.5, 2, rotate = "varimax")
   out <- check_outliers(pc)
-  expect_equal(which(as.numeric(out) == 1), 5)
+  expect_identical(which(as.numeric(out) == 1), 5L)
   out <- check_outliers(pc, threshold = 0.1)
-  expect_equal(which(as.numeric(out) == 1), integer(0))
+  expect_identical(which(as.numeric(out) == 1), integer(0))
   out <- check_outliers(pc, threshold = 0.02)
-  expect_equal(which(as.numeric(out) == 1), c(3, 5, 6, 8))
+  expect_identical(which(as.numeric(out) == 1), c(3L, 5L, 6L, 8L))
 })
