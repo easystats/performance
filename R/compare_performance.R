@@ -217,8 +217,33 @@ compare_performance <- function(
 
   # dfs[order(sapply(object_names, as.character), dfs$Model), ]
   class(dfs) <- c("compare_performance", "see_compare_performance", class(dfs))
-  # place weights and Bayes factors next to their criterion
-  insight::standardize_column_order(dfs)
+
+  order_columns <- utils::getS3method(
+    "standardize_column_order",
+    "compare_performance",
+    optional = TRUE,
+    envir = asNamespace("insight")
+  )
+  if (!is.null(order_columns)) {
+    return(order_columns(dfs))
+  }
+
+  # Preserve the column order with insight releases that lack the class method.
+  after <- c(
+    BF = "BIC",
+    AIC_wt = "AIC",
+    BIC_wt = "BIC",
+    AICc_wt = "AICc",
+    WAIC_wt = "WAIC",
+    LOOIC_wt = "LOOIC"
+  )
+  for (column in names(after)) {
+    criterion <- after[[column]]
+    if (all(c(column, criterion) %in% names(dfs))) {
+      dfs <- datawizard::data_relocate(dfs, select = column, after = criterion)
+    }
+  }
+  dfs
 }
 
 

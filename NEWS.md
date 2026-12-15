@@ -12,9 +12,9 @@
 * `check_predictions()` and `check_model()` work for *sdmTMB* models, and
   `check_overdispersion()` supports them using simulated residuals (#800).
 
-* `compare_performance()` orders columns with
-  `insight::standardize_column_order()`. This needs a version of *insight* that
-  has the method for `compare_performance` objects (#502).
+* `compare_performance()` places weights and Bayes factors next to their
+  criteria, including with *insight* versions that lack the
+  `standardize_column_order()` method for `compare_performance` objects (#502).
 
 * New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
   model is below tolerance thresholds (equivalence test) (#614).

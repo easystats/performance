@@ -360,18 +360,6 @@ test_that("compare_performance, RMSE and Sigma still rank in the right direction
 })
 
 test_that("compare_performance() places weights next to their criterion (#502)", {
-  skip_if_not(
-    "compare_performance" %in% vapply(
-      strsplit(
-        as.character(utils::methods("standardize_column_order")),
-        ".",
-        fixed = TRUE
-      ),
-      function(i) paste(i[-1], collapse = "."),
-      character(1)
-    ),
-    "insight has no `standardize_column_order()` method for compare_performance"
-  )
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + cyl, data = mtcars)
   out <- suppressMessages(compare_performance(m1, m2, metrics = c("AIC", "BIC", "RMSE")))
