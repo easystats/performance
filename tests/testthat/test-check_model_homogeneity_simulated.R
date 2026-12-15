@@ -33,7 +33,7 @@ test_that("simulated homogeneity data is flat for few-trial binomial models", {
 
   sim <- homogeneity_data(m, "simulated")
   expect_named(sim, c("x", "y"))
-  expect_equal(nrow(sim), n)
+  expect_shape(sim, nrow = n)
   expect_lt(abs(slope_t(sim)), 3.5)
   expect_equal(mean(sim$y), 0.822, tolerance = 0.03)
 })
@@ -95,7 +95,7 @@ test_that("the simulated residuals of the Q-Q panel are reused", {
     check = c("qq", "homogeneity"),
     verbose = FALSE
   ))
-  expect_equal(calls, 1)
+  expect_identical(calls, 1)
   expect_named(checks, c("QQ", "HOMOGENEITY"), ignore.order = TRUE)
 })
 
