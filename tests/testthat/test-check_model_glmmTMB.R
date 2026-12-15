@@ -69,7 +69,11 @@ test_that("check_model, glmmTMB outlier panel without random effects equals glm"
   )
 
   skip_if_not_installed("MASS")
-  m <- glmmTMB::glmmTMB(count ~ mined + spp, family = glmmTMB::nbinom2, data = Salamanders)
+  m <- glmmTMB::glmmTMB(
+    count ~ mined + spp,
+    family = glmmTMB::nbinom2,
+    data = Salamanders
+  )
   g <- MASS::glm.nb(count ~ mined + spp, data = Salamanders)
   out <- .influential(m)
   expect_equal(out$Hat, stats::hatvalues(g), tolerance = 1e-6, ignore_attr = TRUE)
