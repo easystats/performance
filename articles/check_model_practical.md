@@ -125,7 +125,7 @@ These tests can additionally be used beyond the visual inspection.
 [`check_overdispersion`](https://easystats.github.io/performance/reference/check_overdispersion.md)`(``model1``)`\
 `#> # Overdispersion test (using simulated residuals)`\
 `#> `\
-`#>  dispersion ratio =   3.040`\
+`#>  dispersion ratio =   3.046`\
 `#>           p-value = < 0.001`\
 `#> Overdispersion detected.`\
 \
@@ -173,7 +173,7 @@ again.
 [`check_overdispersion`](https://easystats.github.io/performance/reference/check_overdispersion.md)`(``model2``)`\
 `#> # Overdispersion test (using simulated residuals)`\
 `#> `\
-`#>  dispersion ratio =   1.864`\
+`#>  dispersion ratio =   1.859`\
 `#>           p-value = < 0.001`\
 `#> Overdispersion detected.`\
 \
@@ -181,10 +181,10 @@ again.
 `#> # Check for zero-inflation`\
 `#> `\
 `#>    Observed zeros: 387`\
-`#>   Predicted zeros: 386`\
+`#>   Predicted zeros: 387`\
 `#>             Ratio: 1.00`\
 `#> Model seems ok, ratio of observed and predicted zeros is within the`\
-`#>   tolerance range (p = 0.984).`
+`#>   tolerance range (p > .999).`
 
 Indeed, the overdispersion is still present.
 
@@ -387,8 +387,8 @@ plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 [`check_overdispersion`](https://easystats.github.io/performance/reference/check_overdispersion.md)`(``model4``)`\
 `#> # Overdispersion test (using simulated residuals)`\
 `#> `\
-`#>  dispersion ratio = 1.215`\
-`#>           p-value =  0.19`\
+`#>  dispersion ratio = 1.205`\
+`#>           p-value =  0.22`\
 `#> No overdispersion detected.`\
 \
 [`check_zeroinflation`](https://easystats.github.io/performance/reference/check_zeroinflation.md)`(``model4``)`\
@@ -398,7 +398,7 @@ plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 `#>   Predicted zeros: 385`\
 `#>             Ratio: 0.99`\
 `#> Model seems ok, ratio of observed and predicted zeros is within the`\
-`#>   tolerance range (p = 0.856).`\
+`#>   tolerance range (p = 0.840).`\
 \
 [`test_likelihoodratio`](https://easystats.github.io/performance/reference/test_performance.md)`(``model3``, ``model4``)`\
 `#> Some of the nested models seem to be identical and probably only vary in`\

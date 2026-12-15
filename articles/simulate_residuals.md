@@ -32,7 +32,7 @@ The raw residuals can be extracted using
 
 \
 [`head`](https://rdrr.io/r/utils/head.html)`(`[`residuals`](https://rdrr.io/r/stats/residuals.html)`(``simulated_residuals``)``)`\
-`#> [1] 0.42 0.17 0.87 0.45 0.43 0.43`
+`#> [1] 0.37 0.23 0.75 0.37 0.52 0.31`
 
 Note that since this inherits the DHARMa class, all the methods
 implemented in DHARMa just work, including all the tests:
@@ -42,8 +42,8 @@ implemented in DHARMa just work, including all the tests:
 `#> `\
 `#>  Asymptotic one-sample Kolmogorov-Smirnov test`\
 `#> `\
-`#> data:  simulationOutput$scaledResiduals`\
-`#> D = 0.09, p-value = 3e-05`\
+`#> data:  simulated_residuals`\
+`#> D = 0.1, p-value = 8e-06`\
 `#> alternative hypothesis: two-sided`
 
 Finally, run specific checks on the simulated residuals:
@@ -59,7 +59,7 @@ zero-inflation.
 [`check_overdispersion`](https://easystats.github.io/performance/reference/check_overdispersion.md)`(``simulated_residuals``)`\
 `#> # Overdispersion test (using simulated residuals)`\
 `#> `\
-`#>  dispersion ratio =   3.040`\
+`#>  dispersion ratio =   3.046`\
 `#>           p-value = < 0.001`\
 `#> Overdispersion detected.`\
 \
@@ -72,11 +72,10 @@ zero-inflation.
 `#> Model is underfitting zeros (probable zero-inflation) (p < .001).`\
 \
 [`check_outliers`](https://easystats.github.io/performance/reference/check_outliers.md)`(``simulated_residuals``)`\
-`#> DHARMa::testOutliers: type = 'binomial' may have inflated Type I error rates for integer-valued distributions. To get a more exact result, it is recommended to re-run testOutliers with type = 'bootstrap'. See ?testOutliers for details`\
 `#> # Outliers detection`\
 `#> `\
-`#>   Proportion of observed outliers: 5.12%`\
-`#>   Proportion of expected outliers: 0.80%, 95% CI [3.55, 7.12]`\
+`#>   Proportion of observed outliers: 4.50%`\
+`#>   Proportion of expected outliers: 0.80%, 95% CI [3.04, 6.40]`\
 `#> Outliers were detected (p < .001).`
 
 The above three functions internally call
@@ -111,7 +110,7 @@ predictive checks).
 
 \
 [`str`](https://rdrr.io/r/utils/str.html)`(``simulated_residuals``, max.level ``=`` ``1``)`\
-`#> List of 18`\
+`#> List of 20`\
 `#>  $ fittedModel            :List of 7`\
 `#>   ..- attr(*, "class")= chr "glmmTMB"`\
 `#>  $ modelClass             : chr "glmmTMB"`\
@@ -121,7 +120,6 @@ predictive checks).
 `#>  $ simulateREs            : chr "conditional"`\
 `#>  $ refit                  : logi FALSE`\
 `#>  $ observedResponse       : int [1:644] 0 0 0 2 2 1 1 2 4 1 ...`\
-`#>  $ integerResponse        : logi TRUE`\
 `#>  $ problems               : list()`\
 `#>  $ fittedPredictedResponse: num [1:644] 0.197 0.197 0.197 1.896 1.896 ...`\
 `#>  $ fittedFixedEffects     : Named num [1:8] -1.625 2.264 -1.386 0.231 -0.77 ...`\
@@ -129,10 +127,13 @@ predictive checks).
 `#>  $ fittedResiduals        : Named num [1:644] -0.2139 -0.7867 -0.0828 -0.2951 -0.2951 ...`\
 `#>   ..- attr(*, "names")= chr [1:644] "1" "2" "3" "4" ...`\
 `#>  $ method                 : chr "PIT"`\
-`#>  $ simulatedResponse      : num [1:644, 1:250] 0 1 0 4 5 0 3 4 3 1 ...`\
+`#>  $ simulatedResponse      : num [1:644, 1:250] 0 2 1 0 2 3 3 2 6 1 ...`\
 `#>   ..- attr(*, "dimnames")=List of 2`\
-`#>  $ scaledResiduals        : num [1:644] 0.416 0.171 0.867 0.447 0.431 ...`\
-`#>  $ time                   : 'proc_time' Named num [1:5] 0.091 0.006 0.097 0 0`\
+`#>  $ scaledResiduals        : num [1:644] 0.371 0.232 0.75 0.375 0.517 ...`\
+`#>  $ integerResponse        : logi TRUE`\
+`#>  $ rotated                : logi FALSE`\
+`#>  $ time                   : 'proc_time' Named num [1:5] 0.063 0.002 0.065 0 0`\
 `#>   ..- attr(*, "names")= chr [1:5] "user.self" "sys.self" "elapsed" "user.child" ...`\
 `#>  $ randomState            :List of 4`\
+`#>  $ DHARMaVersion          :Classes 'package_version', 'numeric_version'  hidden list of 1`\
 `#>  - attr(*, "class")= chr [1:3] "performance_simres" "see_performance_simres" "DHARMa"`

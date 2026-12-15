@@ -117,5 +117,5 @@ simulate_residuals(m)
 
 # extract residuals
 head(residuals(simulate_residuals(m)))
-#> [1] 0.356 0.448 0.096 0.568 0.668 0.204
+#> [1] 0.30853118 0.47610504 0.07087929 0.55843424 0.71186879 0.30480817
 ```

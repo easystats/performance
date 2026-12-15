@@ -117,7 +117,7 @@
 <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals</a></span><span class="op">(</span><span class="va">simulated_residuals</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.42 0.17 0.87 0.45 0.43 0.43</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.37 0.23 0.75 0.37 0.52 0.31</span></span></code></pre></div>
 <!-- Aside -->
 <p>Note that since this inherits the DHARMa class, all the methods
 implemented in DHARMa just work, including all the tests:</p>
@@ -126,8 +126,8 @@ implemented in DHARMa just work, including all the tests:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Asymptotic one-sample Kolmogorov-Smirnov test</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  simulationOutput$scaledResiduals</span></span>
-<span><span class="co">#&gt; D = 0.09, p-value = 3e-05</span></span>
+<span><span class="co">#&gt; data:  simulated_residuals</span></span>
+<span><span class="co">#&gt; D = 0.1, p-value = 8e-06</span></span>
 <span><span class="co">#&gt; alternative hypothesis: two-sided</span></span></code></pre></div>
 <!-- Aside -->
 <p>Finally, run specific checks on the simulated residuals:</p>
@@ -140,7 +140,7 @@ zero-inflation.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_overdispersion.html">check_overdispersion</a></span><span class="op">(</span><span class="va">simulated_residuals</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # Overdispersion test (using simulated residuals)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  dispersion ratio =   3.040</span></span>
+<span><span class="co">#&gt;  dispersion ratio =   3.046</span></span>
 <span><span class="co">#&gt;           p-value = &lt; 0.001</span></span>
 <span><span class="co">#&gt; Overdispersion detected.</span></span>
 <span></span>
@@ -153,11 +153,10 @@ zero-inflation.</p>
 <span><span class="co">#&gt; Model is underfitting zeros (probable zero-inflation) (p &lt; .001).</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/check_outliers.html">check_outliers</a></span><span class="op">(</span><span class="va">simulated_residuals</span><span class="op">)</span></span>
-<span><span class="co">#&gt; DHARMa::testOutliers: type = 'binomial' may have inflated Type I error rates for integer-valued distributions. To get a more exact result, it is recommended to re-run testOutliers with type = 'bootstrap'. See ?testOutliers for details</span></span>
 <span><span class="co">#&gt; # Outliers detection</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Proportion of observed outliers: 5.12%</span></span>
-<span><span class="co">#&gt;   Proportion of expected outliers: 0.80%, 95% CI [3.55, 7.12]</span></span>
+<span><span class="co">#&gt;   Proportion of observed outliers: 4.50%</span></span>
+<span><span class="co">#&gt;   Proportion of expected outliers: 0.80%, 95% CI [3.04, 6.40]</span></span>
 <span><span class="co">#&gt; Outliers were detected (p &lt; .001).</span></span></code></pre></div>
 <p>The above three functions internally call
 <code><a href="../reference/simulate_residuals.html">simulate_residuals()</a></code> for more complex models automatically,
@@ -178,7 +177,7 @@ output below), so we won’t be able to do all of the checks we would want
 to do using the model (e.g., posterior predictive checks).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">simulated_residuals</span>, max.level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; List of 18</span></span>
+<span><span class="co">#&gt; List of 20</span></span>
 <span><span class="co">#&gt;  $ fittedModel            :List of 7</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "class")= chr "glmmTMB"</span></span>
 <span><span class="co">#&gt;  $ modelClass             : chr "glmmTMB"</span></span>
@@ -188,7 +187,6 @@ to do using the model (e.g., posterior predictive checks).</p>
 <span><span class="co">#&gt;  $ simulateREs            : chr "conditional"</span></span>
 <span><span class="co">#&gt;  $ refit                  : logi FALSE</span></span>
 <span><span class="co">#&gt;  $ observedResponse       : int [1:644] 0 0 0 2 2 1 1 2 4 1 ...</span></span>
-<span><span class="co">#&gt;  $ integerResponse        : logi TRUE</span></span>
 <span><span class="co">#&gt;  $ problems               : list()</span></span>
 <span><span class="co">#&gt;  $ fittedPredictedResponse: num [1:644] 0.197 0.197 0.197 1.896 1.896 ...</span></span>
 <span><span class="co">#&gt;  $ fittedFixedEffects     : Named num [1:8] -1.625 2.264 -1.386 0.231 -0.77 ...</span></span>
@@ -196,12 +194,15 @@ to do using the model (e.g., posterior predictive checks).</p>
 <span><span class="co">#&gt;  $ fittedResiduals        : Named num [1:644] -0.2139 -0.7867 -0.0828 -0.2951 -0.2951 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "names")= chr [1:644] "1" "2" "3" "4" ...</span></span>
 <span><span class="co">#&gt;  $ method                 : chr "PIT"</span></span>
-<span><span class="co">#&gt;  $ simulatedResponse      : num [1:644, 1:250] 0 1 0 4 5 0 3 4 3 1 ...</span></span>
+<span><span class="co">#&gt;  $ simulatedResponse      : num [1:644, 1:250] 0 2 1 0 2 3 3 2 6 1 ...</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "dimnames")=List of 2</span></span>
-<span><span class="co">#&gt;  $ scaledResiduals        : num [1:644] 0.416 0.171 0.867 0.447 0.431 ...</span></span>
-<span><span class="co">#&gt;  $ time                   : 'proc_time' Named num [1:5] 0.091 0.006 0.097 0 0</span></span>
+<span><span class="co">#&gt;  $ scaledResiduals        : num [1:644] 0.371 0.232 0.75 0.375 0.517 ...</span></span>
+<span><span class="co">#&gt;  $ integerResponse        : logi TRUE</span></span>
+<span><span class="co">#&gt;  $ rotated                : logi FALSE</span></span>
+<span><span class="co">#&gt;  $ time                   : 'proc_time' Named num [1:5] 0.063 0.002 0.065 0 0</span></span>
 <span><span class="co">#&gt;   ..- attr(*, "names")= chr [1:5] "user.self" "sys.self" "elapsed" "user.child" ...</span></span>
 <span><span class="co">#&gt;  $ randomState            :List of 4</span></span>
+<span><span class="co">#&gt;  $ DHARMaVersion          :Classes 'package_version', 'numeric_version'  hidden list of 1</span></span>
 <span><span class="co">#&gt;  - attr(*, "class")= chr [1:3] "performance_simres" "see_performance_simres" "DHARMa"</span></span></code></pre></div>
   </main>
 </div>

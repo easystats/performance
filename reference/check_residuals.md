@@ -113,6 +113,6 @@ dat <- DHARMa::createData(sampleSize = 100, overdispersion = 0.5, family = poiss
 m <- glm(observedResponse ~ Environment1, family = poisson(), data = dat)
 res <- simulate_residuals(m)
 check_residuals(res)
-#> Warning: Non-uniformity of simulated residuals detected (p = 0.021).
+#> Warning: Non-uniformity of simulated residuals detected (p = 0.040).
 #> 
 ```

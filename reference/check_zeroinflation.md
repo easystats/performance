@@ -132,7 +132,7 @@ check_zeroinflation(res)
 #> # Check for zero-inflation
 #> 
 #>    Observed zeros: 387
-#>   Predicted zeros: 387
+#>   Predicted zeros: 388
 #>             Ratio: 1.00
 #> 
 #> Model seems ok, ratio of observed and predicted zeros is within the
