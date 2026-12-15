@@ -78,6 +78,9 @@
 - [`check_model()`](https://easystats.github.io/performance/reference/check_model.md)
   : Visual check of model assumptions
 
+- [`check_model(`*`<lavaan>`*`)`](https://easystats.github.io/performance/reference/check_model_lavaan.md)
+  : Check assumptions of structural equation models
+
 - [`check_multimodal()`](https://easystats.github.io/performance/reference/check_multimodal.md)
   : Check if a distribution is unimodal or multimodal
 
@@ -196,6 +199,8 @@
   [`test_vuong()`](https://easystats.github.io/performance/reference/test_performance.md)
   [`test_wald()`](https://easystats.github.io/performance/reference/test_performance.md)
   : Test if models are different
+- [`test_rmsea_equivalence`](https://easystats.github.io/performance/reference/test_rmsea_equivalence.md)
+  : Equivalence test for the RMSEA of SEM and CFA models
 
 ## R2 Functions
 

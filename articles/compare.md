@@ -63,10 +63,7 @@ plotting method supported in `see` package:
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(`[`compare_performance`](https://easystats.github.io/performance/reference/compare_performance.md)`(``model1``, ``model2``, ``model3``)``)`
 
-![Radar plot comparing three linear models on the indices from
-compare_performance(), with one colored polygon per model. The first
-model has the best
-fit.](compare_files/figure-html/unnamed-chunk-5-1.png)
+![](compare_files/figure-html/unnamed-chunk-5-1.png)
 
 For more, see:
 <https://easystats.github.io/see/articles/performance.html>

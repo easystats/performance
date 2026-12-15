@@ -88,7 +88,6 @@ m <- suppressWarnings(lme4::glmer(
   family = "binomial"
 ))
 performance_ior(m)
-#> boundary (singular) fit: see help('isSingular')
 #> Interval Odds Ratio
 #> 
 #> Parameter   |   Group |         80% CI

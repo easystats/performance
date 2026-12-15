@@ -88,7 +88,6 @@ m <- suppressWarnings(lme4::glmer(
   family = "binomial"
 ))
 performance_poor(m)
-#> boundary (singular) fit: see help('isSingular')
 #> Proportion of Opposed Odds Ratios
 #> 
 #> Parameter   |   Group | POOR

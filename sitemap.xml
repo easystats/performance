@@ -30,6 +30,7 @@
 <url><loc>https://easystats.github.io/performance/reference/check_homogeneity.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/check_itemscale.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/check_model.html</loc></url>
+<url><loc>https://easystats.github.io/performance/reference/check_model_lavaan.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/check_multimodal.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/check_normality.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/check_outliers.html</loc></url>
@@ -100,5 +101,6 @@
 <url><loc>https://easystats.github.io/performance/reference/simulate_residuals.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/test_clusters.html</loc></url>
 <url><loc>https://easystats.github.io/performance/reference/test_performance.html</loc></url>
+<url><loc>https://easystats.github.io/performance/reference/test_rmsea_equivalence.html</loc></url>
 </urlset>
 

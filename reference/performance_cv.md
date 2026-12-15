@@ -41,8 +41,11 @@ performance_cv(
 - metrics:
 
   Can be `"all"`, `"common"` or a character vector of metrics to be
-  computed (some of `"MSE"`, `"RMSE"`, `"R2"`). `"common"` will compute
-  R2 and RMSE.
+  computed (some of `"MSE"`, `"RMSE"`, `"R2"`, `"Deviance"`). `"common"`
+  computes R2 and RMSE. `"Deviance"` is the mean deviance of held-out
+  observations and is available for `glm` models. For non-Gaussian `glm`
+  models, `"all"` returns MSE, RMSE and deviance, and `"common"` returns
+  RMSE and deviance. MSE and RMSE are computed on the response scale.
 
 - prop:
 
