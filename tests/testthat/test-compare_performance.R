@@ -40,7 +40,8 @@ test_that("compare_performance", {
         "RMSE",
         "Sigma"
       )
-    )
+    ),
+    regexp = "When comparing"
   )
 
   skip_on_cran()
@@ -205,7 +206,7 @@ test_that("compare_performance, REML fit", {
   m1 <- lme4::lmer(Petal.Length ~ Sepal.Length + (1 | Species), data = iris)
   m2 <- lme4::lmer(Petal.Length ~ Sepal.Length + Sepal.Width + (1 | Species), data = iris)
   expect_silent(compare_performance(m1, m2))
-  expect_message(compare_performance(m1, m2, estimator = "REML"))
+  expect_message(compare_performance(m1, m2, estimator = "REML"), regexp = "Information criteria")
 })
 
 
@@ -356,4 +357,26 @@ test_that("compare_performance, RMSE and Sigma still rank in the right direction
   expect_true(all(diff(out$RMSE) > 0))
   expect_true(all(diff(out$Sigma) > 0))
   expect_true(all(diff(out$Performance_Score) < 0))
+})
+
+test_that("compare_performance() places weights next to their criterion (#502)", {
+  skip_if_not(
+    "compare_performance" %in% vapply(
+      strsplit(
+        as.character(utils::methods("standardize_column_order")),
+        ".",
+        fixed = TRUE
+      ),
+      function(i) paste(i[-1], collapse = "."),
+      character(1)
+    ),
+    "insight has no `standardize_column_order()` method for compare_performance"
+  )
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + cyl, data = mtcars)
+  out <- suppressMessages(compare_performance(m1, m2, metrics = c("AIC", "BIC", "RMSE")))
+  nms <- names(out)
+  expect_identical(nms[match("AIC", nms) + 1], "AIC_wt")
+  expect_identical(nms[match("BIC", nms) + 1], "BIC_wt")
+  expect_s3_class(out, "compare_performance")
 })

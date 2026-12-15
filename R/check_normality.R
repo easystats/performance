@@ -398,7 +398,10 @@ check_normality.BFBayesFactor <- function(x, ...) {
   p.val <- statistics <- re_groups <- NULL
   for (i in names(strata)) {
     # one deviation per level combination of the variables in the stratum name
-    groups <- long_data[intersect(strsplit(i, ":", fixed = TRUE)[[1]], colnames(long_data))]
+    groups <- long_data[intersect(
+      strsplit(i, ":", fixed = TRUE)[[1]],
+      colnames(long_data)
+    )]
     first_row <- !duplicated(groups)
     test <- .check_normality(strata[[i]][first_row, "Residuals"], x, "random effects")
     if (!is.null(test)) {
@@ -406,6 +409,10 @@ check_normality.BFBayesFactor <- function(x, ...) {
       p.val <- c(p.val, test)
       statistics <- c(statistics, attr(test, "statistic"))
     }
+  }
+
+  if (is.null(p.val)) {
+    return(NULL)
   }
 
   attr(p.val, "type") <- "random effects"

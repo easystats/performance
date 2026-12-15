@@ -205,7 +205,10 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
   p_zero <- stats::predict(m1, type = "zero")
   mu <- stats::predict(m1, type = "count")
-  expect_identical(out$predicted.zeros, round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu))))
+  expect_identical(
+    out$predicted.zeros,
+    round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu)))
+  )
 
   out <- check_zeroinflation(m2)
   p_zero <- stats::predict(m2, type = "zero")
@@ -218,4 +221,56 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   expect_s3_class(out, "check_zi")
   expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
   expect_equal(out$ratio, 1, tolerance = 1e-2)
+})
+
+
+test_that("check_zeroinflation, negative binomial models from fixest and glmx", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("glmx")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("MASS")
+  data(Salamanders, package = "glmmTMB")
+  models <- list(
+    fixest::fenegbin(count ~ mined + spp, data = Salamanders),
+    fixest::fenegbin(count ~ mined | spp, data = Salamanders),
+    fixest::femlm(count ~ mined + spp, data = Salamanders, family = "negbin"),
+    glmx::glmx(
+      count ~ mined + spp,
+      data = Salamanders,
+      family = MASS::negative.binomial,
+      xlink = "log",
+      xstart = 0
+    )
+  )
+  for (m in models) {
+    out <- check_zeroinflation(m)
+    expect_s3_class(out, "check_zi")
+    expect_identical(out$observed.zeros, sum(Salamanders$count == 0))
+    mu <- stats::fitted(m)
+    theta <- if (inherits(m, "fixest")) m$theta else exp(stats::coef(m, model = "extra"))
+    expect_identical(
+      out$predicted.zeros,
+      round(sum(stats::dnbinom(0, size = theta, mu = mu)))
+    )
+    # the Poisson distribution predicts fewer zeros
+    expect_gt(out$predicted.zeros, round(sum(stats::dpois(0, mu))))
+  }
+
+  # Poisson models keep the Poisson distribution
+  m <- fixest::fepois(count ~ mined + spp, data = Salamanders)
+  out <- check_zeroinflation(m)
+  expect_identical(out$predicted.zeros, round(sum(stats::dpois(0, stats::fitted(m)))))
+})
+
+
+test_that("check_zeroinflation validates the negative binomial dispersion", {
+  for (theta in list(NULL, NA_real_, Inf, 0, -1, c(1, 2), "1")) {
+    model <- structure(list(theta = theta), class = "fixest")
+    expect_error(.negbin_theta(model), "dispersion parameter `theta`", fixed = TRUE)
+  }
+})
+
+
+test_that("negative binomial dispersion extraction is limited to supported classes", {
+  expect_null(.negbin_theta(list(theta = 1)))
 })

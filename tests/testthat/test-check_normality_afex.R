@@ -50,3 +50,24 @@ test_that("check_normality(effects = 'random') informs when strata are missing",
   out <- suppressMessages(check_normality(a, effects = "random"))
   expect_null(out)
 })
+
+test_that("check_normality returns NULL when no random deviation can be tested", {
+  d <- data.frame(
+    id = rep(seq_len(4), each = 2),
+    phase = rep(c("a", "b"), times = 4),
+    value = 0,
+    stringsAsFactors = FALSE
+  )
+  a <- suppressMessages(afex::aov_ez(
+    "id",
+    "value",
+    d,
+    within = "phase",
+    include_aov = TRUE
+  ))
+
+  capture.output({
+    out <- check_normality(a, effects = "random")
+  })
+  expect_null(out)
+})
