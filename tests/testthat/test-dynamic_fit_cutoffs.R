@@ -30,34 +30,34 @@ test_that(".dfi_cutoff() chooses the cutoff in both directions", {
   # the misspecified values
   miss <- 2 + 1:100 / 100
   res <- performance:::.dfi_cutoff(correct, miss)
-  expect_equal(res$cutoff, unname(stats::quantile(miss, 0.05)))
+  expect_equal(res$cutoff, unname(stats::quantile(miss, 0.05)), tolerance = 1e-10)
   expect_equal(res$sensitivity, 0.95)
-  expect_equal(res$specificity, 1)
+  expect_identical(res$specificity, 1)
 
   # lower is better, distributions overlap: cutoff keeps 95% specificity
   miss <- 0.5 + 1:100 / 100
   res <- performance:::.dfi_cutoff(correct, miss)
-  expect_equal(res$cutoff, q_correct)
-  expect_equal(res$sensitivity, mean(miss > q_correct))
+  expect_equal(res$cutoff, q_correct, tolerance = 1e-10)
+  expect_equal(res$sensitivity, mean(miss > q_correct), tolerance = 1e-10)
   expect_lt(res$sensitivity, 0.95)
-  expect_equal(res$specificity, mean(correct <= q_correct))
+  expect_equal(res$specificity, mean(correct <= q_correct), tolerance = 1e-10)
   expect_gte(res$specificity, 0.95)
 
   # higher is better, distributions separate
   miss <- -2 + 1:100 / 100
   res <- performance:::.dfi_cutoff(correct, miss, higher_is_better = TRUE)
-  expect_equal(res$cutoff, unname(stats::quantile(miss, 0.95)))
+  expect_equal(res$cutoff, unname(stats::quantile(miss, 0.95)), tolerance = 1e-10)
   expect_equal(res$sensitivity, 0.95)
-  expect_equal(res$specificity, 1)
+  expect_identical(res$specificity, 1)
 
   # higher is better, distributions overlap
   miss <- -0.5 + 1:100 / 100
   q_correct <- unname(stats::quantile(correct, 0.05))
   res <- performance:::.dfi_cutoff(correct, miss, higher_is_better = TRUE)
-  expect_equal(res$cutoff, q_correct)
-  expect_equal(res$sensitivity, mean(miss < q_correct))
+  expect_equal(res$cutoff, q_correct, tolerance = 1e-10)
+  expect_equal(res$sensitivity, mean(miss < q_correct), tolerance = 1e-10)
   expect_lt(res$sensitivity, 0.95)
-  expect_equal(res$specificity, mean(correct >= q_correct))
+  expect_equal(res$specificity, mean(correct >= q_correct), tolerance = 1e-10)
   expect_gte(res$specificity, 0.95)
 })
 
@@ -147,7 +147,7 @@ test_that("dynamic_fit_cutoffs() returns cutoffs", {
 
   expect_s3_class(out, "performance_dynamic_fit")
   expect_named(out, c("Index", "MAD", "MAD_simulated", "Cutoff", "Sensitivity", "Specificity"))
-  expect_identical(nrow(out), 16L)
+  expect_shape(out, nrow = 16L)
   expect_identical(unique(out$Index), c("CFI", "RMSEA", "RMSEA_CI_high", "SRMR"))
   expect_equal(unique(out$MAD), c(0, 0.038, 0.05, 0.06))
   expect_true(all(is.finite(out$Cutoff)))
@@ -157,12 +157,13 @@ test_that("dynamic_fit_cutoffs() returns cutoffs", {
   expect_true(all(out$MAD_simulated[out$MAD > 0] > 0))
   expect_identical(attr(out, "iterations"), 20L)
   expect_identical(attr(out, "n"), nrow(HolzingerSwineford1939))
-  expect_equal(unname(attr(out, "n_failed")), rep(0, 4))
+  expect_identical(unname(attr(out, "n_failed")), rep(0, 4))
   expect_identical(unname(attr(out, "labels")), c("close", "fair", "mediocre"))
   expect_named(attr(out, "fit_indices"), c("CFI", "RMSEA", "RMSEA_CI_high", "SRMR"))
   expect_equal(
     unname(attr(out, "fit_indices")),
-    unname(lavaan::fitMeasures(model, c("cfi", "rmsea", "rmsea.ci.upper", "srmr")))
+    unname(lavaan::fitMeasures(model, c("cfi", "rmsea", "rmsea.ci.upper", "srmr"))),
+    tolerance = 1e-10
   )
 
   # misfit increases with MAD
@@ -229,7 +230,7 @@ test_that("dynamic_fit_cutoffs() supports covariance input, ordered data and mis
   m_cov <- lavaan::cfa(structure, sample.cov = stats::cov(d[vars]), sample.nobs = nrow(d))
   set.seed(1)
   out <- dynamic_fit_cutoffs(m_cov, mad = 0.04, iterations = 10, verbose = FALSE)
-  expect_identical(nrow(out), 8L)
+  expect_shape(out, nrow = 8L)
   expect_identical(attr(out, "n"), nrow(d))
   expect_null(attr(out, "labels"))
 

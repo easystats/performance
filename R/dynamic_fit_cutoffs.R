@@ -347,10 +347,10 @@ print.performance_dynamic_fit <- function(x, digits = 3, ...) {
   row_label <- function(m) {
     if (m == 0) {
       "0 (correct model)"
-    } else if (!is.null(mad_labels)) {
-      sprintf("%s (%s)", format(m), mad_labels[[as.character(m)]])
-    } else {
+    } else if (is.null(mad_labels)) {
       format(m)
+    } else {
+      sprintf("%s (%s)", format(m), mad_labels[[as.character(m)]])
     }
   }
 
