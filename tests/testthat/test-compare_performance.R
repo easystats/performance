@@ -297,6 +297,7 @@ test_that("compare_performance, Log_loss ranks in the right direction", {
 test_that("compare_performance, LOOIC weights when not all models have LOOIC", {
   skip_on_cran()
   skip_if_not_installed("brms")
+  skip_if_not_installed("reformulas")
   skip_if_not_installed("loo")
   skip_if_not_installed("curl")
   skip_if_offline()
@@ -336,13 +337,15 @@ test_that("compare_performance, no LOOIC weights for models fit to different num
   )
 
   expect_warning(
-    out <- suppressMessages(compare_performance(m1, m2)),
+    {
+      out <- suppressMessages(compare_performance(m1, m2))
+    },
     "different numbers of observations"
   )
   expect_identical(out$LOOIC_wt, c(NA_real_, NA_real_))
 
   out <- suppressWarnings(suppressMessages(compare_performance(m1, m2, rank = TRUE)))
-  expect_identical(nrow(out), 2L)
+  expect_length(rownames(out), 2L)
 })
 
 
@@ -360,6 +363,15 @@ test_that("compare_performance, RMSE and Sigma still rank in the right direction
 })
 
 test_that("compare_performance() places weights next to their criterion (#502)", {
+  skip_if(
+    is.null(utils::getS3method(
+      "standardize_column_order",
+      "compare_performance",
+      optional = TRUE,
+      envir = asNamespace("insight")
+    )),
+    "insight has no `standardize_column_order()` method for compare_performance"
+  )
   m1 <- lm(mpg ~ wt, data = mtcars)
   m2 <- lm(mpg ~ wt + cyl, data = mtcars)
   out <- suppressMessages(compare_performance(m1, m2, metrics = c("AIC", "BIC", "RMSE")))
