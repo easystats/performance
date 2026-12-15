@@ -23,6 +23,9 @@
 #'   - Generalized linear models: [Nagelkerke's R2][r2_nagelkerke]
 #'   - Multinomial Logit: [McFadden's R2][r2_mcfadden]
 #'   - Beta or ordered Beta: [Ferrari's R2][r2_ferrari]
+#'   - Dirichlet regression (package *DirichletReg*): squared correlation
+#'     between observed and fitted proportions, averaged across categories
+#'     (see 'Details'). The per-category values are returned as `R2_categories`.
 #'   - Models with zero-inflation: [R2 for zero-inflated models][r2_zeroinflated]
 #'   - Mixed models: [Nakagawa's R2][r2_nakagawa]
 #'   - Bayesian models: [R2 bayes][r2_bayes]
@@ -31,24 +34,55 @@
 #'     [McFadden's R2][r2_mcfadden].
 #'   - R2 for models from package *gamlss* is extracted directly from the
 #'     `summary()`, if available. Else, [McFadden's R2][r2_mcfadden] is returned.
+#'   - Quantile regression (package *quantreg*): R1 of Koenker and Machado
+#'     (1999), returned as `R2` (see 'Details').
+#'
+#' @details
+#' For `DirichletRegModel` objects, `r2()` returns the pseudo-R2 of Riera et al.
+#' (2025). It is the squared correlation between the observed proportions and
+#' the fitted (expected) proportions of each response category, averaged across
+#' categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+#' default here. Use `method = "pearson"` for the squared Pearson correlation.
+#' Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+#' because their log-likelihood is a log density and mostly positive (see
+#' [`r2_nagelkerke()`] and [`r2_mcfadden()`]). Cox and Snell's R2 depends only on
+#' the likelihood-ratio statistic and stays defined. It is available via
+#' [`r2_coxsnell()`].
+#'
+#' For quantile regression models (`rq` and `rqs` from package *quantreg*),
+#' `r2()` returns the R1 of Koenker and Machado (1999). It compares the check
+#' loss of the model with the check loss of the intercept-only model at the
+#' same quantile. The value is returned as `R2`, so that functions that use the
+#' `R2` column, such as [`model_performance()`] and [`compare_performance()`],
+#' find it. Its name and the printed output label it R1. `rqs` objects give one
+#' value per quantile.
+#'
+#' @references
+#' Koenker, R., and Machado, J. A. F. (1999). Goodness of fit and related
+#' inference processes for quantile regression. Journal of the American
+#' Statistical Association, 94(448), 1296-1310.
+#' \doi{10.1080/01621459.1999.10473882}
+#'
+#' Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+#' niche conservatism in non-native plants is largely dependent on their
+#' climatic niche breadth in the native range. Journal of Ecology.
+#' \doi{10.1111/1365-2745.70092}
 #'
 #' @section Comparing R2 values across model families:
-#' The R2 values that `r2()` returns have different meanings across model
-#' families. Linear models report the proportion of explained variance. Logistic
-#' models report Tjur's R2, the difference between the mean predicted
-#' probabilities of the two outcome classes. Other generalized linear models
-#' report Nagelkerke's R2, which is the relative increase in likelihood over the
-#' null model. Mixed models report Nakagawa's marginal and conditional R2, which
-#' are proportions of variance on the link scale. These proportions depend on
-#' the distribution-specific variance of the family.
+#' The interpretation of R2 depends on the model. For linear models, R2 is
+#' the proportion of explained variance. Tjur's R2 for logistic models is the
+#' difference in mean predicted probabilities between the observed outcome
+#' classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+#' null model. Nakagawa's marginal and conditional R2 for mixed models use
+#' variance components on the model scale. The distribution-specific variance
+#' depends on the model family.
 #'
-#' Not all pseudo-R2 values range from 0 to 1, and likelihood-based values
-#' often stay far below 1 for well-fitting models. R2 values of different
-#' families are therefore not comparable. Compare R2 values only between models
-#' of the same family and link function that use the same response and data.
-#' To compare models across families, use measures of prediction accuracy that
-#' are defined on the response scale, for example [`performance_rmse()`] or
-#' [`performance_logloss()`], or cross-validated indices.
+#' Pseudo-R2 measures can have different ranges and typical values. Compare
+#' values that use the same R2 definition, model family, link, response scale,
+#' and observations. To compare predictions across models of the same outcome,
+#' use a common measure such as [`performance_rmse()`] for quantitative outcomes
+#' or [`performance_logloss()`] for binary outcomes. Evaluate each model on
+#' the same held-out observations or use the same cross-validation splits.
 #'
 #' @note
 #' If there is no `r2()`-method defined for the given model class, `r2()` tries
@@ -215,6 +249,40 @@ r2.lm_robust <- function(model, ...) {
   attr(out, "model_type") <- "Linear"
   structure(class = "r2_generic", out)
 }
+
+
+# Koenker & Machado (1999), R1 = 1 - V_hat / V_tilde, where V_hat is the
+# minimized check loss of the model and V_tilde the check loss of the
+# intercept-only model at the same tau. `rho` stores the minimized loss. For
+# `rqs` objects, there is one value per tau. The value is stored as `R2`,
+# because other functions look for the `R2` column. Its name says R1.
+#' @export
+r2.rq <- function(model, ...) {
+  rho_null <- .safe({
+    null_call <- stats::update(model, . ~ 1, evaluate = FALSE)
+    # `quantreg` may not be attached
+    null_call[[1]] <- quote(quantreg::rq)
+    eval(null_call, envir = environment(stats::formula(model)))$rho
+  })
+  if (is.null(rho_null)) {
+    insight::format_warning("Could not fit the intercept-only quantile regression model.")
+    return(NULL)
+  }
+  r1 <- 1 - model$rho / rho_null
+  tau <- model$tau
+  if (length(r1) == 1L) {
+    names(r1) <- "R1 (Koenker-Machado)"
+  } else {
+    names(r1) <- paste0("R1 (Koenker-Machado, tau = ", tau, ")")
+  }
+  out <- list(R2 = r1)
+  attr(out, "model_type") <- "Quantile"
+  class(out) <- c("r2_pseudo", class(out))
+  out
+}
+
+#' @export
+r2.rqs <- r2.rq
 
 
 #' @export
@@ -938,11 +1006,24 @@ r2.vgam <- r2.vglm
 
 
 #' @export
-r2.DirichletRegModel <- function(model, ...) {
-  out <- list(R2_Nagelkerke = r2_nagelkerke(model))
-  names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
-  class(out) <- c("r2_pseudo", class(out))
-  out
+r2.DirichletRegModel <- function(model, method = c("spearman", "pearson"), ...) {
+  method <- match.arg(method)
+  # squared correlation between the observed and the fitted proportions of each
+  # category (Riera et al., 2025), averaged across categories
+  observed <- unclass(model$Y)[, seq_len(ncol(model$Y)), drop = FALSE]
+  fitted_values <- stats::fitted(model)
+  r2_categories <- vapply(
+    seq_len(ncol(observed)),
+    function(i) stats::cor(observed[, i], fitted_values[, i], method = method)^2,
+    numeric(1)
+  )
+  names(r2_categories) <- colnames(observed)
+  out <- list(
+    R2 = c(`Dirichlet R2` = mean(r2_categories)),
+    R2_categories = r2_categories
+  )
+  attr(out, "model_type") <- "Dirichlet"
+  structure(class = "r2_generic", out)
 }
 
 

@@ -86,7 +86,8 @@
 #' [`bayestestR::bayesian_as_frequentist`](https://easystats.github.io/bayestestR/reference/convert_bayesian_as_frequentist.html).
 #' If this conversion fails for a **brms** model, `check_model()` returns only
 #' the checks that work on the Bayesian model itself: the posterior predictive
-#' check (`"pp_check"`) and the check for multicollinearity (`"vif"`). A message
+#' check (`"pp_check"`), the check for multicollinearity (`"vif"`), and the
+#' check for outliers (`"outliers"`, based on Pareto k values). A message
 #' then lists the panels of the requested checks that were skipped (for
 #' example, `NORM` for `"normality"`) and the reason why the conversion failed.
 #' If none of the requested checks can be computed, `check_model()` gives an
@@ -396,16 +397,17 @@ check_model.default <- function(
     }
   }
 
-  # for binomial models with a binary outcome, the homogeneity plot is not
-  # drawn (see `.check_assumptions_glm()`), which can leave nothing to plot
-  if (
-    !length(assumptions_data) &&
-      isTRUE(minfo$is_bernoulli) &&
-      "homogeneity" %in% check
-  ) {
-    insight::format_error(
-      "None of the requested checks could be computed for this model."
-    )
+  # nothing to plot: either the homogeneity plot is not drawn for binary
+  # outcomes (see `.check_assumptions_glm()`), or the model class provides
+  # neither residuals nor predictions (e.g., `glmnet`)
+  # This runs only when no check returned data. Checks that do not use model
+  # residuals, such as posterior predictive checks, are not affected.
+  if (!length(assumptions_data) && .check_model_nothing_to_plot(model, minfo, check)) {
+    insight::format_error(paste0(
+      "None of the requested checks could be computed for models of class `",
+      class(model)[1],
+      "`."
+    ))
   }
 
   .add_check_model_attributes(
@@ -708,6 +710,73 @@ check_model.stanreg <- function(
 check_model.brmsfit <- check_model.stanreg
 
 
+#' @export
+check_model.ulam <- function(
+  model = NULL,
+  panel = TRUE,
+  check = "all",
+  detrend = TRUE,
+  bandwidth = "nrd",
+  type = "density",
+  residual_type = NULL,
+  show_dots = NULL,
+  show_ci = NULL,
+  maximum_dots = 2000,
+  size_dot = 2,
+  size_line = 0.8,
+  size_title = 12,
+  size_axis_title = base_size,
+  base_size = 10,
+  alpha = 0.2,
+  alpha_dot = 0.8,
+  ppc_range = NULL,
+  colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
+  theme = see::theme_lucid(),
+  verbose = FALSE,
+  show_smooth = TRUE,
+  ...
+) {
+  .check_show_smooth(show_smooth)
+  # the posterior predictive check is the only check for these models
+  if (any(c("all", "pp_check") %in% check)) {
+    .check_ulam_link(model)
+  }
+  # models from `rethinking::ulam()` have no frequentist counterpart, so only
+  # the checks that work for Bayesian models are shown
+  .check_model_bayesian_fallback(
+    model,
+    resp = NULL,
+    conversion_error = NULL,
+    panel = panel,
+    check = check,
+    detrend = isTRUE(detrend),
+    bandwidth = bandwidth,
+    type = type,
+    type_missing = missing(type),
+    show_dots = show_dots,
+    show_ci = show_ci,
+    show_smooth = show_smooth,
+    maximum_dots = maximum_dots,
+    size_dot = size_dot,
+    size_line = size_line,
+    size_title = size_title,
+    size_axis_title = size_axis_title,
+    base_size = base_size,
+    alpha = alpha,
+    alpha_dot = alpha_dot,
+    ppc_range = ppc_range,
+    colors = colors,
+    theme = theme,
+    verbose = verbose,
+    alert = paste(
+      "Models from `rethinking::ulam()` cannot be converted to frequentist",
+      "models, so `check_model()` only shows checks that work for Bayesian models."
+    ),
+    ...
+  )
+}
+
+
 # checks for Bayesian models that cannot be converted to frequentist models,
 # using only checks that work on the Bayesian model itself
 
@@ -736,6 +805,7 @@ check_model.brmsfit <- check_model.stanreg
   colors,
   theme,
   verbose,
+  alert = NULL,
   ...
 ) {
   # check model formula
@@ -755,6 +825,13 @@ check_model.brmsfit <- check_model.stanreg
   # multicollinearity --------------
   if (any(c("all", "vif") %in% check)) {
     dat$VIF <- .safe(suppressWarnings(.model_diagnostic_vif(model, verbose = verbose)))
+  }
+
+  # outliers, based on Pareto k from `loo()` --------------
+  if (any(c("all", "outliers") %in% check)) {
+    dat$OUTLIERS <- .safe(suppressWarnings(
+      check_outliers(model, method = "pareto", verbose = FALSE)
+    ))
   }
 
   # posterior predictive checks --------------
@@ -782,21 +859,29 @@ check_model.brmsfit <- check_model.stanreg
 
   # no check could be computed
   if (!length(dat)) {
-    insight::format_error(
-      paste(
+    if (is.null(alert)) {
+      msg <- paste(
         "The conversion to a frequentist model failed, and none of the",
         "requested checks could be computed for the Bayesian model."
-      ),
-      reason
-    )
+      )
+    } else {
+      msg <- "None of the requested checks could be computed for this model."
+    }
+    insight::format_error(msg, reason)
   }
 
   # tell user which panels of the requested checks need a frequentist model
   skipped <- .skipped_frequentist_checks(model, minfo, check)
-  msg <- paste(
-    "The conversion to a frequentist model failed, so `check_model()` only",
-    "shows checks that work for Bayesian models."
-  )
+  if (!is.null(dat$OUTLIERS)) {
+    skipped <- setdiff(skipped, c("OUTLIERS", "INFLUENTIAL"))
+  }
+  msg <- alert
+  if (is.null(msg)) {
+    msg <- paste(
+      "The conversion to a frequentist model failed, so `check_model()` only",
+      "shows checks that work for Bayesian models."
+    )
+  }
   if (length(skipped)) {
     msg <- paste0(msg, " Skipped checks: ", toString(skipped), ".")
   }
@@ -1314,4 +1399,9 @@ check_model.DHARMa <- check_model.performance_simres
 
   class(dat) <- c("check_model", "see_check_model", "data.frame")
   dat
+}
+
+.check_model_nothing_to_plot <- function(model, minfo, check) {
+  (isTRUE(minfo$is_bernoulli) && "homogeneity" %in% check) ||
+    is.null(.safe(suppressWarnings(insight::get_residuals(model))))
 }
