@@ -70,6 +70,15 @@ the threshold. A small p-value supports equivalence, which means the
 model fits at least as well as the threshold demands (Yuan et al., 2016).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">test_rmsea_equivalence</span><span class="op">(</span></span>
+<span>  <span class="va">model</span>,</span>
+<span>  thresholds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>excellent <span class="op">=</span> <span class="fl">0.01</span>, close <span class="op">=</span> <span class="fl">0.05</span>, fair <span class="op">=</span> <span class="fl">0.08</span>, mediocre <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+    </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>

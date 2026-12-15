@@ -7,6 +7,17 @@ than the threshold. A small p-value supports equivalence, which means
 the model fits at least as well as the threshold demands (Yuan et al.,
 2016).
 
+## Usage
+
+``` r
+test_rmsea_equivalence(
+  model,
+  thresholds = c(excellent = 0.01, close = 0.05, fair = 0.08, mediocre = 0.1),
+  alpha = 0.05,
+  ...
+)
+```
+
 ## Arguments
 
 - model:

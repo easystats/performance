@@ -199,7 +199,7 @@
   [`test_vuong()`](https://easystats.github.io/performance/reference/test_performance.md)
   [`test_wald()`](https://easystats.github.io/performance/reference/test_performance.md)
   : Test if models are different
-- [`test_rmsea_equivalence`](https://easystats.github.io/performance/reference/test_rmsea_equivalence.md)
+- [`test_rmsea_equivalence()`](https://easystats.github.io/performance/reference/test_rmsea_equivalence.md)
   : Equivalence test for the RMSEA of SEM and CFA models
 
 ## R2 Functions
