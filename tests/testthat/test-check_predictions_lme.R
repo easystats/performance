@@ -1,4 +1,5 @@
 skip_if_not_installed("nlme")
+skip_if_not_installed("reformulas")
 
 test_that("check_predictions() works for lme models, #499", {
   m <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)

@@ -2,6 +2,8 @@
 # is the position in the model data (as in the influential observations data)
 # and the row names are the observation names (easystats/performance#849).
 
+skip_if_not_installed("see")
+
 qq_data <- function(model, ...) {
   suppressMessages(check_model(model, check = "qq", panel = FALSE, ...))$QQ
 }
