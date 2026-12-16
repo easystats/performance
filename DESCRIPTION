@@ -185,4 +185,4 @@ Config/Needs/website:
     easystats/easystatstemplate
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
-Remotes: easystats/insight, easystats/parameters, florianhartig/DHARMa/DHARMa
+Remotes: easystats/insight, easystats/parameters, easystats/bayestestR, florianhartig/DHARMa/DHARMa
