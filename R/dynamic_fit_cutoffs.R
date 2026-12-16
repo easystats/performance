@@ -4,13 +4,13 @@
 #' upper confidence limit) and SRMR of a **lavaan** model. The cutoffs are
 #' tailored to the model, the sample size, the missing data pattern and the
 #' response scale of the observed data. The function implements the direct
-#' discrepancy dynamic fit index (3DFI) method of McNeish and Wolf (2024).
+#' discrepancy dynamic fit index method of McNeish and Wolf (2024).
 #'
 #' @param model A **lavaan** model fitted to a single group. Models fitted to
 #'   raw data or to a covariance matrix (`sample.cov` and `sample.nobs`) are
 #'   supported. Models with ordered indicators need raw data.
 #' @param mad Numeric vector of target mean absolute discrepancies (MAD), see
-#'   section 'Method'. The defaults `0.038`, `0.05` and `0.06` are labelled
+#'   section 'Method'. The defaults `0.038`, `0.05` and `0.06` are labeled
 #'   "close", "fair" and "mediocre" in the output. The correctly specified model
 #'   (`MAD = 0`) is always simulated, and a `0` in `mad` is ignored.
 #' @param iterations Number of simulated data sets per MAD level (and for the
@@ -95,7 +95,7 @@
 #'   data.
 #' - The indices are the standard (not the scaled or robust) CFI, RMSEA, RMSEA
 #'   upper confidence limit and SRMR from [`model_performance()`][model_performance.lavaan].
-#' - The package **clusterGeneration** needs to be installed.
+#' - Install `clusterGeneration` before calling this function.
 #'
 #' @references
 #'

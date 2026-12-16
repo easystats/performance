@@ -18,7 +18,7 @@ raw data or to a covariance matrix (\code{sample.cov} and \code{sample.nobs}) ar
 supported. Models with ordered indicators need raw data.}
 
 \item{mad}{Numeric vector of target mean absolute discrepancies (MAD), see
-section 'Method'. The defaults \code{0.038}, \code{0.05} and \code{0.06} are labelled
+section 'Method'. The defaults \code{0.038}, \code{0.05} and \code{0.06} are labeled
 "close", "fair" and "mediocre" in the output. The correctly specified model
 (\code{MAD = 0}) is always simulated, and a \code{0} in \code{mad} is ignored.}
 
@@ -54,7 +54,7 @@ Compute simulation-based cutoffs for the fit indices CFI, RMSEA (and its
 upper confidence limit) and SRMR of a \strong{lavaan} model. The cutoffs are
 tailored to the model, the sample size, the missing data pattern and the
 response scale of the observed data. The function implements the direct
-discrepancy dynamic fit index (3DFI) method of McNeish and Wolf (2024).
+discrepancy dynamic fit index method of McNeish and Wolf (2024).
 }
 \section{Method}{
 
@@ -124,7 +124,7 @@ distribution. The method does not reproduce non-normality of continuous
 data.
 \item The indices are the standard (not the scaled or robust) CFI, RMSEA, RMSEA
 upper confidence limit and SRMR from \code{\link[=model_performance.lavaan]{model_performance()}}.
-\item The package \strong{clusterGeneration} needs to be installed.
+\item Install \code{clusterGeneration} before calling this function.
 }
 }
 
