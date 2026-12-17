@@ -76,12 +76,29 @@ simulate_residuals <- function(x, iterations = 250, ...) {
   # extracting the residuals from it because the object contains important stuff
   # in it that we'll want to pass onto other functions later, such as passing
   # the fitted model into check_model().
-  if (inherits(x, "gamlss")) {
+  if (inherits(x, "sdmTMB")) {
+    # DHARMa has no `sdmTMB` support: `predict()` returns a data frame
+    out <- .simulate_residuals_sdmtmb(x, iterations, ...)
+  } else if (inherits(x, "gamlss")) {
     out <- .simulate_residuals_gamlss(x, iterations = iterations, ...)
   } else {
     out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
   }
   class(out) <- c("performance_simres", "see_performance_simres", class(out))
+  out
+}
+
+
+# helper ------------------------------
+
+.simulate_residuals_sdmtmb <- function(x, iterations, ...) {
+  out <- DHARMa::createDHARMa(
+    simulatedResponse = as.matrix(stats::simulate(x, nsim = iterations, ...)),
+    observedResponse = insight::get_response(x, verbose = FALSE),
+    fittedPredictedResponse = stats::predict(x, type = "response")$est,
+    integerResponse = isTRUE(insight::model_info(x, verbose = FALSE)$is_count)
+  )
+  out$fittedModel <- x
   out
 }
 
@@ -104,11 +121,20 @@ simulate_residuals <- function(x, iterations = 250, ...) {
     )
   }
 
-  fitted_parameters <- gamlss::predictAll(x, type = "response", data = insight::get_data(x, verbose = FALSE))
-  observed <- as.numeric(fitted_parameters$y)
-  parameters <- fitted_parameters[x$parameters]
+  observed <- as.numeric(x$y)
+  parameters <- stats::setNames(
+    lapply(x$parameters, function(parameter) stats::fitted(x, what = parameter)),
+    x$parameters
+  )
+  fitted_response <- as.numeric(stats::fitted(x))
+  if (!is.null(x$bd)) {
+    parameters$bd <- as.numeric(x$bd)
+    fitted_response <- fitted_response * parameters$bd
+  }
   n_obs <- length(observed)
 
+  random_state <- DHARMa::getRandomState(seed)
+  on.exit(random_state$restoreCurrent(), add = TRUE)
   simulated <- vapply(seq_len(iterations), function(i) {
     do.call(r_function, c(list(n = n_obs), parameters))
   }, numeric(n_obs))
@@ -116,11 +142,12 @@ simulate_residuals <- function(x, iterations = 250, ...) {
   out <- DHARMa::createDHARMa(
     simulatedResponse = simulated,
     observedResponse = observed,
-    fittedPredictedResponse = as.numeric(stats::fitted(x)),
+    fittedPredictedResponse = fitted_response,
     integerResponse = identical(x$type, "Discrete"),
-    seed = seed,
+    seed = FALSE,
     ...
   )
+  out$randomState <- random_state
   out$fittedModel <- x
   out
 }

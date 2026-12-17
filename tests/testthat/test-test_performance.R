@@ -110,3 +110,14 @@ test_that("test_performance - single model", {
   out2 <- test_performance(m1, m2, verbose = FALSE)
   expect_equal(out1$Omega2, out2$Omega2, tolerance = 1e-3)
 })
+
+test_that("test_performance - mixed models skip Vuong's test", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("CompQuadForm")
+  m1 <- lme4::lmer(Sepal.Length ~ Sepal.Width + (1 | Species), data = iris)
+  m2 <- lme4::lmer(Sepal.Length ~ Petal.Width + (1 | Species), data = iris)
+  out <- suppressMessages(test_performance(m1, m2))
+  expect_false(any(c("Omega2", "p_Omega2") %in% colnames(out)))
+  expect_true("BF" %in% colnames(out))
+  expect_error(suppressMessages(test_vuong(m1, m2)), "not available for mixed models")
+})
