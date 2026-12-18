@@ -108,7 +108,7 @@
 
   # retrieve lowest category
   minval <- min(x, na.rm = TRUE)
-  sapply(x, function(y) y - minval)
+  x - minval
 }
 
 
