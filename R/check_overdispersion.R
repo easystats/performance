@@ -103,7 +103,7 @@ check_overdispersion.default <- function(x, ...) {
   .is_model_valid(x)
   insight::format_error(
     paste0(
-      "`check_overdisperion()` not yet implemented for models of class `",
+      "`check_overdispersion()` not yet implemented for models of class `",
       class(x)[1],
       "`."
     )
