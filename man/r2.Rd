@@ -98,6 +98,24 @@ If there is no \code{r2()}-method defined for the given model class, \code{r2()}
 to return a "generic" r-quared value, calculated as following:
 \code{1-sum((y-y_hat)^2)/sum((y-y_bar)^2)}
 }
+\section{Comparing R2 values across model families}{
+
+The interpretation of R2 depends on the model. For linear models, R2 is
+the proportion of explained variance. Tjur's R2 for logistic models is the
+difference in mean predicted probabilities between the observed outcome
+classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+null model. Nakagawa's marginal and conditional R2 for mixed models use
+variance components on the model scale. The distribution-specific variance
+depends on the model family.
+
+Pseudo-R2 measures can have different ranges and typical values. Compare
+values that use the same R2 definition, model family, link, response scale,
+and observations. To compare predictions across models of the same outcome,
+use a common measure such as \code{\link[=performance_rmse]{performance_rmse()}} for quantitative outcomes
+or \code{\link[=performance_logloss]{performance_logloss()}} for binary outcomes. Evaluate each model on
+the same held-out observations or use the same cross-validation splits.
+}
+
 \examples{
 \dontshow{if (require("lme4")) withAutoprint(\{ # examplesIf}
 # Pseudo r-quared for GLM
@@ -125,6 +143,7 @@ climatic niche breadth in the native range. Journal of Ecology.
 }
 \seealso{
 \code{\link[=r2_bayes]{r2_bayes()}}, \code{\link[=r2_coxsnell]{r2_coxsnell()}}, \code{\link[=r2_kullback]{r2_kullback()}}, \code{\link[=r2_loo]{r2_loo()}},
-\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}}, \code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}},
-\code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and \code{\link[=r2_mlm]{r2_mlm()}}.
+\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_multilevel]{r2_multilevel()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}},
+\code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}}, \code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and
+\code{\link[=r2_mlm]{r2_mlm()}}.
 }

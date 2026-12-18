@@ -3,6 +3,14 @@
 \name{test_rmsea_equivalence}
 \alias{test_rmsea_equivalence}
 \title{Equivalence test for the RMSEA of SEM and CFA models}
+\usage{
+test_rmsea_equivalence(
+  model,
+  thresholds = c(excellent = 0.01, close = 0.05, fair = 0.08, mediocre = 0.1),
+  alpha = 0.05,
+  ...
+)
+}
 \arguments{
 \item{model}{A \strong{lavaan} model.}
 

@@ -103,7 +103,7 @@ check_overdispersion.default <- function(x, ...) {
   .is_model_valid(x)
   insight::format_error(
     paste0(
-      "`check_overdisperion()` not yet implemented for models of class `",
+      "`check_overdispersion()` not yet implemented for models of class `",
       class(x)[1],
       "`."
     )
@@ -206,7 +206,7 @@ print.check_overdisp <- function(x, digits = 3, ...) {
 
   if (pval > 0.05) {
     message("No overdispersion detected.")
-  } else if (x$dispersion_ratio > 1) {
+  } else if (orig_x$dispersion_ratio > 1) {
     message("Overdispersion detected.", quasi_note)
   } else {
     message("Underdispersion detected.", quasi_note)
