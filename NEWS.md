@@ -2,6 +2,9 @@
 
 ## Changes
 
+* The documentation of `r2()` explains when R2 values are comparable and
+  suggests prediction metrics for comparisons across families (#332).
+
 * `r2()` for non-mixed *glmmTMB* models with a dispersion model warns that the
   effects of the dispersion model are ignored (#435).
 
