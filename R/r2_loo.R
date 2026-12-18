@@ -38,7 +38,8 @@
 #'   refresh = 0,
 #'   show_messages = FALSE
 #' ))
-#' r2_loo(model)
+#' # the Pareto k diagnostics of the 500-iteration model trigger a loo warning
+#' suppressWarnings(r2_loo(model))
 #' @export
 r2_loo <- function(model, robust = TRUE, ci = 0.95, verbose = TRUE, ...) {
   loo_r2 <- r2_loo_posterior(model, verbose = verbose, ...)
