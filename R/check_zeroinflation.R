@@ -31,10 +31,13 @@
 #' In case of negative binomial models, models with zero-inflation component,
 #' or hurdle models, the results from `check_zeroinflation()` are based on
 #' [`simulate_residuals()`], i.e. `check_zeroinflation(simulate_residuals(model))`
-#' is internally called if necessary. `simulate_residuals()` does not support
-#' `zeroinfl` and `hurdle` models (package **pscl**). For these models, the
-#' predicted number of zeros is the sum of the predicted probabilities of a zero
-#' count, and no p-value is computed.
+#' is internally called if necessary. The current DHARMa simulation path
+#' excludes `zeroinfl` and `hurdle` models (package **pscl**) and models from
+#' **fixest** and **glmx**. For these models, the predicted number of zeros is
+#' the sum of the predicted probabilities of a zero count, and no p-value is
+#' computed. For negative binomial models from **fixest** and **glmx**, these
+#' probabilities come from the negative binomial distribution with the
+#' estimated dispersion parameter `theta`.
 #'
 #' @section Tests based on simulated residuals:
 #' For certain models, resp. model from certain families, tests are based on
@@ -85,12 +88,13 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   }
 
   # get actual zero of response
-  w <- if (weighted) {
-    insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
+  is_zero <- insight::get_response(x, verbose = FALSE) == 0L
+  if (weighted) {
+    w <- insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
   } else {
-    1
+    w <- 1
   }
-  obs.zero <- sum(w * (insight::get_response(x, verbose = FALSE) == 0L))
+  obs.zero <- if (weighted) sum(w * is_zero) else sum(is_zero)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -116,8 +120,14 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
 
   # get predictions of outcome
   mu <- stats::fitted(x)
-  # get predicted zero-counts
-  pred.zero <- round(sum(w * stats::dpois(x = 0, lambda = mu)))
+  # get predicted zero-counts, using the fitted dispersion when available
+  theta <- if (model_info$is_negbin) .negbin_theta(x)
+  if (is.null(theta)) {
+    p_zero <- stats::dpois(x = 0, lambda = mu)
+  } else {
+    p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
+  }
+  pred.zero <- round(sum(w * p_zero))
 
   # proportion
   structure(
@@ -129,6 +139,23 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
       tolerance = tolerance
     )
   )
+}
+
+
+# dispersion parameter theta for fixest and glmx models
+.negbin_theta <- function(x) {
+  if (inherits(x, "fixest")) {
+    theta <- x$theta
+  } else if (inherits(x, "glmx")) {
+    # glmx stores the extra parameter on the scale of its link function
+    theta <- x$xlink$linkinv(x$coefficients$extra)
+  } else {
+    return(NULL)
+  }
+  if (!is.numeric(theta) || length(theta) != 1L || !is.finite(theta) || theta <= 0) {
+    insight::format_error("The dispersion parameter `theta` must be a finite positive number.")
+  }
+  as.vector(theta)
 }
 
 
