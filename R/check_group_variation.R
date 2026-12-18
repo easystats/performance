@@ -282,10 +282,10 @@ print_html.check_group_variation <- function(x, digits = 3, zap_small = TRUE, ..
   x_orig <- x
   caption <- "Check group variation"
 
-  if (insight::n_unique(x$group) == 1L) {
-    x$group <- group_by <- NULL
+  if (insight::n_unique(x$Group) == 1L) {
+    x$Group <- group_by <- NULL
   } else {
-    group_by <- "group"
+    group_by <- "Group"
   }
 
   x$r <- insight::format_value(

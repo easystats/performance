@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.39
+Version: 0.20.0.41
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -104,7 +104,8 @@ Suggests:
     curl,
     dagitty,
     dbscan,
-    DHARMa (>= 0.4.7),
+    DHARMa (>= 0.6.0),
+    DirichletReg,
     discovr,
     effectsize,
     estimatr,
@@ -115,6 +116,7 @@ Suggests:
     gamm4,
     ggdag,
     glmmTMB (>= 1.1.12),
+    glmnet,
     glmx,
     GPArotation,
     graphics,
@@ -160,9 +162,11 @@ Suggests:
     reformulas,
     rempsyc,
     rmarkdown,
+    rms,
     rstanarm,
     rstantools,
     sandwich,
+    sdmTMB,
     see (>= 0.13.0),
     survey,
     survival,
@@ -181,3 +185,4 @@ Config/Needs/website:
     easystats/easystatstemplate
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
+Remotes: easystats/insight, easystats/parameters, easystats/bayestestR, florianhartig/DHARMa/DHARMa

@@ -68,6 +68,22 @@
 #' climatic niche breadth in the native range. Journal of Ecology.
 #' \doi{10.1111/1365-2745.70092}
 #'
+#' @section Comparing R2 values across model families:
+#' The interpretation of R2 depends on the model. For linear models, R2 is
+#' the proportion of explained variance. Tjur's R2 for logistic models is the
+#' difference in mean predicted probabilities between the observed outcome
+#' classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+#' null model. Nakagawa's marginal and conditional R2 for mixed models use
+#' variance components on the model scale. The distribution-specific variance
+#' depends on the model family.
+#'
+#' Pseudo-R2 measures can have different ranges and typical values. Compare
+#' values that use the same R2 definition, model family, link, response scale,
+#' and observations. To compare predictions across models of the same outcome,
+#' use a common measure such as [`performance_rmse()`] for quantitative outcomes
+#' or [`performance_logloss()`] for binary outcomes. Evaluate each model on
+#' the same held-out observations or use the same cross-validation splits.
+#'
 #' @note
 #' If there is no `r2()`-method defined for the given model class, `r2()` tries
 #' to return a "generic" r-quared value, calculated as following:
@@ -75,8 +91,9 @@
 #'
 #' @seealso
 #' [`r2_bayes()`], [`r2_coxsnell()`], [`r2_kullback()`], [`r2_loo()`],
-#' [`r2_mcfadden()`], [`r2_nagelkerke()`], [`r2_nakagawa()`], [`r2_tjur()`],
-#' [`r2_xu()`], [`r2_zeroinflated()`], and [`r2_mlm()`].
+#' [`r2_mcfadden()`], [`r2_multilevel()`], [`r2_nagelkerke()`],
+#' [`r2_nakagawa()`], [`r2_tjur()`], [`r2_xu()`], [`r2_zeroinflated()`], and
+#' [`r2_mlm()`].
 #'
 #' @examplesIf require("lme4")
 #' # Pseudo r-quared for GLM
@@ -585,6 +602,11 @@ r2.glmmTMB <- function(model, ci = NULL, tolerance = 1e-5, verbose = TRUE, ...) 
 
   # retrieve information about model
   info <- insight::model_info(model, verbose = FALSE)
+
+  # R2 is not unique for models with a dispersion model (#435)
+  if (verbose && !is.null(insight::find_predictors(model, component = "dispersion", flatten = TRUE))) {
+    insight::format_warning("Effects of dispersion model are ignored.")
+  }
 
   # all zero-inflated models use the default method
   if (info$is_zero_inflated) {
