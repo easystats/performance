@@ -52,6 +52,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* New function `test_r2()`, which compares the R2 of nested linear models in
+  sequential order. It returns the change in R2, a bootstrap confidence
+  interval of the change, and the F-test (#28).
+
 * `check_model()` for *brms* models that cannot be converted to frequentist
   models now also returns the outlier check, which uses Pareto k values from
   `loo()`, in addition to the posterior predictive check and the check for
