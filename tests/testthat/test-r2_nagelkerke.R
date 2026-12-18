@@ -145,6 +145,15 @@ test_that("r2_mcfadden for DirichletRegModel is NA for positive log-likelihoods"
 
 test_that("r2_coxsnell for DirichletRegModel matches the hand computation", {
   skip_if_not_installed("DirichletReg")
+  skip_if(
+    is.null(utils::getS3method(
+      "null_model",
+      "DirichletRegModel",
+      optional = TRUE,
+      envir = asNamespace("insight")
+    )),
+    "insight has no `null_model()` method for DirichletRegModel"
+  )
   data(ArcticLake, package = "DirichletReg")
   ArcticLake$Y <- suppressWarnings(DirichletReg::DR_data(ArcticLake[, 1:3]))
   m <- DirichletReg::DirichReg(Y ~ depth, ArcticLake, model = "common")
