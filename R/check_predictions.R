@@ -27,7 +27,8 @@
 #' @param re_formula Formula containing group-level effects (random effects) to
 #'   be considered in the simulated data. If `NULL` (default), condition
 #'   on all random effects. If `NA` or `~0`, condition on no random
-#'   effects. See `simulate()` in **lme4**.
+#'   effects. See `simulate()` in **lme4**. For `lme` models (**nlme**), only
+#'   `NULL`, `NA` and `~0` are supported.
 #' @param bandwidth A character string indicating the smoothing bandwidth to
 #'   be used. Unlike `stats::density()`, which used `"nrd0"` as default, the
 #'   default used here is `"nrd"` (which seems to give more plausible results
@@ -67,9 +68,16 @@
 #'   lists the names of the responses.
 #'
 #' @note Every model object that has a `simulate()`-method should work with
-#' `check_predictions()`. On R 3.6.0 and higher, if **bayesplot** (or a
+#' `check_predictions()`. For models of class `nls`, which have no `simulate()`
+#' method, responses are drawn from a normal distribution with the fitted values
+#' as mean and the residual standard deviation as standard deviation. These
+#' draws do not include the uncertainty of the parameter estimates. On R 3.6.0 and higher, if **bayesplot** (or a
 #' package that imports **bayesplot** such as **rstanarm** or **brms**)
 #' is loaded, `pp_check()` is also available as an alias for `check_predictions()`.
+#'
+#' Models of class `multinom` (**nnet**) and `bracl` (**brglm2**) have no
+#' `simulate()`-method. For these models, one category per observation is drawn
+#' from the fitted class probabilities.
 #'
 #' If `check_predictions()` doesn't work as expected, try setting `verbose = TRUE`
 #' to get hints about possible problems.
@@ -316,6 +324,120 @@ check_predictions.brmsfit <- check_predictions.stanreg
 
 
 #' @export
+check_predictions.ulam <- function(
+  model = NULL,
+  iterations = 50,
+  check_range = FALSE,
+  bandwidth = "nrd",
+  type = "density",
+  verbose = TRUE,
+  response = NULL,
+  ...
+) {
+  insight::check_if_installed(
+    "rethinking",
+    "to create posterior predictive checks for models from `rethinking::ulam()`"
+  )
+  .check_ulam_link(model)
+  minfo <- insight::model_info(model, verbose = FALSE)
+
+  # try to find sensible default for "type" argument
+  suggest_dots <- minfo$is_bernoulli ||
+    minfo$is_count ||
+    minfo$is_ordinal ||
+    minfo$is_categorical ||
+    minfo$is_multinomial
+  if (missing(type) && suggest_dots) {
+    type <- "discrete_interval"
+  }
+  type <- insight::validate_argument(
+    type,
+    c("density", "discrete_dots", "discrete_interval", "discrete_both")
+  )
+
+  # `rethinking::sim()` simulates the outcome of the first likelihood of the
+  # model, with one row per posterior draw. For `ulam` models, it ignores `n`
+  # (rmcelreath/rethinking#339) and uses as many draws as `post` has, so we
+  # pass a random subset of draws.
+  sim <- get("sim", envir = asNamespace("rethinking"))
+  post <- .ulam_posterior(model)
+  n_draws <- NROW(post[[1]])
+  if (n_draws < 2L) {
+    insight::format_error(
+      "Posterior predictive checks need at least two posterior draws."
+    )
+  }
+  draws <- sort(sample.int(n_draws, min(iterations, n_draws)))
+  # for a single draw, `rethinking::link()` drops the dimension of the draws
+  # and `rethinking::sim()` fails, so we simulate one more draw and drop it
+  sim_draws <- draws
+  if (length(draws) == 1L) {
+    sim_draws <- c(draws, draws %% n_draws + 1L)
+  }
+  post <- lapply(post, .subset_draws, draws = sim_draws)
+  sims <- sim(model, post = post, ...)
+  out <- as.data.frame(t(sims[seq_along(draws), , drop = FALSE]))
+  colnames(out) <- paste0("sim_", seq_len(ncol(out)))
+  out$y <- insight::get_response(model)
+
+  attr(out, "check_range") <- check_range
+  attr(out, "response_name") <- insight::find_response(model)
+  attr(out, "bandwidth") <- bandwidth
+  attr(out, "model_info") <- minfo
+  attr(out, "type") <- type
+  class(out) <- c("performance_pp_check", "see_performance_pp_check", class(out))
+  out
+}
+
+
+# `rethinking::sim()` uses `rethinking::link()`, which fails for models without
+# a linear model, e.g. `y ~ dnorm(mu, sigma)` with a prior for `mu`
+.check_ulam_link <- function(model) {
+  if (!length(model@formula_parsed$link_funcs)) {
+    insight::format_error(
+      paste(
+        "Posterior predictive checks need a linear model in the formula list",
+        "of `rethinking::ulam()`, for example `mu <- a` with a prior for `a`."
+      ),
+      "`rethinking::sim()` cannot simulate the outcome of models without a linear model."
+    )
+  }
+}
+
+
+# posterior draws in the format of `rethinking::extract.samples()`: a list with
+# one array per variable, with the draws in the first dimension
+.ulam_posterior <- function(model) {
+  fit <- attr(model, "cstanfit")
+  if (is.null(fit)) {
+    # rstan fits, for which `extract.samples()` calls `rstan::extract()`
+    extract_samples <- get("extract.samples", envir = asNamespace("rethinking"))
+    return(extract_samples(model))
+  }
+  # cmdstanr fits. `extract.samples()` calls functions from *posterior* that it
+  # does not import, so it fails unless *posterior* is attached.
+  insight::check_if_installed("posterior")
+  variables <- setdiff(
+    fit$metadata()$stan_variables,
+    c("lp__", "log_lik", "dev")
+  )
+  draws <- posterior::as_draws_rvars(fit$draws(variables = variables))
+  lapply(draws, posterior::draws_of)
+}
+
+
+# select posterior draws, i.e. elements of the first dimension, of a vector,
+# matrix or array
+.subset_draws <- function(x, draws) {
+  if (is.null(dim(x))) {
+    return(x[draws])
+  }
+  other_dims <- rep(list(TRUE), length(dim(x)) - 1)
+  do.call(`[`, c(list(x, draws), other_dims, list(drop = FALSE)))
+}
+
+
+#' @export
 check_predictions.BFBayesFactor <- function(
   model = NULL,
   iterations = 50,
@@ -362,15 +484,57 @@ check_predictions.BFBayesFactor <- function(
 pp_check.BFBayesFactor <- check_predictions.BFBayesFactor
 
 
+# `parsnip` model fits wrap the underlying model in `$fit`
 #' @export
-check_predictions.lme <- function(model = NULL, ...) {
-  insight::format_error(
-    "`check_predictions()` does currently not work for models of class `lme`."
-  )
+check_predictions.model_fit <- function(model = NULL, ...) {
+  check_predictions(model$fit, ...)
+}
+
+
+# nls has no `simulate()` method. As for Bayes factor models, responses are
+# drawn from N(fitted, sigma^2), conditional on the estimated parameters.
+.simulate_nls <- function(object, iterations) {
+  mu <- as.numeric(stats::fitted(object))
+  sigma_hat <- as.numeric(insight::get_sigma(object))
+  sims <- replicate(iterations, stats::rnorm(length(mu), mu, sigma_hat))
+  out <- as.data.frame(sims)
+  colnames(out) <- paste0("sim_", seq_len(iterations))
+  out
 }
 
 
 # pp-check functions -------------------------------------
+
+# Simulate responses for models without a `simulate()` method, but with
+# fitted class probabilities (`nnet::multinom()`, `brglm2::bracl()`). One
+# category is drawn per observation from its fitted probabilities. Returns a
+# data frame of factors with the levels of the observed response.
+.simulate_categories <- function(model, iterations = 50) {
+  probs <- .safe(stats::predict(model, type = "probs"))
+  response <- insight::get_response(model)
+  if (is.null(probs) || !is.factor(response)) {
+    return(NULL)
+  }
+  response_levels <- levels(response)
+  # binary models return the probability of the second level only
+  if (!is.matrix(probs)) {
+    probs <- cbind(1 - probs, probs)
+  }
+  if (ncol(probs) != length(response_levels) || nrow(probs) != length(response)) {
+    return(NULL)
+  }
+  cum_probs <- t(apply(probs, 1, cumsum))
+  n_obs <- nrow(probs)
+  out <- lapply(seq_len(iterations), function(i) {
+    # inverse CDF sampling, the min() guards against rounding at 1
+    idx <- 1 + rowSums(stats::runif(n_obs) > cum_probs)
+    factor(response_levels[pmin(idx, length(response_levels))], levels = response_levels)
+  })
+  out <- as.data.frame(out)
+  colnames(out) <- paste0("sim_", seq_len(iterations))
+  out
+}
+
 
 pp_check.lm <- function(
   object,
@@ -405,8 +569,17 @@ pp_check.lm <- function(
     ))
   }
 
-  # else, proceed as usual
-  out <- .safe(stats::simulate(object, nsim = iterations, re.form = re_formula, ...))
+  # else, proceed as usual. `nlme::simulate.lme()` returns log-likelihoods of
+  # refitted models, not responses, so lme models use their own simulation.
+  # multinom and bracl models have no `simulate()` method, so we draw
+  # categories from the fitted class probabilities
+  if (inherits(object, "lme")) {
+    out <- .simulate_lme(object, nsim = iterations, re_formula = re_formula, ...)
+  } else if (inherits(object, c("multinom", "brmultinom"))) {
+    out <- .simulate_categories(object, iterations)
+  } else {
+    out <- .safe(stats::simulate(object, nsim = iterations, re.form = re_formula, ...))
+  }
 
   # if it fails, try insight methods
   if (is.null(out)) {
@@ -421,6 +594,17 @@ pp_check.lm <- function(
       colnames(sims) <- gsub("^iter_(\\d+)", "sim_\\1", colnames(sims))
       sims
     })
+  }
+
+  # nls has no `simulate()` method
+  if (is.null(out) && inherits(object, "nls")) {
+    out <- .simulate_nls(object, iterations)
+  }
+
+  # some models (e.g. sdmTMB) return a matrix from `simulate()`
+  if (is.matrix(out)) {
+    out <- as.data.frame(out)
+    colnames(out) <- paste0("sim_", seq_len(ncol(out)))
   }
 
   # validation check, for mixed models, where re.form = NULL (default) might fail
@@ -649,7 +833,7 @@ print.performance_pp_check <- function(x, verbose = TRUE, ...) {
 
   if (isTRUE(verbose)) {
     if (is.numeric(original)) {
-      if (min(replicated) > min(original)) {
+      if (min(replicated, na.rm = TRUE) > min(original, na.rm = TRUE)) {
         insight::print_color(
           insight::format_message(
             "Warning: Minimum value of original data is not included in the replicated data.",
@@ -659,7 +843,7 @@ print.performance_pp_check <- function(x, verbose = TRUE, ...) {
         )
       }
 
-      if (max(replicated) < max(original)) {
+      if (max(replicated, na.rm = TRUE) < max(original, na.rm = TRUE)) {
         insight::print_color(
           insight::format_message(
             "Warning: Maximum value of original data is not included in the replicated data.",
@@ -703,6 +887,84 @@ plot.performance_pp_check <- function(x, ...) {
 
 
 # helper --------------------
+
+# Simulate responses from a `nlme::lme()` model. Follows the parametric
+# simulation in `nlme::simulate.lme()` (https://stats.stackexchange.com/a/28627):
+# y = X * beta + Z * b + e, with b drawn from N(0, sigma^2 * D) for each
+# grouping level and e drawn from N(0, sigma^2). Models with `correlation` or
+# `weights` structures are not supported, as in `nlme::simulate.lme()`. `seed`
+# is handled as in `stats::simulate()`.
+.simulate_lme <- function(model, nsim = 50, re_formula = NULL, seed = NULL, ...) {
+  unsupported <- c(
+    "`correlation`" = !is.null(model$modelStruct$corStruct),
+    "`weights` (variance function)" = !is.null(model$modelStruct$varStruct)
+  )
+  if (any(unsupported)) {
+    insight::format_error(paste0(
+      "`check_predictions()` does not support `lme` models with ",
+      toString(names(unsupported)[unsupported]),
+      " structures."
+    ))
+  }
+  if (!is.null(seed)) {
+    if (!exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
+      stats::runif(1)
+    }
+    old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
+    on.exit(assign(".Random.seed", old_seed, envir = .GlobalEnv))
+    set.seed(seed)
+  }
+  # random effects are either all drawn (NULL) or all dropped (NA, ~0)
+  if (is.null(re_formula)) {
+    use_re <- TRUE
+  } else if (
+    isTRUE(is.na(re_formula)) ||
+      (inherits(re_formula, "formula") &&
+        identical(deparse(re_formula[[length(re_formula)]]), "0"))
+  ) {
+    use_re <- FALSE
+  } else {
+    insight::format_error(
+      "For `lme` models, `re_formula` must be `NULL` (all random effects), `NA` or `~0` (no random effects)."
+    )
+  }
+
+  fixed <- as.numeric(stats::predict(model, level = 0))
+  n <- length(fixed)
+  sig <- model$sigma
+  sims <- matrix(fixed, nrow = n, ncol = nsim) +
+    matrix(stats::rnorm(n * nsim, sd = sig), nrow = n, ncol = nsim)
+
+  if (use_re) {
+    re_struct <- model$modelStruct$reStruct
+    dat <- nlme::getData(model)
+    groups <- model$groups
+    if (nrow(dat) != nrow(groups)) {
+      dat <- dat[-model$na.action, , drop = FALSE]
+    }
+    for (nm in names(re_struct)) {
+      z <- stats::model.matrix(
+        stats::formula(re_struct[[nm]]),
+        data = dat,
+        contrasts.arg = model$contrasts
+      )
+      # covariance matrix of the random effects, Sigma = sigma^2 * D
+      eig <- eigen(sig^2 * as.matrix(re_struct[[nm]]), symmetric = TRUE)
+      root <- eig$vectors %*% diag(sqrt(pmax(eig$values, 0)), nrow = length(eig$values))
+      grp <- as.integer(factor(groups[[nm]]))
+      n_grp <- max(grp)
+      for (i in seq_len(nsim)) {
+        b <- matrix(stats::rnorm(n_grp * ncol(z)), n_grp) %*% t(root)
+        sims[, i] <- sims[, i] + rowSums(z * b[grp, , drop = FALSE])
+      }
+    }
+  }
+
+  out <- as.data.frame(sims)
+  colnames(out) <- paste0("sim_", seq_len(nsim))
+  out
+}
+
 
 .backtransform_sims <- function(sims, resp_string) {
   trans <- insight::get_transformation(resp_string)

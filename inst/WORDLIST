@@ -8,6 +8,7 @@ Ameijeiras
 Ankerst
 Archimbaud
 Arel
+Arima
 Asq
 Azen
 BCI
@@ -16,6 +17,7 @@ BMJ
 Baayen
 BayesFactor
 Benthem
+Bentler
 Betancourt
 Bezdek
 Biometrics
@@ -24,6 +26,7 @@ Bolker
 Bollen
 Bollen's
 Bortz
+Bosker
 Breunig
 Breusch
 BRM
@@ -51,6 +54,7 @@ Csaki
 DAGs
 DBSCAN
 DeBolt
+DirichletReg
 DOI
 Datenerhebung
 De
@@ -79,8 +83,19 @@ Fligner
 Forschungsmethoden
 Fragebogenkonstruktion
 Francoeur
+GAMM
+GAMMs
 GFI
 GL
+MAPE
+MASE
+MPE
+MacCallum
+Mardia
+Mardia's
+RMSSE
+gamm
+geepack
 glb
 GLMM
 GLMMadaptive
@@ -130,6 +145,7 @@ Kettenring
 Kiado
 Killeen
 Kliegl
+Koenker
 Kristensen
 Kullback
 LOF
@@ -148,7 +164,11 @@ Liu
 Lohse
 Lomax
 MADs
+glmtoolbox
+mable
+Machado
 mclogit
+Melero
 MSA
 Maddala
 Magee
@@ -171,6 +191,7 @@ Morrissey
 Multicollinearity
 MuMIn
 NFI
+mmrm
 NIR
 nnet
 NNFI
@@ -189,6 +210,7 @@ ORCID
 OSF
 OSX
 Olkin
+Pino
 PNFI
 Papeş
 Pandey
@@ -198,12 +220,14 @@ Petrov
 polychoric
 Postestimation
 Pre
+PRV
 Psychol
 Psychometrika
 QE
 Rast
 releveling
 RFI
+Riera
 RL
 RMR
 RMSEA
@@ -219,7 +243,10 @@ Routledge
 Rouder
 Rouder's
 Ruxton
+Saez
+sdmTMB
 SEM
+Snijders
 SRMR
 Savalei
 Scheepers
@@ -386,6 +413,7 @@ rstanarm
 se
 serp
 smicd
+spaMM
 sphericity
 strengejacke
 suboptimal

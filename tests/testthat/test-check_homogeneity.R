@@ -27,7 +27,7 @@ test_that("check_homogeneity | afex", {
     aB <- afex::aov_car(value ~ treatment * gender + Error(id), data = obk.long)
   }))
 
-  expect_error(check_homogeneity(aW))
+  expect_error(check_homogeneity(aW), regexp = "Levene test")
   msg <- capture.output(expect_message(
     check_homogeneity(aB, method = "bartlett"),
     "Only"
