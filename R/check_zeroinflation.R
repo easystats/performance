@@ -27,10 +27,13 @@
 #' In case of negative binomial models, models with zero-inflation component,
 #' or hurdle models, the results from `check_zeroinflation()` are based on
 #' [`simulate_residuals()`], i.e. `check_zeroinflation(simulate_residuals(model))`
-#' is internally called if necessary. `simulate_residuals()` does not support
-#' `zeroinfl` and `hurdle` models (package **pscl**). For these models, the
-#' predicted number of zeros is the sum of the predicted probabilities of a zero
-#' count, and no p-value is computed.
+#' is internally called if necessary. The current DHARMa simulation path
+#' excludes `zeroinfl` and `hurdle` models (package **pscl**) and models from
+#' **fixest** and **glmx**. For these models, the predicted number of zeros is
+#' the sum of the predicted probabilities of a zero count, and no p-value is
+#' computed. For negative binomial models from **fixest** and **glmx**, these
+#' probabilities come from the negative binomial distribution with the
+#' estimated dispersion parameter `theta`.
 #'
 #' @section Tests based on simulated residuals:
 #' For certain models, resp. model from certain families, tests are based on
@@ -107,8 +110,14 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
 
   # get predictions of outcome
   mu <- stats::fitted(x)
-  # get predicted zero-counts
-  pred.zero <- round(sum(stats::dpois(x = 0, lambda = mu)))
+  # get predicted zero-counts, using the fitted dispersion when available
+  theta <- if (model_info$is_negbin) .negbin_theta(x)
+  if (is.null(theta)) {
+    p_zero <- stats::dpois(x = 0, lambda = mu)
+  } else {
+    p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
+  }
+  pred.zero <- round(sum(p_zero))
 
   # proportion
   structure(
@@ -120,6 +129,23 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
       tolerance = tolerance
     )
   )
+}
+
+
+# dispersion parameter theta for fixest and glmx models
+.negbin_theta <- function(x) {
+  if (inherits(x, "fixest")) {
+    theta <- x$theta
+  } else if (inherits(x, "glmx")) {
+    # glmx stores the extra parameter on the scale of its link function
+    theta <- x$xlink$linkinv(x$coefficients$extra)
+  } else {
+    return(NULL)
+  }
+  if (!is.numeric(theta) || length(theta) != 1L || !is.finite(theta) || theta <= 0) {
+    insight::format_error("The dispersion parameter `theta` must be a finite positive number.")
+  }
+  as.vector(theta)
 }
 
 
