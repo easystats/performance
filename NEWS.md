@@ -113,6 +113,9 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
