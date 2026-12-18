@@ -113,6 +113,9 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* `model_performance()` supports regression models from package *randomForest*
+  and reports out-of-bag R2, RMSE, MSE and MAE (#403).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
