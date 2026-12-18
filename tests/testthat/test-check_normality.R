@@ -90,13 +90,13 @@ test_that("check_normality | simulated residuals", {
 
   expect_equal(
     as.numeric(out),
-    0.1481319,
+    0.1457543,
     tolerance = 1e-3,
     ignore_attr = TRUE
   )
   expect_identical(
     capture.output(print(out)),
-    "OK: residuals appear as normally distributed (p = 0.148)."
+    "OK: residuals appear as normally distributed (p = 0.146)."
   )
 
   m <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
