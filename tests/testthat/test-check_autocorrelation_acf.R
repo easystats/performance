@@ -10,8 +10,8 @@ test_that("check_autocorrelation returns the residual autocorrelogram", {
   expect_identical(acf_data$Lag, as.vector(expected$lag)[-1])
   expect_equal(acf_data$ACF, as.vector(expected$acf)[-1], tolerance = 1e-10)
   ci <- stats::qnorm(0.975) / sqrt(sum(!is.na(residuals)))
-  expect_equal(acf_data$CI_high, rep(ci, nrow(acf_data)))
-  expect_equal(acf_data$CI_low, -acf_data$CI_high)
+  expect_identical(acf_data$CI_high, rep(ci, nrow(acf_data)))
+  expect_identical(acf_data$CI_low, -acf_data$CI_high)
 })
 
 test_that("check_autocorrelation respects the order of observations and maximum_lag", {
@@ -22,7 +22,7 @@ test_that("check_autocorrelation respects the order of observations and maximum_
   set.seed(1)
   out <- check_autocorrelation(m, maximum_lag = 5)
   acf_data <- attr(out, "acf")
-  expect_equal(acf_data$Lag, 1:5)
+  expect_identical(acf_data$Lag, as.double(1:5))
   expect_gt(acf_data$ACF[1], acf_data$CI_high[1])
 
   # shuffled rows change the autocorrelogram
@@ -34,11 +34,10 @@ test_that("check_autocorrelation respects the order of observations and maximum_
 test_that("autocorrelogram lag counts observation steps in time series", {
   residuals <- stats::ts(datasets::lh, frequency = 4)
   acf_data <- .residual_acf(residuals, maximum_lag = 3)
-  expected <- stats::acf(residuals, maximum_lag = 3, plot = FALSE)
+  expected <- stats::acf(residuals, lag.max = 3, plot = FALSE)
 
-  expect_equal(acf_data$Lag, 1:3, tolerance = 1e-3)
-  ## FIXME: test fails
-  # expect_equal(acf_data$ACF, as.vector(expected$acf)[-1], tolerance = 1e-3)
+  expect_identical(acf_data$Lag, as.double(1:3))
+  expect_equal(acf_data$ACF, as.vector(expected$acf)[-1], tolerance = 1e-10)
 })
 
 test_that("check_autocorrelation accepts a maximum lag of zero", {
@@ -47,7 +46,7 @@ test_that("check_autocorrelation accepts a maximum lag of zero", {
   acf_data <- attr(check_autocorrelation(m, nsim = 20, maximum_lag = 0), "acf")
 
   expect_named(acf_data, c("Lag", "ACF", "CI_low", "CI_high"))
-  expect_equal(nrow(acf_data), 0L)
+  expect_length(acf_data$Lag, 0L)
 })
 
 test_that("check_autocorrelation autocorrelogram works with simulated residuals", {
