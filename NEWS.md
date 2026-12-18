@@ -193,6 +193,13 @@
   `simulate_residuals()` (removing dead `NULL` branch in `.simres_statistics()`),
   and `.recode_to_zero()` (vectorized subtraction).
 
+* Fixed `variance_decomposition()` for multivariate *brms* models. The
+  function computed `var()` over all responses at once and returned a mix of
+  variances and covariances, which could be negative. It now returns one
+  decomposition per response and returns a list of class
+  `icc_decomposed_list`. `icc()` for multivariate *brms* models returns the same
+  list.
+
 * The overdispersion panel of `check_model()` and `plot()` for
   `check_overdispersion()` use the mean squared simulated residual of each
   observation as reference when the test uses simulated residuals. The

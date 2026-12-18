@@ -49,7 +49,10 @@
 #'
 #' @return A list with two values, the adjusted ICC and the unadjusted ICC. For
 #' `variance_decomposition()`, a list with two values, the decomposed
-#' ICC as well as the credible intervals for this ICC.
+#' ICC as well as the credible intervals for this ICC. For multivariate `brms`
+#' models, `variance_decomposition()` returns a named list with one such
+#' result per response that has random effects. The variances are computed
+#' separately for each response.
 #'
 #' @references
 #'  - Hox, J. J. (2010). Multilevel analysis: techniques and applications
@@ -362,13 +365,11 @@ variance_decomposition <- function(
     insight::format_error("Only models from package `brms` are supported.")
   }
 
-  mi <- insight::model_info(model)
-
-  # for multivariate response models, we need a more complicated check...
+  # for multivariate response models, `find_random()` is named by the brms
+  # response names and lists only responses with group-level terms
   if (insight::is_multivariate(model)) {
-    resp <- insight::find_response(model)
-    is.mixed <- unlist(lapply(resp, function(i) mi[[i]]$is_mixed), use.names = FALSE)
-    if (!any(is.mixed)) {
+    re <- insight::find_random(model)
+    if (length(re) == 0) {
       insight::format_warning("`model` has no random effects.")
       return(NULL)
     }
@@ -379,17 +380,44 @@ variance_decomposition <- function(
 
   insight::check_if_installed("brms")
 
-  PPD <- brms::posterior_predict(model, re_formula = re_formula, summary = FALSE, ...)
-  var_total <- apply(PPD, MARGIN = 1, FUN = stats::var)
-
-  PPD_0 <- brms::posterior_predict(model, re_formula = NA, summary = FALSE, ...)
-  var_rand_intercept <- apply(PPD_0, MARGIN = 1, FUN = stats::var)
-
   if (robust) {
     fun <- get("median", asNamespace("stats"))
   } else {
     fun <- get("mean", asNamespace("base"))
   }
+
+  if (insight::is_multivariate(model)) {
+    # `resp` passed by the user: a single decomposition for that response
+    if ("resp" %in% names(list(...))) {
+      resp <- list(...)$resp
+      return(.variance_decomposition(
+        model,
+        re_formula,
+        fun,
+        ci,
+        re[[resp[1]]]$random[1],
+        ...
+      ))
+    }
+    # one decomposition per response with group-level terms
+    result <- lapply(names(re), function(r) {
+      .variance_decomposition(model, re_formula, fun, ci, re[[r]]$random[1], resp = r, ...)
+    })
+    names(result) <- names(re)
+    return(structure(result, class = c("icc_decomposed_list", "list")))
+  }
+
+  .variance_decomposition(model, re_formula, fun, ci, model$ranef$group[1], ...)
+}
+
+
+.variance_decomposition <- function(model, re_formula, fun, ci, ranef, ...) {
+  # `posterior_predict()` returns draws x observations for one response
+  PPD <- brms::posterior_predict(model, re_formula = re_formula, summary = FALSE, ...)
+  var_total <- apply(PPD, MARGIN = 1, FUN = stats::var)
+
+  PPD_0 <- brms::posterior_predict(model, re_formula = NA, summary = FALSE, ...)
+  var_rand_intercept <- apply(PPD_0, MARGIN = 1, FUN = stats::var)
 
   var_icc <- var_rand_intercept / var_total
   var_residual <- var_total - var_rand_intercept
@@ -417,7 +445,7 @@ variance_decomposition <- function(
   attr(result, "ci.var_total") <- bayestestR::ci(var_total, ci = ci)
   attr(result, "ci") <- ci
   attr(result, "re.form") <- re_formula
-  attr(result, "ranef") <- model$ranef$group[1]
+  attr(result, "ranef") <- ranef
 
   # remove data
   attr(attr(result, "ci.var_rand_intercept"), "data") <- NULL
@@ -475,6 +503,17 @@ print.icc <- function(x, digits = 3, ...) {
 
   cat(out)
   cat("\n")
+  invisible(x)
+}
+
+
+#' @export
+print.icc_decomposed_list <- function(x, digits = 2, ...) {
+  for (i in seq_along(x)) {
+    insight::print_color(sprintf("# Response: %s\n\n", names(x)[i]), "blue")
+    print(x[[i]], digits = digits, ...)
+    cat("\n")
+  }
   invisible(x)
 }
 
