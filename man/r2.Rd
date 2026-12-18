@@ -49,6 +49,9 @@ list below:
 \item Generalized linear models: \link[=r2_nagelkerke]{Nagelkerke's R2}
 \item Multinomial Logit: \link[=r2_mcfadden]{McFadden's R2}
 \item Beta or ordered Beta: \link[=r2_ferrari]{Ferrari's R2}
+\item Dirichlet regression (package \emph{DirichletReg}): squared correlation
+between observed and fitted proportions, averaged across categories
+(see 'Details'). The per-category values are returned as \code{R2_categories}.
 \item Models with zero-inflation: \link[=r2_zeroinflated]{R2 for zero-inflated models}
 \item Mixed models: \link[=r2_nakagawa]{Nakagawa's R2}
 \item GAMMs from \emph{gamm4} and \emph{mgcv} (\code{gamm4::gamm4()}, \code{mgcv::gamm()}):
@@ -64,6 +67,8 @@ above (like \code{nbinom1}, \code{compois}, \code{betabinomial} etc.) default to
 \link[=r2_mcfadden]{McFadden's R2}.
 \item R2 for models from package \emph{gamlss} is extracted directly from the
 \code{summary()}, if available. Else, \link[=r2_mcfadden]{McFadden's R2} is returned.
+\item Quantile regression (package \emph{quantreg}): R1 of Koenker and Machado
+(1999), returned as \code{R2} (see 'Details').
 }
 }
 \description{
@@ -72,6 +77,25 @@ determination, value for different model objects. Depending on the model,
 R2, pseudo-R2, or marginal / adjusted R2 values are returned.
 }
 \details{
+For \code{DirichletRegModel} objects, \code{r2()} returns the pseudo-R2 of Riera et al.
+(2025). It is the squared correlation between the observed proportions and
+the fitted (expected) proportions of each response category, averaged across
+categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+default here. Use \code{method = "pearson"} for the squared Pearson correlation.
+Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+because their log-likelihood is a log density and mostly positive (see
+\code{\link[=r2_nagelkerke]{r2_nagelkerke()}} and \code{\link[=r2_mcfadden]{r2_mcfadden()}}). Cox and Snell's R2 depends only on
+the likelihood-ratio statistic and stays defined. It is available via
+\code{\link[=r2_coxsnell]{r2_coxsnell()}}.
+
+For quantile regression models (\code{rq} and \code{rqs} from package \emph{quantreg}),
+\code{r2()} returns the R1 of Koenker and Machado (1999). It compares the check
+loss of the model with the check loss of the intercept-only model at the
+same quantile. The value is returned as \code{R2}, so that functions that use the
+\code{R2} column, such as \code{\link[=model_performance]{model_performance()}} and \code{\link[=compare_performance]{compare_performance()}},
+find it. Its name and the printed output label it R1. \code{rqs} objects give one
+value per quantile.
+
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
 multiple groups, \code{R2} is a named list with one vector per group.
@@ -81,6 +105,24 @@ If there is no \code{r2()}-method defined for the given model class, \code{r2()}
 to return a "generic" r-quared value, calculated as following:
 \code{1-sum((y-y_hat)^2)/sum((y-y_bar)^2)}
 }
+\section{Comparing R2 values across model families}{
+
+The interpretation of R2 depends on the model. For linear models, R2 is
+the proportion of explained variance. Tjur's R2 for logistic models is the
+difference in mean predicted probabilities between the observed outcome
+classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+null model. Nakagawa's marginal and conditional R2 for mixed models use
+variance components on the model scale. The distribution-specific variance
+depends on the model family.
+
+Pseudo-R2 measures can have different ranges and typical values. Compare
+values that use the same R2 definition, model family, link, response scale,
+and observations. To compare predictions across models of the same outcome,
+use a common measure such as \code{\link[=performance_rmse]{performance_rmse()}} for quantitative outcomes
+or \code{\link[=performance_logloss]{performance_logloss()}} for binary outcomes. Evaluate each model on
+the same held-out observations or use the same cross-validation splits.
+}
+
 \examples{
 \dontshow{if (require("lme4")) withAutoprint(\{ # examplesIf}
 # Pseudo r-quared for GLM
@@ -95,8 +137,20 @@ model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2(model)
 \dontshow{\}) # examplesIf}
 }
+\references{
+Koenker, R., and Machado, J. A. F. (1999). Goodness of fit and related
+inference processes for quantile regression. Journal of the American
+Statistical Association, 94(448), 1296-1310.
+\doi{10.1080/01621459.1999.10473882}
+
+Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+niche conservatism in non-native plants is largely dependent on their
+climatic niche breadth in the native range. Journal of Ecology.
+\doi{10.1111/1365-2745.70092}
+}
 \seealso{
 \code{\link[=r2_bayes]{r2_bayes()}}, \code{\link[=r2_coxsnell]{r2_coxsnell()}}, \code{\link[=r2_kullback]{r2_kullback()}}, \code{\link[=r2_loo]{r2_loo()}},
-\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}}, \code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}},
-\code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and \code{\link[=r2_mlm]{r2_mlm()}}.
+\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_multilevel]{r2_multilevel()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}},
+\code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}}, \code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and
+\code{\link[=r2_mlm]{r2_mlm()}}.
 }
