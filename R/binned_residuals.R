@@ -134,7 +134,7 @@ binned_residuals <- function(
     c("deviance", "pearson", "response")
   )
 
-  fitted_values <- .fitted_rows(stats::fitted(model), model)
+  fitted_values <- .fitted_rows(.fitted_response(model), model)
   mf <- insight::get_data(model, verbose = FALSE)
 
   if (is.null(term)) {
@@ -177,7 +177,7 @@ binned_residuals <- function(
   model.binned <- as.numeric(cut(pred, breaks))
 
   d <- suppressWarnings(lapply(1:n_bins, function(.x) {
-    items <- (seq_along(pred))[model.binned == .x]
+    items <- (seq_along(pred))[which(model.binned == .x)]
     model.range <- range(pred[items], na.rm = TRUE)
     xbar <- mean(pred[items], na.rm = TRUE)
     ybar <- mean(y[items], na.rm = TRUE)

@@ -11,12 +11,19 @@
 #' limited to `n / 5`, following `forecast::checkresiduals()`.
 #' @param time A vector with time values to specify the temporal order of the data.
 #' Only used if `x` is an object returned by `simulate_residuals()` or by `DHARMa`.
+#' @param maximum_lag Maximum lag of the residual autocorrelation function. Defaults
+#' to the default selected by `stats::acf()`.
 #' @param ... Currently not used for models. For simulated residuals, arguments are
 #' passed to `DHARMa::testTemporalAutocorrelation()`.
 #'
 #' @return Invisibly returns the p-value of the test statistics. A p-value < 0.05
 #' indicates autocorrelated residuals. The Durbin-Watson statistic is available
-#' in the `statistic` attribute.
+#' in the `statistic` attribute. The attribute `acf` is a data frame with the
+#' columns `Lag`, `ACF`, `CI_low` and `CI_high`. It holds the autocorrelation of
+#' the residuals at positive lags in observation steps and the bounds
+#' `+-qnorm(0.975) / sqrt(n)` for independent residuals. Here, `n` counts
+#' nonmissing residuals.
+#' `plot()` draws this residual autocorrelogram and requires the *see* package.
 #'
 #' @family functions to check model assumptions and and assess model quality
 #'
@@ -29,9 +36,20 @@
 #' results for the estimates, or maybe a mixed model with error term for the
 #' cluster groups should be used.
 #'
+#' The autocorrelogram uses the residuals in the order of the observations in
+#' the model. For simulated residuals, the (mean) scaled residuals are ordered
+#' by `time`. Missing values are passed through by `stats::acf()`.
+#'
 #' @examples
 #' m <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
 #' check_autocorrelation(m)
+#' attr(check_autocorrelation(m), "acf")
+#'
+#' \donttest{
+#' if (insight::check_if_installed("see", quietly = TRUE)) {
+#'   plot(check_autocorrelation(m))
+#' }
+#' }
 #' @export
 check_autocorrelation <- function(x, ...) {
   UseMethod("check_autocorrelation")
@@ -39,7 +57,7 @@ check_autocorrelation <- function(x, ...) {
 
 #' @rdname check_autocorrelation
 #' @export
-check_autocorrelation.default <- function(x, nsim = 1000, ...) {
+check_autocorrelation.default <- function(x, nsim = 1000, maximum_lag = NULL, ...) {
   .is_model_valid(x)
 
   .residuals <- stats::residuals(x)
@@ -52,17 +70,18 @@ check_autocorrelation.default <- function(x, nsim = 1000, ...) {
   E <- stats::residuals(stats::lm(Y ~ X - 1))
   DW <- rbind(apply(E, 2, .durbWats))
 
-  p <- (sum(dw < DW[1, ])) / nsim
+  p <- (sum(dw < DW[1, ], na.rm = TRUE)) / nsim
   p.val <- 2 * (min(p, 1 - p))
 
   attr(p.val, "statistic") <- c(DW = dw)
+  attr(p.val, "acf") <- .residual_acf(.residuals, maximum_lag)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
 
 #' @rdname check_autocorrelation
 #' @export
-check_autocorrelation.Arima <- function(x, lag = NULL, ...) {
+check_autocorrelation.Arima <- function(x, lag = NULL, maximum_lag = NULL, ...) {
   .is_model_valid(x)
 
   .residuals <- as.numeric(stats::residuals(x))
@@ -79,13 +98,19 @@ check_autocorrelation.Arima <- function(x, lag = NULL, ...) {
   p.val <- unname(test$p.value)
   attr(p.val, "statistic") <- c(`Q*` = unname(test$statistic))
   attr(p.val, "df") <- c(df = unname(test$parameter))
+  attr(p.val, "acf") <- .residual_acf(.residuals, maximum_lag)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
 
 #' @rdname check_autocorrelation
 #' @export
-check_autocorrelation.performance_simres <- function(x, time = NULL, ...) {
+check_autocorrelation.performance_simres <- function(
+  x,
+  time = NULL,
+  maximum_lag = NULL,
+  ...
+) {
   insight::check_if_installed("DHARMa")
 
   if (is.null(time)) {
@@ -104,6 +129,9 @@ check_autocorrelation.performance_simres <- function(x, time = NULL, ...) {
   p.val <- result$p.value
 
   attr(p.val, "statistic") <- result$statistic
+  # DHARMa averages residuals that share a time point and sorts by time
+  res_by_time <- tapply(x$scaledResiduals, time, mean)
+  attr(p.val, "acf") <- .residual_acf(as.vector(res_by_time), maximum_lag)
   class(p.val) <- c("check_autocorrelation", "see_check_autocorrelation", class(p.val))
   p.val
 }
@@ -115,9 +143,8 @@ check_autocorrelation.DHARMa <- check_autocorrelation.performance_simres
 
 #' @export
 plot.check_autocorrelation <- function(x, ...) {
-  insight::format_warning(
-    "There is currently no `plot()` method for `check_autocorrelation()`."
-  )
+  insight::check_if_installed("see", "for autocorrelation plots")
+  NextMethod()
 }
 
 
@@ -153,6 +180,27 @@ print.check_autocorrelation <- function(x, ...) {
 
 .durbWats <- function(.residuals) {
   n <- length(.residuals)
-  den <- sum(.residuals^2)
-  (sum((.residuals[2:n] - .residuals[1:(n - 1)])^2)) / den
+  den <- sum(.residuals^2, na.rm = TRUE)
+  (sum((.residuals[2:n] - .residuals[1:(n - 1)])^2, na.rm = TRUE)) / den
+}
+
+.residual_acf <- function(.residuals, maximum_lag = NULL) {
+  n <- sum(!is.na(.residuals))
+  out <- stats::acf(
+    .residuals,
+    lag.max = maximum_lag,
+    plot = FALSE,
+    na.action = stats::na.pass
+  )
+  # drop lag 0, which is always 1
+  keep <- as.vector(out$lag) > 0
+  # acf() stores lag in time units for time series.
+  lag <- round(as.vector(out$lag)[keep] * stats::frequency(.residuals))
+  ci <- rep(stats::qnorm(0.975) / sqrt(n), length(lag))
+  data.frame(
+    Lag = lag,
+    ACF = as.vector(out$acf)[keep],
+    CI_low = -ci,
+    CI_high = ci
+  )
 }

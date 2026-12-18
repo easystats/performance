@@ -65,7 +65,11 @@ check_residuals.default <- function(
   ...
 ) {
   if (insight::is_model(x)) {
-    check_residuals(simulate_residuals(x, ...), alternative = alternative)
+    check_residuals(
+      simulate_residuals(x, ...),
+      alternative = alternative,
+      distribution = distribution
+    )
   } else {
     insight::format_error(
       "`check_residuals()` only works with objects supported by `simulate_residuals()` or `DHARMa::simulateResiduals()`."

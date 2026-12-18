@@ -25,6 +25,10 @@ test_that("check_* functions support Arima models", {
   )
   out <- check_autocorrelation(m, lag = 12)
   expect_identical(attributes(out)$df, c(df = 9))
+  # residual autocorrelogram, as for the other methods
+  acf_df <- attr(check_autocorrelation(m, maximum_lag = 6), "acf")
+  expect_equal(acf_df$Lag, 1:6)
+  expect_named(acf_df, c("Lag", "ACF", "CI_low", "CI_high"))
 })
 
 test_that("check_model() uses standardized residuals for Arima models", {
