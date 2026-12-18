@@ -32,7 +32,10 @@
 #' The Snijders-Bosker measures are derived for random intercept models. Both
 #' measures can be negative when predictors increase the estimated variance
 #' component. For models with random slopes, \eqn{\tau^2} is the random
-#' intercept variance.
+#' intercept variance, which depends on the centering (zero point) of the
+#' predictors with random slopes; therefore, the level 2 measures should be
+#' interpreted with caution when those predictors are not meaningfully centered
+#' (e.g., group-mean or grand-mean centered).
 #'
 #' @references
 #' - Raudenbush, S. W., and Bryk, A. S. (2002). Hierarchical Linear Models:
