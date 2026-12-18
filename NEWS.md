@@ -55,6 +55,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* New function `r2_multilevel()`, which returns the proportional reduction in
+  variance at level 1 and level 2 of linear mixed models with one grouping
+  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
+  (#334).
+
 * New function `test_r2()`, which compares the R2 of nested linear models in
   sequential order. It returns the change in R2, a bootstrap confidence
   interval of the change, and the F-test (#28).
