@@ -113,6 +113,10 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* `model_performance()` and `r2()` support models from package *earth*
+  (`earth::earth()`), and `model_performance()` supports results of
+  `StepReg::stepwise()` (#891).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
