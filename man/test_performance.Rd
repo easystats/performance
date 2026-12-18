@@ -163,7 +163,8 @@ on the \code{estimator} argument. For \strong{lavaan} models (SEM, CFA), the fun
 calls \code{lavaan::lavTestLRT()}.
 \item \strong{Vuong's Test} - \code{test_vuong()}: Vuong's (1989) test can
 be used both for nested and non-nested models, and actually consists of two
-tests.
+tests. It assumes independent observations and is not available for
+mixed models.
 \itemize{
 \item The \strong{Test of Distinguishability} (the \code{Omega2} column and
 its associated p-value) indicates whether or not the models can possibly be
