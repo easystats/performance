@@ -231,8 +231,12 @@ check_zeroinflation.DHARMa <- check_zeroinflation.performance_simres
 #' @export
 print.check_zi <- function(x, ...) {
   insight::print_color("# Check for zero-inflation\n\n", "blue")
-  cat(sprintf("   Observed zeros: %i\n", x$observed.zeros))
-  cat(sprintf("  Predicted zeros: %i\n", x$predicted.zeros))
+  # weighted counts can be non-integer
+  fmt_count <- function(i) {
+    if (isTRUE(all.equal(i, round(i)))) sprintf("%i", as.integer(round(i))) else sprintf("%.2f", i)
+  }
+  cat(sprintf("   Observed zeros: %s\n", fmt_count(x$observed.zeros)))
+  cat(sprintf("  Predicted zeros: %s\n", fmt_count(x$predicted.zeros)))
   cat(sprintf("            Ratio: %.2f\n\n", x$ratio))
 
   lower <- 1 - x$tolerance

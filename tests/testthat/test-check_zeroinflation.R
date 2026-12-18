@@ -281,7 +281,10 @@ test_that("check_zeroinflation() can weight zero counts, #475", {
   m <- glm(y ~ x, family = poisson, data = d, weights = w)
   unweighted <- check_zeroinflation(m)
   weighted <- check_zeroinflation(m, weighted = TRUE)
-  expect_equal(unweighted$observed.zeros, sum(d$y == 0))
-  expect_equal(weighted$observed.zeros, sum(d$w * (d$y == 0)))
-  expect_equal(weighted$predicted.zeros, round(sum(d$w * dpois(0, fitted(m)))))
+  expect_identical(unweighted$observed.zeros, sum(d$y == 0))
+  expect_identical(weighted$observed.zeros, sum(d$w * (d$y == 0)))
+  expect_identical(weighted$predicted.zeros, round(sum(d$w * dpois(0, fitted(m)))))
+  # printing: non-integer weighted counts use two decimals, integer counts none
+  expect_output(print(weighted), sprintf("Observed zeros: %.2f", weighted$observed.zeros), fixed = TRUE)
+  expect_output(print(unweighted), sprintf("Observed zeros: %i", unweighted$observed.zeros), fixed = TRUE)
 })
