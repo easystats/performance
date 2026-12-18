@@ -63,7 +63,7 @@ check_autocorrelation.default <- function(x, nsim = 1000, maximum_lag = NULL, ..
   E <- stats::residuals(stats::lm(Y ~ X - 1))
   DW <- rbind(apply(E, 2, .durbWats))
 
-  p <- (sum(dw < DW[1, ])) / nsim
+  p <- (sum(dw < DW[1, ], na.rm = TRUE)) / nsim
   p.val <- 2 * (min(p, 1 - p))
 
   attr(p.val, "statistic") <- c(DW = dw)
@@ -144,8 +144,8 @@ print.check_autocorrelation <- function(x, ...) {
 
 .durbWats <- function(.residuals) {
   n <- length(.residuals)
-  den <- sum(.residuals^2)
-  (sum((.residuals[2:n] - .residuals[1:(n - 1)])^2)) / den
+  den <- sum(.residuals^2, na.rm = TRUE)
+  (sum((.residuals[2:n] - .residuals[1:(n - 1)])^2, na.rm = TRUE)) / den
 }
 
 .residual_acf <- function(.residuals, maximum_lag = NULL) {
