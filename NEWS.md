@@ -22,9 +22,9 @@
 * New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
   model is below tolerance thresholds (equivalence test) (#614).
 
-* The QQ data of `check_model()` have an `Index` column with the position of 
-  the observation of each residual in the model data, and the row names are the 
-  observation names of the residuals. Before, the row names came from the 
+* The QQ data of `check_model()` have an `Index` column with the position of
+  the observation of each residual in the model data, and the row names are the
+  observation names of the residuals. Before, the row names came from the
   sorted fitted values (#849).
 
 * `check_autocorrelation()` stores the residual autocorrelation function in the
@@ -145,6 +145,45 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `binned_residuals()` now handles missing values when selecting bin indices.
+
+* `check_autocorrelation()` now handles missing values (`na.rm = TRUE`) when
+  computing the Durbin-Watson statistic and its p-value.
+
+* `check_group_variation()` fixed `print_html()`, which referenced `group`
+  instead of `Group`.
+
+* `check_overdispersion()` fixed `print()` to compare the numeric
+  `dispersion_ratio` instead of the formatted character string when checking for
+  over- vs. underdispersion.
+
+* `check_predictions()` now ignores missing values (`na.rm = TRUE`) in `print()`
+  when comparing observed and replicated min/max values.
+
+* `check_residuals()` now forwards the `distribution` argument when called on a
+  model object.
+
+* `compare_performance()` no longer returns `NA` for all IC weights when one
+  model has a missing information criterion value.
+
+* `item_discrimination()` fixed a crash for two-column data frames or matrices
+  by using `drop = FALSE`.
+
+* `test_bf()` now properly throws an error when only a single model or invalid
+  objects are provided.
+
+* `test_performance()` fixed an inverted `insight::formula_ok()` check when
+  checking multiple models.
+
+* Additional minor bug fixes for `as.dag()` (missing backtick in error
+  message), `check_htest()` (avoiding duplicate `solve()` calls in `.MVN_hz()`),
+  `check_model_diagnostics()` (removing duplicate zero-inflated negative
+  binomial branch), `check_overdispersion()` (typo in default error message),
+  `check_singularity()` (removing unused variable), `item_reliability()`
+  (respecting `verbose = FALSE` when fewer than three columns are passed),
+  `simulate_residuals()` (removing dead `NULL` branch in `.simres_statistics()`),
+  and `.recode_to_zero()` (vectorized subtraction).
 
 * The overdispersion panel of `check_model()` and `plot()` for
   `check_overdispersion()` use the mean squared simulated residual of each
