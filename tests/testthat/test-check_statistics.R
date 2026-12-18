@@ -108,7 +108,7 @@ test_that("sphericity statistics follow the same terms as the p-values", {
 })
 
 test_that("simulated residual checks retain their test statistics", {
-  skip_if_not_installed("DHARMa")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   model <- lm(mpg ~ wt + cyl, data = mtcars)
   simulated <- simulate_residuals(model)
   time <- seq_len(nobs(model))
