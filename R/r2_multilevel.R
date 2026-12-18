@@ -23,14 +23,12 @@
 #' \eqn{\tau^2}, and the harmonic mean of the group sizes \eqn{B}, the
 #' measures are, where subscript \eqn{f} denotes the fitted and \eqn{0} the null
 #' model:
-#' \itemize{
-#'   \item Snijders-Bosker, level 1:
-#'     \eqn{1 - (\sigma^2_f + \tau^2_f) / (\sigma^2_0 + \tau^2_0)}
-#'   \item Snijders-Bosker, level 2:
-#'     \eqn{1 - (\sigma^2_f / B + \tau^2_f) / (\sigma^2_0 / B + \tau^2_0)}
-#'   \item Raudenbush-Bryk, level 1: \eqn{1 - \sigma^2_f / \sigma^2_0}
-#'   \item Raudenbush-Bryk, level 2: \eqn{1 - \tau^2_f / \tau^2_0}
-#' }
+#'
+#' * Snijders-Bosker, level 1: \eqn{1 - (\sigma^2_f + \tau^2_f) / (\sigma^2_0 + \tau^2_0)}
+#' * Snijders-Bosker, level 2: \eqn{1 - (\sigma^2_f / B + \tau^2_f) / (\sigma^2_0 / B + \tau^2_0)}
+#' * Raudenbush-Bryk, level 1: \eqn{1 - \sigma^2_f / \sigma^2_0}
+#'  * Raudenbush-Bryk, level 2: \eqn{1 - \tau^2_f / \tau^2_0}
+#'
 #' The Snijders-Bosker measures are derived for random intercept models. Both
 #' measures can be negative when predictors increase the estimated variance
 #' component. For models with random slopes, \eqn{\tau^2} is the random
@@ -45,17 +43,16 @@
 #'
 #' @seealso [`r2_nakagawa()`], [`r2()`]
 #'
-#' @examplesIf require("lme4")
+#' @examplesIf insight::check_if_installed("lme4")
 #' model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 #' r2_multilevel(model)
 #' @export
 r2_multilevel <- function(model, null_model = NULL, ...) {
-  insight::check_if_installed("lme4")
   info <- insight::model_info(model, verbose = FALSE)
   if (!isTRUE(info$is_mixed) || !isTRUE(info$is_linear)) {
     insight::format_error("`r2_multilevel()` requires a linear mixed model.")
   }
-  groups <- insight::find_random(model, flatten = TRUE, split_nested = FALSE)
+  groups <- insight::find_random(model, flatten = TRUE, split_nested = TRUE)
   if (length(groups) != 1L) {
     insight::format_error(
       "`r2_multilevel()` requires a model with exactly one grouping factor."

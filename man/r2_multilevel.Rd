@@ -34,20 +34,19 @@ With residual variance \eqn{\sigma^2}, random intercept variance
 measures are, where subscript \eqn{f} denotes the fitted and \eqn{0} the null
 model:
 \itemize{
-\item Snijders-Bosker, level 1:
-\eqn{1 - (\sigma^2_f + \tau^2_f) / (\sigma^2_0 + \tau^2_0)}
-\item Snijders-Bosker, level 2:
-\eqn{1 - (\sigma^2_f / B + \tau^2_f) / (\sigma^2_0 / B + \tau^2_0)}
+\item Snijders-Bosker, level 1: \eqn{1 - (\sigma^2_f + \tau^2_f) / (\sigma^2_0 + \tau^2_0)}
+\item Snijders-Bosker, level 2: \eqn{1 - (\sigma^2_f / B + \tau^2_f) / (\sigma^2_0 / B + \tau^2_0)}
 \item Raudenbush-Bryk, level 1: \eqn{1 - \sigma^2_f / \sigma^2_0}
 \item Raudenbush-Bryk, level 2: \eqn{1 - \tau^2_f / \tau^2_0}
 }
+
 The Snijders-Bosker measures are derived for random intercept models. Both
 measures can be negative when predictors increase the estimated variance
 component. For models with random slopes, \eqn{\tau^2} is the random
 intercept variance.
 }
 \examples{
-\dontshow{if (require("lme4")) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("lme4")) withAutoprint(\{ # examplesIf}
 model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2_multilevel(model)
 \dontshow{\}) # examplesIf}

@@ -44,4 +44,19 @@ test_that("r2_multilevel, errors", {
     data = lme4::sleepstudy
   )
   expect_error(r2_multilevel(m))
+
+  data(sleepstudy, package = "lme4")
+  set.seed(123)
+  sleepstudy$mygrp <- sample.int(5, size = 180, replace = TRUE)
+  sleepstudy$mysubgrp <- NA
+  for (i in 1:5) {
+    filter_group <- sleepstudy$mygrp == i
+    sleepstudy$mysubgrp[filter_group] <-
+      sample.int(30, size = sum(filter_group), replace = TRUE)
+  }
+  model <- suppressMessages(lme4::lmer(
+    Reaction ~ Days + (1 | mygrp / mysubgrp),
+    data = sleepstudy
+  ))
+  expect_error(r2_multilevel(model))
 })
