@@ -2458,6 +2458,8 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     }
   } else if (inherits(x, "lavaan")) {
     d <- .cooks_distance_lavaan(x, verbose = verbose)
+  } else if (inherits(x, "nls")) {
+    d <- .cooks_distance_nls(x)
   } else {
     d <- unname(stats::cooks.distance(x))
   }
