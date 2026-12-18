@@ -274,3 +274,17 @@ test_that("check_zeroinflation validates the negative binomial dispersion", {
 test_that("negative binomial dispersion extraction is limited to supported classes", {
   expect_null(.negbin_theta(list(theta = 1)))
 })
+
+test_that("check_zeroinflation() can weight zero counts, #475", {
+  set.seed(1)
+  d <- data.frame(y = rpois(100, 2), x = rnorm(100), w = runif(100, 1, 5))
+  m <- glm(y ~ x, family = poisson, data = d, weights = w)
+  unweighted <- check_zeroinflation(m)
+  weighted <- check_zeroinflation(m, weighted = TRUE)
+  expect_identical(unweighted$observed.zeros, sum(d$y == 0))
+  expect_identical(weighted$observed.zeros, sum(d$w * (d$y == 0)))
+  expect_identical(weighted$predicted.zeros, round(sum(d$w * dpois(0, fitted(m)))))
+  # printing: non-integer weighted counts use two decimals, integer counts none
+  expect_output(print(weighted), sprintf("Observed zeros: %.2f", weighted$observed.zeros), fixed = TRUE)
+  expect_output(print(unweighted), sprintf("Observed zeros: %i", unweighted$observed.zeros), fixed = TRUE)
+})

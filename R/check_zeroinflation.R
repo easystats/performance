@@ -10,6 +10,10 @@
 #' zeros to considered as over- or underfitting zeros. A ratio
 #' between 1 +/- `tolerance` is considered as OK, while a ratio
 #' beyond or below this threshold would indicate over- or underfitting.
+#' @param weighted Logical. If `TRUE`, observed and predicted zero counts are
+#'   weighted by the prior weights of the model (e.g., the `weights` argument
+#'   of [`glm()`]). Only used for models that are not checked with simulated
+#'   residuals. Defaults to `FALSE`, which ignores weights.
 #' @param alternative A character string specifying the alternative hypothesis.
 #' Can be one of `"two.sided"`, `"less"`, or `"greater"`.
 #' @param ... Arguments passed down to [`simulate_residuals()`]. This only applies
@@ -76,7 +80,7 @@ check_zeroinflation <- function(x, ...) {
 
 #' @rdname check_zeroinflation
 #' @export
-check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
+check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, ...) {
   # check if we have poisson
   model_info <- insight::model_info(x)
   if (!model_info$is_count) {
@@ -84,7 +88,13 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
   }
 
   # get actual zero of response
-  obs.zero <- sum(insight::get_response(x, verbose = FALSE) == 0L)
+  is_zero <- insight::get_response(x, verbose = FALSE) == 0L
+  if (weighted) {
+    w <- insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
+  } else {
+    w <- 1
+  }
+  obs.zero <- if (weighted) sum(w * is_zero) else sum(is_zero)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -117,7 +127,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
   } else {
     p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
   }
-  pred.zero <- round(sum(p_zero))
+  pred.zero <- round(sum(w * p_zero))
 
   # proportion
   structure(
@@ -221,8 +231,12 @@ check_zeroinflation.DHARMa <- check_zeroinflation.performance_simres
 #' @export
 print.check_zi <- function(x, ...) {
   insight::print_color("# Check for zero-inflation\n\n", "blue")
-  cat(sprintf("   Observed zeros: %i\n", x$observed.zeros))
-  cat(sprintf("  Predicted zeros: %i\n", x$predicted.zeros))
+  # weighted counts can be non-integer
+  fmt_count <- function(i) {
+    if (isTRUE(all.equal(i, round(i)))) sprintf("%i", as.integer(round(i))) else sprintf("%.2f", i)
+  }
+  cat(sprintf("   Observed zeros: %s\n", fmt_count(x$observed.zeros)))
+  cat(sprintf("  Predicted zeros: %s\n", fmt_count(x$predicted.zeros)))
   cat(sprintf("            Ratio: %.2f\n\n", x$ratio))
 
   lower <- 1 - x$tolerance
