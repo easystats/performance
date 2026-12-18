@@ -22,7 +22,7 @@ check_residuals(x, alternative = "two.sided", distribution = "punif", ...)
   A supported model object or an object returned by
   [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
   or
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html).
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html).
 
 - ...:
 
@@ -85,13 +85,13 @@ simulating from more complex models, such as mixed models or models with
 zero-inflation, there are several important considerations.
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
 relies on
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html),
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html),
 and additional arguments specified in `...` are passed further down to
 that function. The defaults in DHARMa are set on the most conservative
 option that works for all models. However, in many cases, the help
 advises to use different settings in particular situations or for
 particular models. It is recommended to read the 'Details' in
-[`?DHARMa::simulateResiduals`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+[`?DHARMa::simulateResiduals`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
 closely to understand the implications of the simulation process and
 which arguments should be modified to get the most accurate results.
 

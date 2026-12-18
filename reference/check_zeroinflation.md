@@ -81,13 +81,13 @@ there are several important considerations. Arguments specified in `...`
 are passed to
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md),
 which relies on
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
 (and therefore, arguments in `...` are passed further down to *DHARMa*).
 The defaults in DHARMa are set on the most conservative option that
 works for all models. However, in many cases, the help advises to use
 different settings in particular situations or for particular models. It
 is recommended to read the 'Details' in
-[`?DHARMa::simulateResiduals`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+[`?DHARMa::simulateResiduals`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
 closely to understand the implications of the simulation process and
 which arguments should be modified to get the most accurate results.
 

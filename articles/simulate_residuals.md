@@ -38,7 +38,7 @@ Note that since this inherits the DHARMa class, all the methods
 implemented in DHARMa just work, including all the tests:
 
 \
-`DHARMa``::`[`testUniformity`](https://rdrr.io/pkg/DHARMa/man/testUniformity.html)`(``simulated_residuals``, plot ``=`` ``FALSE``)`\
+`DHARMa``::`[`testUniformity`](https://florianhartig.github.io/DHARMa/reference/testUniformity.html)`(``simulated_residuals``, plot ``=`` ``FALSE``)`\
 `#> `\
 `#>  Asymptotic one-sample Kolmogorov-Smirnov test`\
 `#> `\
@@ -132,7 +132,7 @@ predictive checks).
 `#>  $ scaledResiduals        : num [1:644] 0.371 0.232 0.75 0.375 0.517 ...`\
 `#>  $ integerResponse        : logi TRUE`\
 `#>  $ rotated                : logi FALSE`\
-`#>  $ time                   : 'proc_time' Named num [1:5] 0.096 0.005 0.108 0 0`\
+`#>  $ time                   : 'proc_time' Named num [1:5] 0.094 0.006 0.1 0 0`\
 `#>   ..- attr(*, "names")= chr [1:5] "user.self" "sys.self" "elapsed" "user.child" ...`\
 `#>  $ randomState            :List of 4`\
 `#>  $ DHARMaVersion          :Classes 'package_version', 'numeric_version'  hidden list of 1`\

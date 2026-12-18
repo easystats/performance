@@ -64,7 +64,7 @@ check_outliers(
   `percentage_central` can be specified when `method = "mcd"`. For
   objects of class `performance_simres` or `DHARMa`, further arguments
   are passed down to
-  [`DHARMa::testOutliers()`](https://rdrr.io/pkg/DHARMa/man/testOutliers.html).
+  [`DHARMa::testOutliers()`](https://florianhartig.github.io/DHARMa/reference/testOutliers.html).
 
 - method:
 
@@ -104,7 +104,7 @@ check_outliers(
   returned by
   [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md)
   or of class `DHARMa`. See 'Details' in
-  [`?DHARMa::testOutliers`](https://rdrr.io/pkg/DHARMa/man/testOutliers.html)
+  [`?DHARMa::testOutliers`](https://florianhartig.github.io/DHARMa/reference/testOutliers.html)
   for a detailed description of the types.
 
 - iterations:
@@ -348,7 +348,7 @@ a grain of salt. It refers to "simulation outliers". Basically, the
 comparison tests whether on observed data point is outside the simulated
 range. It is strongly recommended to read the related documentations in
 the **DHARMa** package, e.g.
-[`?DHARMa::testOutliers`](https://rdrr.io/pkg/DHARMa/man/testOutliers.html).
+[`?DHARMa::testOutliers`](https://florianhartig.github.io/DHARMa/reference/testOutliers.html).
 
 ## Threshold specification
 

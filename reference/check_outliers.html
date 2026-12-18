@@ -132,7 +132,7 @@ package, or an object returned by <code><a href="https://easystats.github.io/par
 down to <code><a href="https://rdrr.io/pkg/ICSOutlier/man/ics.outlier.html" class="external-link">ICSOutlier::ics.outlier()</a></code>. When <code>method = "mahalanobis"</code>,
 they are  passed down to <code><a href="https://rdrr.io/r/stats/mahalanobis.html" class="external-link">stats::mahalanobis()</a></code>. <code>percentage_central</code> can
 be specified when <code>method = "mcd"</code>. For objects of class <code>performance_simres</code>
-or <code>DHARMa</code>, further arguments are passed down to <code><a href="https://rdrr.io/pkg/DHARMa/man/testOutliers.html" class="external-link">DHARMa::testOutliers()</a></code>.</p></dd>
+or <code>DHARMa</code>, further arguments are passed down to <code><a href="https://florianhartig.github.io/DHARMa/reference/testOutliers.html" class="external-link">DHARMa::testOutliers()</a></code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -170,7 +170,7 @@ each level of this variable rather than for each observation (only for
 <dd><p>Type of method to test for outliers. Can be one of <code>"default"</code>,
 <code>"binomial"</code> or <code>"bootstrap"</code>. Only applies when <code>x</code> is an object returned
 by <code><a href="simulate_residuals.html">simulate_residuals()</a></code> or of class <code>DHARMa</code>. See 'Details' in
-<code><a href="https://rdrr.io/pkg/DHARMa/man/testOutliers.html" class="external-link">?DHARMa::testOutliers</a></code> for a detailed description of the types.</p></dd>
+<code><a href="https://florianhartig.github.io/DHARMa/reference/testOutliers.html" class="external-link">?DHARMa::testOutliers</a></code> for a detailed description of the types.</p></dd>
 
 
 <dt id="arg-iterations">iterations<a class="anchor" aria-label="anchor" href="#arg-iterations"></a></dt>
@@ -395,7 +395,7 @@ do not know the deviation of the observed data to the model expectation, and
 thus, the term "outlier" should be taken with a grain of salt. It refers to
 "simulation outliers". Basically, the comparison tests whether on observed
 data point is outside the simulated range. It is strongly recommended to read
-the related documentations in the <strong>DHARMa</strong> package, e.g. <code><a href="https://rdrr.io/pkg/DHARMa/man/testOutliers.html" class="external-link">?DHARMa::testOutliers</a></code>.</p>
+the related documentations in the <strong>DHARMa</strong> package, e.g. <code><a href="https://florianhartig.github.io/DHARMa/reference/testOutliers.html" class="external-link">?DHARMa::testOutliers</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="threshold-specification">Threshold specification<a class="anchor" aria-label="anchor" href="#threshold-specification"></a></h2>

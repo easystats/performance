@@ -1125,7 +1125,7 @@ CRAN release: 2024-03-22
 - Following functions now support simulated residuals (from
   [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md))
   resp. objects returned from
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html):
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html):
 
   - [`check_overdispersion()`](https://easystats.github.io/performance/reference/check_overdispersion.md)
   - [`check_zeroinflation()`](https://easystats.github.io/performance/reference/check_zeroinflation.md)

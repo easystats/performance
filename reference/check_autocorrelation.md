@@ -26,7 +26,7 @@ check_autocorrelation(x, time = NULL, maximum_lag = NULL, ...)
 
   Currently not used for models. For simulated residuals, arguments are
   passed to
-  [`DHARMa::testTemporalAutocorrelation()`](https://rdrr.io/pkg/DHARMa/man/testTemporalAutocorrelation.html).
+  [`DHARMa::testTemporalAutocorrelation()`](https://florianhartig.github.io/DHARMa/reference/testTemporalAutocorrelation.html).
 
 - nsim:
 

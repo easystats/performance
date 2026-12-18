@@ -26,7 +26,7 @@ residuals(object, quantile_function = NULL, outlier_values = NULL, ...)
 - ...:
 
   Arguments passed on to
-  [`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html).
+  [`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html).
 
 - object:
 
@@ -53,7 +53,7 @@ The returned object is of class `DHARMa` and `performance_simres`.
 ## Details
 
 This function is a small wrapper around
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html).
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html).
 It basically only sets `plot = FALSE` and adds an additional class
 attribute (`"performance_sim_res"`), which allows using the DHARMa
 object in own plotting functions from the **see** package. See also
@@ -72,13 +72,13 @@ such tests than the traditionally used Pearson residuals. However, when
 simulating from more complex models, such as mixed models or models with
 zero-inflation, there are several important considerations.
 `simulate_residuals()` relies on
-[`DHARMa::simulateResiduals()`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html),
+[`DHARMa::simulateResiduals()`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html),
 and additional arguments specified in `...` are passed further down to
 that function. The defaults in DHARMa are set on the most conservative
 option that works for all models. However, in many cases, the help
 advises to use different settings in particular situations or for
 particular models. It is recommended to read the 'Details' in
-[`?DHARMa::simulateResiduals`](https://rdrr.io/pkg/DHARMa/man/simulateResiduals.html)
+[`?DHARMa::simulateResiduals`](https://florianhartig.github.io/DHARMa/reference/simulateResiduals.html)
 closely to understand the implications of the simulation process and
 which arguments should be modified to get the most accurate results.
 
