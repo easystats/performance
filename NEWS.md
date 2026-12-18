@@ -113,6 +113,9 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* `model_performance()` accepts a named list of functions in `metrics`. Each
+  function is called with the model and adds columns to the result (#254).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
