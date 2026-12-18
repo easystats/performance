@@ -82,6 +82,11 @@ In *performance*, we can conduct a comprehensive visual inspection of our model 
 For now, we want to focus on the _posterior predictive checks_, _dispersion and zero-inflation_ as well as the Q-Q plot (_uniformity of residuals_).
 
 ```{r fig.height=12, fig.width=10}
+#| fig.alt: >-
+#|   Grid of diagnostic panels from check_model() for a Poisson mixed model,
+#|   including the posterior predictive check, dispersion and zero-inflation,
+#|   homogeneity of variance, collinearity and the Q-Q plot of simulated
+#|   residuals.
 check_model(model1, size_dot = 1.2)
 ```
 
@@ -102,6 +107,11 @@ As we can see, our model seems to suffer both from overdispersion and zero-infla
 We can try to improve the model fit by fitting a model with zero-inflation component:
 
 ```{r fig.height=12, fig.width=10}
+#| fig.alt: >-
+#|   Grid of diagnostic panels from check_model() for the Poisson mixed model
+#|   with a zero-inflation component. The posterior predictive check and Q-Q
+#|   plot show the zero-inflation addressed, while the dispersion panel still
+#|   suggests overdispersion.
 model2 <- glmmTMB::glmmTMB(
   count ~ mined + spp + (1 | site),
   ziformula = ~ mined + spp,
@@ -126,6 +136,11 @@ Indeed, the overdispersion is still present.
 We can try to address this issue by fitting a negative binomial model instead of using a Poisson distribution.
 
 ```{r fig.height=12, fig.width=10}
+#| fig.alt: >-
+#|   Grid of diagnostic panels from check_model() for the zero-inflated
+#|   negative binomial (nbinom1) mixed model. The dispersion and zero-
+#|   inflation panel suggests that overdispersion is better addressed than
+#|   before.
 model3 <- glmmTMB::glmmTMB(
   count ~ mined + spp + (1 | site),
   ziformula = ~ mined + spp,
@@ -148,6 +163,9 @@ check_zeroinflation(model3)
 There are different model fit indices that can be used to compare models. For our purpose, we rely on the Akaike Information Criterion (AIC), the corrected Akaike Information Criterion (AICc), the Bayesian Information Criterion (BIC), and the Proper Scoring Rules. We can compare the models using `compare_performance()` and `plot()`.
 
 ```{r}
+#| fig.alt: >-
+#|   Radar plot comparing three models on the selected fit indices, with one
+#|   colored polygon per model.
 result <- compare_performance(
   model1, model2, model3,
   metrics = c("AIC", "AICc", "BIC", "SCORE")
@@ -189,6 +207,11 @@ model_parameters(model3)
 Obviously, although we might have found the best fitting model, coefficients for the _zero-inflation_ component of our model look rather spurious. We have *very* high coefficients here. We still might find a better distributional family for our model, and try `nbinom2` now.
 
 ```{r fig.height=12, fig.width=10}
+#| fig.alt: >-
+#|   Grid of diagnostic panels from check_model() for the zero-inflated
+#|   negative binomial (nbinom2) mixed model, with posterior predictive
+#|   check, dispersion and zero-inflation, homogeneity of variance,
+#|   collinearity and Q-Q plots.
 model4 <- glmmTMB::glmmTMB(
   count ~ mined + spp + (1 | site),
   ziformula = ~ mined + spp,

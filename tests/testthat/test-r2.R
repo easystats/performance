@@ -151,3 +151,12 @@ withr::with_environment(
     expect_equal(out[[1]], out2[[1]], tolerance = 1e-3, ignore_attr = TRUE)
   })
 )
+
+test_that("r2() warns for non-mixed glmmTMB models with dispersion model, #435", {
+  skip_if_not_installed("glmmTMB")
+  m <- glmmTMB::glmmTMB(mpg ~ cyl, dispformula = ~cyl, data = mtcars)
+  expect_warning(r2(m), "dispersion model")
+  expect_silent(r2(m, verbose = FALSE))
+  m0 <- glmmTMB::glmmTMB(mpg ~ cyl, data = mtcars)
+  expect_silent(r2(m0))
+})
