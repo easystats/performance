@@ -50,6 +50,7 @@ Cribari
 Cronbach's
 Crujeiras
 Csaki
+Cudeck
 DAGs
 DBSCAN
 DeBolt
@@ -121,6 +122,7 @@ Holger
 Hosmer
 Hotelling
 Hox
+Hu
 Hurvich
 IC
 ICCs
@@ -147,6 +149,8 @@ Kliegl
 Koenker
 Kristensen
 Kullback
+Kurowicka
+LKJ
 LOF
 LOGLOSS
 LOOIC
@@ -155,6 +159,7 @@ Laniado
 Leibler
 Lemeshow
 Levene's
+Lewandowski
 Ley
 Leys
 Liard
@@ -178,6 +183,7 @@ Mattan
 Matuschek
 McElreath
 McKelvey
+McNeish
 Mehrvarz
 Meng
 Merkle
@@ -262,6 +268,7 @@ Springer
 Stata
 Strohmaier
 Subscales
+Sugawara
 TLI
 Technometrics
 Testtheorie
