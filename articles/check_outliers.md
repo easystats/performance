@@ -141,8 +141,8 @@ function of the *{performance}* package, by specifying
 `method = "zscore_robust"`.[^1] Although Leys et al. (2013) suggest a
 default threshold of 2.5 and Leys et al. (2019) a threshold of 3,
 *{performance}* uses by default a less conservative threshold of
-~3.29.[^2] That is, data points will be flagged as outliers if they go
-beyond +/- ~3.29 MAD. Users can adjust this threshold using the
+\~3.29.[^2] That is, data points will be flagged as outliers if they go
+beyond +/- \~3.29 MAD. Users can adjust this threshold using the
 `threshold` argument.
 
 Below we provide example code using the `mtcars` dataset, which was
@@ -398,7 +398,7 @@ what threshold. The recommended thresholds are the default thresholds.
 |----|----|----|----|
 | Supported regression model | Model-based: Cook (or Pareto for Bayesian models) | qf(0.5, ncol(x), nrow(x) - ncol(x)) (or 0.7 for Pareto) | check_outliers(model, method = “cook”) |
 | Structural Equation Modeling (or other unsupported model) | Multivariate: Minimum Covariance Determinant (MCD) | qchisq(p = 1 - 0.001, df = ncol(x)) | check_outliers(data, method = “mcd”) |
-| Simple test with few variables (t test, correlation, etc.) | Univariate: robust z scores (MAD) | qnorm(p = 1 - 0.001 / 2), ~ 3.29 | check_outliers(data, method = “zscore_robust”) |
+| Simple test with few variables (t test, correlation, etc.) | Univariate: robust z scores (MAD) | qnorm(p = 1 - 0.001 / 2), \~ 3.29 | check_outliers(data, method = “zscore_robust”) |
 
 ### Cook’s Distance vs. MCD
 
@@ -674,7 +674,7 @@ Cook, R. Dennis. 1977. “Detection of Influential Observation in Linear
 Regression.” *Technometrics* 19 (1): 15–18.
 <https://doi.org/10.1080/00401706.1977.10489493>.
 
-Gnanadesikan, R., and J. R Kettenring. 1972. “Robust Estimates,
+Gnanadesikan, R., and J. R. Kettenring. 1972. “Robust Estimates,
 Residuals, and Outlier Detection with Multiresponse Data.” *Biometrics*,
 81–124.
 
@@ -724,7 +724,7 @@ Simmons, Joseph P., Leif D. Nelson, and Uri Simonsohn. 2011.
 and Analysis Allows Presenting Anything as Significant.” *Psychological
 Science* 22 (11): 1359–66. <https://doi.org/10.1177/0956797611417632>.
 
-Tukey, John W, and Donald H McLaughlin. 1963. “Less Vulnerable
+Tukey, John W., and Donald H. McLaughlin. 1963. “Less Vulnerable
 Confidence and Significance Procedures for Location Based on a Single
 Sample: Trimming/Winsorization 1.” *Sankhyā: The Indian Journal of
 Statistics, Series A*, 331–52.

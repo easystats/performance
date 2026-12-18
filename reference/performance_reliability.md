@@ -93,7 +93,7 @@ where:
 - **D-vour \> 0.75**: Strong group-level effects (between-group variance
   is at least 3 times greater than uncertainty).
 
-- **D-vour ~ 0.5**: Within-group and between-group variability are
+- **D-vour \~ 0.5**: Within-group and between-group variability are
   similar; random effect estimates should be used with caution.
 
 - **D-vour \< 0.5**: Measurement noise dominates; random effect
@@ -180,12 +180,12 @@ performance_reliability(m)
 #>         Group           Parameter Reliability
 #> 1       Trial         (Intercept)   0.5283619
 #> 3 Participant         (Intercept)   0.9857641
-#> 4 Participant Illusion_Difference   0.9803474
+#> 4 Participant Illusion_Difference   0.9803475
 performance_dvour(m)
 #>         Group           Parameter    D_vour
 #> 1 Participant         (Intercept) 0.9673865
 #> 2 Participant Illusion_Difference 0.7655621
-#> 3       Trial         (Intercept) 0.5648741
+#> 3       Trial         (Intercept) 0.5648742
 
 m <- glmmTMB::glmmTMB(
   RT ~ Illusion_Difference + (Illusion_Difference | Participant) + (1 | Trial),
