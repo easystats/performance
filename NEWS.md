@@ -113,6 +113,11 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* `check_outliers()` gains an `aggregate` argument that sets how the results of
+  several methods are combined into the returned logical vector: `"mean"`
+  (default, unchanged), `"any"`, `"all"`, or a minimum proportion of methods
+  (#342).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
