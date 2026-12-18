@@ -167,8 +167,11 @@ MADs
 glmtoolbox
 mable
 Machado
+MAPE
+MASE
 mclogit
 Melero
+MPE
 MSA
 Maddala
 Magee
@@ -229,6 +232,7 @@ Riera
 RL
 RMR
 RMSEA
+RMSSE
 Rabe
 Raudenbush
 Raykov
@@ -361,6 +365,7 @@ lm
 lme
 lmrob
 lmtest
+mable
 matchednull
 mattansb
 metafor
