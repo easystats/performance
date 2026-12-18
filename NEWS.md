@@ -113,6 +113,11 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* New function `r2_rights_sterba()`, which decomposes the variance of linear
+  mixed models with one grouping factor into fixed effects, random slope
+  variation, random intercept variation, and residual variance, and returns
+  the total R2 measures of Rights and Sterba (#149).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
