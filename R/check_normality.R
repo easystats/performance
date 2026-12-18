@@ -76,6 +76,22 @@ check_normality.default <- function(x, ...) {
   p.val
 }
 
+# Arima ---------------
+
+#' @export
+check_normality.Arima <- function(x, ...) {
+  .is_model_valid(x)
+
+  p.val <- .check_normality(.arima_standardized_residuals(x), x)
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
 # PCA / FA ---------------
 
 #' @export
