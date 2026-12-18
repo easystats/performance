@@ -100,6 +100,13 @@ test_that("model_performance.glm-factor", {
   )
 })
 
+test_that("model_performance.mlm returns one row, #430", {
+  model <- lm(cbind(mpg, disp) ~ wt, data = mtcars)
+  out <- model_performance(model)
+  expect_equal(nrow(out), 1L)
+  expect_true(all(c("RMSE", "Sigma") %in% colnames(out)))
+})
+
 test_that("model_performance() accepts custom metric functions (#254)", {
   model <- lm(mpg ~ wt + cyl, data = mtcars)
   out <- model_performance(
