@@ -707,6 +707,8 @@ Expanded.” *Journal of The Royal Society Interface* 14 (134): 20170213.
   [`test_vuong()`](https://easystats.github.io/performance/reference/test_performance.md)
   [`test_wald()`](https://easystats.github.io/performance/reference/test_performance.md)
   : Test if models are different
+- [`test_r2()`](https://easystats.github.io/performance/reference/test_r2.md)
+  : Test the difference in R2 of nested linear models
 - [`test_rmsea_equivalence()`](https://easystats.github.io/performance/reference/test_rmsea_equivalence.md)
   : Equivalence test for the RMSEA of SEM and CFA models
 
