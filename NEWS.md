@@ -113,6 +113,11 @@
   The value is returned as `R2`, so that functions that use the `R2` column find
   it, and the printed output labels it R1.
 
+* New function `check_random()` tests each random effects term of `lmerMod`,
+  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
+  without the term, and reports p-values that account for the boundary of the
+  parameter space (#88).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
