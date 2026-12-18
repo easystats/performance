@@ -8,6 +8,10 @@
 * `r2()` for non-mixed *glmmTMB* models with a dispersion model warns that the
   effects of the dispersion model are ignored (#435).
 
+* `check_outliers()` computes row-wise maxima without looping over rows, which
+  makes the `"zscore"`, `"zscore_robust"`, `"iqr"`, `"ci"`, `"eti"` and `"hdi"`
+  methods 5 to 30 times faster on data frames with many rows.
+
 * `check_model()` supports `lavaan` models. It reports Mardia's tests of
   multivariate normality, multivariate outliers (Mahalanobis distance), and
   standardized residual covariances (#128).
