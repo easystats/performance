@@ -139,7 +139,8 @@ models will be "converted" to their frequentist counterpart, using
 \href{https://easystats.github.io/bayestestR/reference/convert_bayesian_as_frequentist.html}{\code{bayestestR::bayesian_as_frequentist}}.
 If this conversion fails for a \strong{brms} model, \code{check_model()} returns only
 the checks that work on the Bayesian model itself: the posterior predictive
-check (\code{"pp_check"}) and the check for multicollinearity (\code{"vif"}). A message
+check (\code{"pp_check"}), the check for multicollinearity (\code{"vif"}), and the
+check for outliers (\code{"outliers"}, based on Pareto k values). A message
 then lists the panels of the requested checks that were skipped (for
 example, \code{NORM} for \code{"normality"}) and the reason why the conversion failed.
 If none of the requested checks can be computed, \code{check_model()} gives an

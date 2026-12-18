@@ -109,10 +109,20 @@
     res_ <- res_[non_na]
   }
 
-  res_ <- sort(res_, na.last = NA)
+  # `x` and `y` are sorted separately. `Index` is the position of the
+  # observation of each residual in the model data (like the `Index` column of
+  # the influential observations data), and the row names are the observation
+  # names of the residuals, if available
+  obs_index <- order(res_)
+  res_ <- res_[obs_index]
   fitted_ <- sort(fitted_, na.last = NA)
 
-  data.frame(x = fitted_, y = res_)
+  data.frame(
+    x = as.vector(fitted_),
+    y = as.vector(res_),
+    Index = obs_index,
+    row.names = if (!is.null(names(res_)) && !anyDuplicated(names(res_))) names(res_)
+  )
 }
 
 
@@ -227,6 +237,40 @@
 }
 
 
+# nls has no `rstandard()` and `cooks.distance()` methods. The following
+# helpers use the hat values of the linearized model (`hatvalues.nls()`,
+# available in recent R versions), which approximate the leverage of a
+# nonlinear least-squares fit.
+
+.rstandard_nls <- function(model, hat_values = NULL) {
+  if (is.null(hat_values)) {
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+  }
+  if (is.null(hat_values)) {
+    hat_values <- 0
+  }
+  as.numeric(stats::residuals(model)) /
+    (as.numeric(insight::get_sigma(model)) * sqrt(1 - hat_values))
+}
+
+
+.cooks_distance_nls <- function(model, hat_values = NULL) {
+  if (is.null(hat_values)) {
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+  }
+  if (is.null(hat_values)) {
+    insight::format_error(paste(
+      "Cook's distance for models of class `nls` needs hat values.",
+      "`stats::hatvalues()` has no method for `nls` objects in this R version."
+    ))
+  }
+  r <- as.numeric(stats::residuals(model))
+  sigma_hat <- as.numeric(insight::get_sigma(model))
+  n_params <- length(stats::coef(model))
+  r^2 * hat_values / (n_params * sigma_hat^2 * (1 - hat_values)^2)
+}
+
+
 # prepare data for influential obs plot ----------------------------------
 
 .model_diagnostic_outlier <- function(model, threshold = NULL) {
@@ -254,6 +298,17 @@
     hat_values <- influence_glmmTMB$hat
     cooks_distance <- influence_glmmTMB$cooks_distance
     std_resid <- influence_glmmTMB$std_resid
+  } else if (inherits(model, "nls")) {
+    # older R versions have no `stats::hatvalues()` method for `nls` objects
+    hat_values <- .safe(unname(stats::hatvalues(model)))
+    if (is.null(hat_values)) {
+      return(NULL)
+    }
+    model_resid <- as.numeric(stats::residuals(model))
+    predicted <- data.frame(Predicted = as.numeric(stats::fitted(model)))
+    n_params <- length(stats::coef(model))
+    cooks_distance <- .cooks_distance_nls(model, hat_values)
+    std_resid <- .rstandard_nls(model, hat_values)
   } else {
     model_resid <- as.numeric(insight::get_residuals(model))
     predicted <- insight::get_predicted(model, ci = NULL)
@@ -607,6 +662,8 @@
     } else if (inherits(model, "glm")) {
       ## TODO: check if we can / should use deviance residuals (as for QQ plots) here as well?
       stats::rstandard(model, type = "pearson")
+    } else if (inherits(model, "nls")) {
+      .rstandard_nls(model)
     } else {
       stats::rstandard(model)
     },
@@ -644,6 +701,7 @@
   if (.use_simulated_residuals(model, residual_type, faminfo)) {
     trials <- NULL
     response_scale <- 1
+    simulated_reference <- TRUE
     d <- .safe({
       simres <- simulate_residuals(model, ...)
       predicted <- .fitted_rows(simres$fittedPredictedResponse, model)
@@ -658,6 +716,8 @@
         }
         weights <- stats::model.weights(model_frame)
         if (!is.null(weights)) {
+          # simulated responses are not on the scaled response used below
+          simulated_reference <- FALSE
           if (matrix_response) {
             response_scale <- weights
           } else {
@@ -668,26 +728,35 @@
         # proportion or a count; getFitted() consistently returns proportions.
         predicted <- .binomial_fitted(model) * trials * response_scale
       }
-      # Use response-scale residuals (observed - predicted) so that Res2 and V
-      # are on the same scale as the family variance formula.
+      # Keep the squared residuals and both variance references on the response scale.
       raw_res <- simres$observedResponse - predicted
-      data.frame(
+      d <- data.frame(
         Predicted = predicted,
         Residuals = raw_res,
         Res2 = raw_res^2
       )
+      # Reference: expected squared residual around the same prediction,
+      # estimated from the simulations, E[(Y - a)^2] = Var(Y) + (E[Y] - a)^2.
+      # The prediction can exclude random effects, so the family variance
+      # alone would miss their contribution.
+      sim <- simres$simulatedResponse
+      if (simulated_reference && is.matrix(sim) && nrow(sim) == nrow(d)) {
+        d$V <- rowMeans((sim - predicted)^2)
+      }
+      d
     })
     if (!is.null(d)) {
-      d$V <- .expected_variance(
-        model,
-        faminfo,
-        d,
-        trials = trials,
-        response_scale = response_scale
-      )
-      # Pearson-like standardized residuals: divide by sqrt of expected variance.
-      # Use 1e-6 floor to avoid division by near-zero values when predicted
-      # means are very small, while keeping the value practically interpretable.
+      if (is.null(d$V)) {
+        d$V <- .expected_variance(
+          model,
+          faminfo,
+          d,
+          trials = trials,
+          response_scale = response_scale
+        )
+      }
+      # Standardize by the square root of the simulated squared-error reference
+      # or expected family variance. Use a floor to avoid division by zero.
       d$StdRes <- d$Residuals / sqrt(pmax(d$V, 1e-6))
       return(d)
     }
@@ -736,7 +805,7 @@
   }
 
   # data for zero-inflated negative binomial models
-  if (faminfo$is_negbin && faminfo$is_zero_inflated && !faminfo$is_dispersion) {
+  if (faminfo$is_negbin && faminfo$is_zero_inflated) {
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
@@ -746,16 +815,19 @@
     d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
   }
 
+  ## FIXME: this code is identical to the one above
+  # faminfo$is_dispersion and !faminfo$is_dispersion now use the code above
+
   # data for zero-inflated negative binomial models with dispersion
-  if (faminfo$is_negbin && faminfo$is_zero_inflated && faminfo$is_dispersion) {
-    d <- data.frame(
-      Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
-    )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
-    d$Res2 <- d$Residuals^2
-    d$V <- .expected_variance(model, faminfo, d)
-    d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
-  }
+  # if (faminfo$is_negbin && faminfo$is_zero_inflated && faminfo$is_dispersion) {
+  #   d <- data.frame(
+  #     Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
+  #   )
+  #   d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+  #   d$Res2 <- d$Residuals^2
+  #   d$V <- .expected_variance(model, faminfo, d)
+  #   d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
+  # }
 
   # fallback for remaining models
   if (is.null(d)) {
