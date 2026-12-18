@@ -27,8 +27,11 @@ whether holdout (\code{"holdout"}, aka train-test), k-fold (\code{"k_fold"}), or
 leave-one-out (\code{"loo"}). If \code{data} is supplied, this argument is ignored.}
 
 \item{metrics}{Can be \code{"all"}, \code{"common"} or a character vector of metrics to
-be computed (some of \code{"MSE"}, \code{"RMSE"}, \code{"R2"}). \code{"common"} will compute R2
-and RMSE.}
+be computed (some of \code{"MSE"}, \code{"RMSE"}, \code{"R2"}, \code{"Deviance"}). \code{"common"}
+computes R2 and RMSE. \code{"Deviance"} is the mean deviance of held-out
+observations and is available for \code{glm} models. For non-Gaussian \code{glm}
+models, \code{"all"} returns MSE, RMSE and deviance, and \code{"common"} returns
+RMSE and deviance. MSE and RMSE are computed on the response scale.}
 
 \item{prop}{If \code{method = "holdout"}, what proportion of the sample to hold
 out as the test sample?}

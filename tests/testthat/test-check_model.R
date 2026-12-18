@@ -139,6 +139,21 @@ test_that("`check_model()` works for quantreg", {
   expect_s3_class(x, "check_model")
 })
 
+test_that("`check_model()` keeps checks that do not use model residuals", {
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
+  set.seed(1)
+  d <- data.frame(x = rnorm(100))
+  d$y <- rpois(100, exp(0.5 + 0.3 * d$x))
+  m <- glm(y ~ x, data = d, family = poisson())
+  out <- check_model(
+    m,
+    check = c("pp_check", "overdispersion", "qq"),
+    residual_type = "simulated",
+    verbose = FALSE
+  )
+  expect_true(all(c("PP_CHECK", "OVERDISPERSION", "QQ") %in% names(out)))
+})
+
 test_that("`check_model()` includes random-effects QQ for split random terms", {
   skip_if_not_installed("lme4")
   data(sleepstudy, package = "lme4")
@@ -187,7 +202,7 @@ test_that("`check_model()` does not warn about simulated residuals without QQ pl
 
 test_that("`check_model()` uses model residuals when the default simulation fails", {
   skip_if_not_installed("mgcv")
-  skip_if_not_installed("DHARMa")
+  skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   local_mocked_bindings(simulate_residuals = function(...) {
     stop("Simulation unavailable", call. = FALSE)
   })
@@ -347,21 +362,21 @@ test_that("`check_model()` overdispersion data use the quasipoisson dispersion",
     family = quasipoisson,
     data = data.frame(y = c(2, 5, 9), x = 1:3)
   )
-  out <- .model_diagnostic_overdispersion(m_sat)
+  out <- suppressWarnings(.model_diagnostic_overdispersion(m_sat))
   expect_equal(out$V, unname(stats::fitted(m_sat)), tolerance = 1e-8)
   expect_s3_class(check_model(m_sat, check = "overdispersion"), "check_model")
 
   # missing Pearson residuals leave out `StdRes` instead of failing
   local({
     local_mocked_bindings(get_residuals = function(...) NULL, .package = "insight")
-    out <- .model_diagnostic_overdispersion(m_quasi)
+    out <- suppressWarnings(.model_diagnostic_overdispersion(m_quasi))
     expect_null(out$StdRes)
     expect_equal(out$V, phi * unname(stats::fitted(m_quasi)), tolerance = 1e-8)
   })
 
   # the Poisson model keeps the Poisson variance
   m_pois <- glm(DriversKilled ~ PetrolPrice, family = poisson, data = Seatbelts)
-  out <- .model_diagnostic_overdispersion(m_pois)
+  out <- suppressWarnings(.model_diagnostic_overdispersion(m_pois))
   expect_equal(out$V, unname(stats::fitted(m_pois)), tolerance = 1e-8)
   expect_equal(
     out$StdRes,
@@ -512,7 +527,7 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   mock_failed_conversion()
 
   msgs <- capture_messages(out <- check_model(m))
-  expect_named(out, c("VIF", "PP_CHECK"), ignore.order = TRUE)
+  expect_named(out, c("VIF", "OUTLIERS", "PP_CHECK"), ignore.order = TRUE)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(print(plot(out)))
@@ -520,10 +535,10 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   msgs <- gsub("\\s+", " ", msgs)
   alert <- msgs[grepl("conversion to a frequentist model failed", msgs, fixed = TRUE)]
   expect_length(alert, 1)
-  for (panel in c("QQ", "NORM", "NCV", "HOMOGENEITY", "OUTLIERS", "INFLUENTIAL")) {
+  for (panel in c("QQ", "NORM", "NCV", "HOMOGENEITY")) {
     expect_match(alert, paste0("\\b", panel, "\\b"))
   }
-  expect_no_match(alert, "REQQ|BINNED_RESID|OVERDISPERSION")
+  expect_no_match(alert, "REQQ|BINNED_RESID|OVERDISPERSION|OUTLIERS|INFLUENTIAL")
   expect_match(alert, "Reason for the failed conversion: conversion failed", fixed = TRUE)
   msgs <- gsub("\\s+", " ", capture_messages(check_model(m, verbose = TRUE)))
   expect_length(grep("conversion to a frequentist model failed", msgs, fixed = TRUE), 1)
@@ -531,6 +546,30 @@ test_that("`check_model()` falls back to Bayesian checks if brms conversion fail
   out <- suppressMessages(check_model(structure(list(fit = m), class = "model_fit")))
   expect_true(attr(out, "detrend"))
   expect_identical(attr(out, "type"), "density")
+})
+
+test_that("`check_model()` returns Pareto k outliers if brms conversion fails", {
+  skip_if_brms_fixture_unavailable()
+  # the ordinal model cannot be converted by `bayestestR::bayesian_as_frequentist()`
+  m <- insight::download_model("brms_ordinal_1")
+  skip_if(is.null(m))
+
+  msgs <- capture_messages(out <- check_model(m))
+  expect_true(all(c("OUTLIERS", "PP_CHECK") %in% names(out)))
+  expect_null(out$INFLUENTIAL)
+  expect_s3_class(out$OUTLIERS, "check_outliers")
+  expect_identical(attr(out$OUTLIERS, "method"), "pareto")
+  ref <- suppressWarnings(check_outliers(m, method = "pareto"))
+  expect_identical(sum(out$OUTLIERS), sum(ref))
+  expect_equal(attr(out$OUTLIERS, "data"), attr(ref, "data"))
+
+  msgs <- gsub("\\s+", " ", msgs)
+  alert <- msgs[grepl("conversion to a frequentist model failed", msgs, fixed = TRUE)]
+  expect_length(alert, 1)
+  expect_no_match(alert, "OUTLIERS|INFLUENTIAL")
+
+  out <- suppressMessages(check_model(m, check = "outliers"))
+  expect_named(out, "OUTLIERS")
 })
 
 test_that("`check_model()` errors if brms conversion fails", {
