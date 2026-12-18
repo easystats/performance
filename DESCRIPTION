@@ -122,6 +122,7 @@ Suggests:
     graphics,
     Hmisc,
     httr2,
+    influence.SEM,
     ICS,
     ICSOutlier,
     ISLR,
