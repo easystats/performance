@@ -20,13 +20,6 @@ test_that("test_vuong - nested", {
   expect_equal(rez[3L, "p_LR"], ref$p_LRT$A)
 })
 
-# test_that("test_vuong - nested (reversed)", {
-#   skip_if_not_installed("nonnest2")
-#   m1 <- lm(mpg ~ wt + cyl, data = mtcars)
-#   m2 <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-#   m3 <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
-# })
-
 test_that("test_vuong - non-nested", {
   skip_if_not_installed("nonnest2")
 
@@ -88,4 +81,11 @@ test_that("test_vuong - nested compares residual df numerically", {
   expect_equal(rez_asc[2L, "LR"], rez_desc[2L, "LR"], tolerance = 1e-6)
   expect_equal(rez_asc[2L, "p_LR"], rez_desc[2L, "p_LR"], tolerance = 1e-6)
   expect_gt(rez_asc[2L, "LR"], 0)
+})
+
+test_that("test_vuong - mixed models give an informative error", {
+  skip_if_not_installed("lme4")
+  m1 <- lme4::lmer(Sepal.Length ~ Sepal.Width + (1 | Species), data = iris)
+  m2 <- lme4::lmer(Sepal.Length ~ Petal.Width + (1 | Species), data = iris)
+  expect_error(suppressMessages(test_vuong(m1, m2)), "not available for mixed models")
 })
