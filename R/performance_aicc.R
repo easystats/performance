@@ -257,6 +257,17 @@ performance_aicc.lmerMod <- function(x, estimator = "REML", ...) {
 
 
 #' @export
+performance_aicc.mmrm <- function(x, ...) {
+  # `insight::n_obs()` has no method for `mmrm` models
+  n <- length(stats::residuals(x))
+  ll <- insight::get_loglikelihood(x, check_response = TRUE)
+  k <- attr(ll, "df")
+
+  -2 * as.vector(ll) + 2 * k * (n / (n - k - 1))
+}
+
+
+#' @export
 performance_aicc.bife <- function(x, ...) {
   n <- suppressWarnings(insight::n_obs(x))
   ll <- insight::get_loglikelihood(x, check_response = TRUE)

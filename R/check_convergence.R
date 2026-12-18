@@ -60,7 +60,12 @@ check_convergence <- function(model = NULL, tolerance = 0.001, x = NULL, ...) {
     model <- x
   }
   .is_model_valid(model)
-  out <- .safe(insight::is_converged(model, tolerance = tolerance, ...))
+  if (inherits(model, "mmrm")) {
+    # `mmrm` stores the optimizer exit code, where `0` indicates convergence
+    out <- .safe(identical(as.integer(mmrm::component(model, "convergence")), 0L))
+  } else {
+    out <- .safe(insight::is_converged(model, tolerance = tolerance, ...))
+  }
   if (is.null(out)) {
     insight::format_alert("Could not compute convergence information.")
     out <- NA
