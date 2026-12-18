@@ -79,6 +79,8 @@ simulate_residuals <- function(x, iterations = 250, ...) {
   if (inherits(x, "sdmTMB")) {
     # DHARMa has no `sdmTMB` support: `predict()` returns a data frame
     out <- .simulate_residuals_sdmtmb(x, iterations, ...)
+  } else if (inherits(x, "gamlss")) {
+    out <- .simulate_residuals_gamlss(x, iterations = iterations, ...)
   } else {
     out <- DHARMa::simulateResiduals(x, n = iterations, plot = FALSE, ...)
   }
@@ -96,6 +98,56 @@ simulate_residuals <- function(x, iterations = 250, ...) {
     fittedPredictedResponse = stats::predict(x, type = "response")$est,
     integerResponse = isTRUE(insight::model_info(x, verbose = FALSE)$is_count)
   )
+  out$fittedModel <- x
+  out
+}
+
+
+# gamlss models are not supported by DHARMa. Simulate responses from the
+# distribution of the fitted family, using the r-function of the family (like
+# `rNO()` or `rBCT()`) with the fitted distribution parameters of each row.
+.simulate_residuals_gamlss <- function(x, iterations = 250, seed = 123, ...) {
+  insight::check_if_installed("gamlss")
+  insight::check_if_installed("gamlss.dist")
+
+  family_name <- x$family[1]
+  r_function <- tryCatch(
+    get(paste0("r", family_name), envir = asNamespace("gamlss.dist")),
+    error = function(e) NULL
+  )
+  if (is.null(r_function)) {
+    insight::format_error(
+      paste0("Cannot simulate responses for `gamlss` family `", family_name, "`.")
+    )
+  }
+
+  observed <- as.numeric(x$y)
+  parameters <- stats::setNames(
+    lapply(x$parameters, function(parameter) stats::fitted(x, what = parameter)),
+    x$parameters
+  )
+  fitted_response <- as.numeric(stats::fitted(x))
+  if (!is.null(x$bd)) {
+    parameters$bd <- as.numeric(x$bd)
+    fitted_response <- fitted_response * parameters$bd
+  }
+  n_obs <- length(observed)
+
+  random_state <- DHARMa::getRandomState(seed)
+  on.exit(random_state$restoreCurrent(), add = TRUE)
+  simulated <- vapply(seq_len(iterations), function(i) {
+    do.call(r_function, c(list(n = n_obs), parameters))
+  }, numeric(n_obs))
+
+  out <- DHARMa::createDHARMa(
+    simulatedResponse = simulated,
+    observedResponse = observed,
+    fittedPredictedResponse = fitted_response,
+    integerResponse = identical(x$type, "Discrete"),
+    seed = FALSE,
+    ...
+  )
+  out$randomState <- random_state
   out$fittedModel <- x
   out
 }

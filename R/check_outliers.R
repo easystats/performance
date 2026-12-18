@@ -1817,6 +1817,20 @@ check_outliers.BFBayesFactor <- function(x, ID = NULL, ...) {
 
 
 #' @export
+check_outliers.gamlss <- function(x, method = "zscore", threshold = NULL, ID = NULL, ...) {
+  if (!missing(ID)) {
+    insight::format_warning(
+      paste0("ID argument not supported for objects of class `", class(x)[1], "`.")
+    )
+  }
+  # Cook's distance is not available for gamlss models. The residuals of gamlss
+  # models are normalized quantile residuals, so z-scores identify outliers.
+  d <- data.frame(Residuals = as.numeric(insight::get_residuals(x, verbose = FALSE)))
+  check_outliers(d, method = method, threshold = threshold, ...)
+}
+
+
+#' @export
 check_outliers.gls <- function(x, method = "pareto", threshold = NULL, ID = NULL, ...) {
   if (!missing(ID)) {
     insight::format_warning(
