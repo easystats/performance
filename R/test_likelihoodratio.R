@@ -184,6 +184,9 @@ test_likelihoodratio.ListNestedRegressions <- function(
 
   # default anova(test="LRT")
   if (tolower(estimator) == "ols") {
+    ## TODO: check if "out" sorts models differently than "objects"
+    # if so, we have to make sure that "out$df <- dfs" does not overwrite
+    # in wrong order
     out <- .test_wald(objects, test = "LRT")
     out$df <- dfs # Replace residual df with model's df
   } else {
