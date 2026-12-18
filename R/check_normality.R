@@ -335,6 +335,37 @@ check_normality.lmerModLmerTest <- check_normality.merMod
 
 
 #' @export
+check_normality.stanreg <- function(x, ...) {
+  if (!insight::model_info(x, verbose = FALSE)$is_linear) {
+    insight::format_alert(
+      "Checking normality of residuals is only appropriate for linear models.",
+      "Instead, please use `simulate_residuals()` and `check_residuals()` to test whether quantile residuals follow a uniform distribution." # nolint
+    )
+    return(NULL)
+  }
+
+  # Use expected predictions for brms residuals so the test is reproducible.
+  if (inherits(x, "brmsfit")) {
+    model_residuals <- insight::get_residuals(x, method = "posterior_epred", verbose = FALSE)
+  } else {
+    model_residuals <- insight::get_residuals(x, verbose = FALSE)
+  }
+  p.val <- .check_normality(as.vector(model_residuals), x)
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
+
+#' @export
+check_normality.brmsfit <- check_normality.stanreg
+
+
+#' @export
 check_normality.afex_aov <- function(x, ...) {
   r <- suppressMessages(stats::residuals(x, append = FALSE))
   p.val <- .check_normality(r, x)
