@@ -144,9 +144,6 @@ plot.check_overdisp <- function(x, ...) {
 print.check_overdisp <- function(x, digits = 3, ...) {
   orig_x <- x
 
-  # save for later use
-  disp_ratio <- x$dispersion_ratio
-
   x$dispersion_ratio <- sprintf("%.*f", digits, x$dispersion_ratio)
   if (!is.null(x$chisq_statistic)) {
     x$chisq_statistic <- sprintf("%.*f", digits, x$chisq_statistic)
@@ -209,7 +206,7 @@ print.check_overdisp <- function(x, digits = 3, ...) {
 
   if (pval > 0.05) {
     message("No overdispersion detected.")
-  } else if (disp_ratio > 1) {
+  } else if (orig_x$dispersion_ratio > 1) {
     message("Overdispersion detected.", quasi_note)
   } else {
     message("Underdispersion detected.", quasi_note)
