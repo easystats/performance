@@ -2,6 +2,9 @@
 
 ## Changes
 
+* `r2()` for non-mixed *glmmTMB* models with a dispersion model warns that the
+  effects of the dispersion model are ignored (#435).
+
 * `check_model()` supports `lavaan` models. It reports Mardia's tests of
   multivariate normality, multivariate outliers (Mahalanobis distance), and
   standardized residual covariances (#128).
