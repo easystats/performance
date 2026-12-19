@@ -152,6 +152,11 @@
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
 
+## New functions
+
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Bug fixes
 
 * `binned_residuals()` now handles missing values when selecting bin indices.
