@@ -685,6 +685,8 @@ Expanded.” *Journal of The Royal Society Interface* 14 (134): 20170213.
 - [`item_discrimination()`](https://easystats.github.io/performance/reference/item_discrimination.md)
   [`item_totalcor()`](https://easystats.github.io/performance/reference/item_discrimination.md)
   : Discrimination and Item-Total Correlation of Questionnaire Items
+- [`item_guttman()`](https://easystats.github.io/performance/reference/item_guttman.md)
+  : Guttman's Lambda Reliability Coefficients
 - [`item_intercor()`](https://easystats.github.io/performance/reference/item_intercor.md)
   : Mean Inter-Item-Correlation
 - [`item_omega()`](https://easystats.github.io/performance/reference/item_omega.md)
