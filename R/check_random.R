@@ -103,6 +103,11 @@ check_random.glmmTMB <- function(x, ...) {
       evaluate = TRUE
     ))
     if (is.null(reduced) || length(reformulas::findbars(stats::formula(reduced))) == length(bars)) {
+      if (length(bars) > 1L) {
+        insight::format_error(
+          paste0("Could not refit the model without the random effects term ", term, ".")
+        )
+      }
       reduced <- .check_random_fixed(x)
     }
     ll_reduced <- stats::logLik(reduced)

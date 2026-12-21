@@ -18,6 +18,21 @@ test_that("check_random, lme4 linear model", {
   expect_output(print(out), "random effects")
 })
 
+test_that("check_random reports failed refits with multiple random effects terms", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("reformulas")
+  withr::local_options(width = 100L)
+  data(Penicillin, package = "lme4")
+  refit_data <- Penicillin
+  model <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = refit_data)
+  rm(refit_data)
+
+  expect_error(
+    check_random(model),
+    "Could not refit the model without the random effects term \\(1 \\| plate\\)"
+  )
+})
+
 test_that("check_random, single term and random slopes", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
