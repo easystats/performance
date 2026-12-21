@@ -160,3 +160,56 @@ test_that("r2() warns for non-mixed glmmTMB models with dispersion model, #435",
   m0 <- glmmTMB::glmmTMB(mpg ~ cyl, data = mtcars)
   expect_silent(r2(m0))
 })
+
+test_that("r2() lm adjusted R2 estimators", {
+  m <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  # reference values from altR2::altR2()
+  expect_equal(r2(m)$R2_adjusted, c(`adjusted R2` = 0.8170643), tolerance = 1e-6)
+  expect_identical(
+    r2(m, adjust = "fisher")$R2_adjusted,
+    r2(m, adjust = "traditional")$R2_adjusted
+  )
+  expect_equal(
+    r2(m, adjust = "olkin-pratt")$R2_adjusted,
+    c(`adjusted R2` = 0.8269414),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    r2(m, adjust = "pratt")$R2_adjusted,
+    c(`adjusted R2` = 0.8267485),
+    tolerance = 1e-6
+  )
+  expect_identical(
+    r2(m, adjust = "population")$R2_adjusted,
+    r2(m, adjust = "pratt-positive")$R2_adjusted
+  )
+  expect_identical(
+    r2(m, adjust = "cross-validity")$R2_adjusted,
+    r2(m, adjust = "browne")$R2_adjusted
+  )
+  expect_lt(r2(m, adjust = "cross-validity")$R2_adjusted, r2(m)$R2)
+  expect_identical(r2(m, adjust = "pratt")$R2, r2(m)$R2)
+  expect_identical(r2(summary(m), adjust = "pratt")$R2_adjusted, r2(m, adjust = "pratt")$R2_adjusted)
+  expect_identical(r2(m, ci = 0.95, adjust = "pratt")$R2_adjusted[1], r2(m, adjust = "pratt")$R2_adjusted)
+  # positive part
+  set.seed(1)
+  d <- data.frame(y = rnorm(15), x1 = rnorm(15), x2 = rnorm(15), x3 = rnorm(15))
+  m2 <- lm(y ~ x1 + x2 + x3, data = d)
+  expect_identical(unname(r2(m2, adjust = "population")$R2_adjusted), 0)
+  expect_error(r2(m, adjust = "unknown"), regexp = "adjust")
+})
+
+test_that("r2() handles alternate adjustments for intercept-only models", {
+  model <- lm(mpg ~ 1, data = mtcars)
+  model_summary <- summary(model)
+  alternatives <- c("olkin-pratt", "pratt", "population", "cross-validity")
+
+  for (fit in list(model, model_summary)) {
+    expect_identical(r2(fit)$R2_adjusted, c(`adjusted R2` = model_summary$adj.r.squared))
+    for (adjust in alternatives) {
+      result <- r2(fit, adjust = adjust)
+      expect_identical(result$R2, c(R2 = model_summary$r.squared))
+      expect_identical(result$R2_adjusted, c(`adjusted R2` = NA_real_))
+    }
+  }
+})
