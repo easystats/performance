@@ -228,6 +228,8 @@
   : McKelvey & Zavoinas R2
 - [`r2_mlm()`](https://easystats.github.io/performance/reference/r2_mlm.md)
   : Multivariate R2
+- [`r2_multilevel()`](https://easystats.github.io/performance/reference/r2_multilevel.md)
+  : Level-specific R2 for two-level mixed models
 - [`r2_nagelkerke()`](https://easystats.github.io/performance/reference/r2_nagelkerke.md)
   : Nagelkerke's R2
 - [`r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.md)
