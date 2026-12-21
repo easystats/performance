@@ -174,8 +174,8 @@ print.check_random <- function(x, digits = 3, ...) {
   out$LogLik_full <- NULL
   out$LogLik_reduced <- NULL
 
-  caption <- "Tests of random effects"
-  footer <- "Likelihood ratio tests against the model without the term.\n`p_boundary` accounts for the null variance being on the boundary."
+  caption <- c("# Tests of random effects", "blue")
+  footer <- "\nLikelihood ratio tests against the model without the term.\n`p_boundary` accounts for the null variance being on the boundary."
 
   cat(
     insight::export_table(
