@@ -1,5 +1,5 @@
 #' @title Test random effects of mixed models
-#' @name check_random
+#' @name test_random
 #'
 #' @description Tests each random effects term of a mixed model with a
 #' likelihood ratio test against the model without this term, similar to
@@ -11,7 +11,7 @@
 #' tested.
 #' @param ... Currently not used.
 #'
-#' @return A data frame with class `check_random` and one row per random
+#' @return A data frame with class `test_random` and one row per random
 #' effects term. Columns are the term (`Term`), the log-likelihoods of the full
 #' model and the model without the term (`LogLik_full`, `LogLik_reduced`), the
 #' test statistic (`Chi2`), the degrees of freedom (`df`), the p-value of the
@@ -65,48 +65,48 @@
 #' @examplesIf insight::check_if_installed("lme4", quietly = TRUE)
 #' data(sleepstudy, package = "lme4")
 #' m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
-#' check_random(m)
+#' test_random(m)
 #'
 #' data(Penicillin, package = "lme4")
 #' m <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
-#' check_random(m)
+#' test_random(m)
 #' @export
-check_random <- function(x, ...) {
-  UseMethod("check_random")
+test_random <- function(x, ...) {
+  UseMethod("test_random")
 }
 
 
 #' @export
-check_random.default <- function(x, ...) {
+test_random.default <- function(x, ...) {
   insight::format_error(
-    "`check_random()` supports mixed models of class `lmerMod`, `glmerMod` and `glmmTMB`."
+    "`test_random()` supports mixed models of class `lmerMod`, `glmerMod` and `glmmTMB`."
   )
 }
 
 
 #' @export
-check_random.merMod <- function(x, ...) {
+test_random.merMod <- function(x, ...) {
   insight::check_if_installed(c("lme4", "reformulas"))
   if (lme4::isLMM(x)) {
     x <- lme4::refitML(x)
   }
-  .check_random(x)
+  .test_random(x)
 }
 
 
 #' @export
-check_random.glmmTMB <- function(x, ...) {
+test_random.glmmTMB <- function(x, ...) {
   insight::check_if_installed(c("glmmTMB", "reformulas"))
   if (isTRUE(x$modelInfo$REML)) {
     x <- stats::update(x, REML = FALSE)
   }
-  .check_random(x)
+  .test_random(x)
 }
 
 
 # helpers --------------------------------------
 
-.check_random <- function(x) {
+.test_random <- function(x) {
   bars <- reformulas::findbars(stats::formula(x))
   if (length(bars) == 0) {
     insight::format_error("The model has no random effects.")
@@ -129,7 +129,7 @@ check_random.glmmTMB <- function(x, ...) {
           paste0("Could not refit the model without the random effects term ", term, ".")
         )
       }
-      reduced <- .check_random_fixed(x)
+      reduced <- .test_random_fixed(x)
     }
     ll_reduced <- stats::logLik(reduced)
     chi2 <- max(0, 2 * (as.numeric(ll_full) - as.numeric(ll_reduced)))
@@ -149,13 +149,13 @@ check_random.glmmTMB <- function(x, ...) {
 
   out <- do.call(rbind, rows)
   rownames(out) <- NULL
-  class(out) <- c("check_random", "data.frame")
+  class(out) <- c("test_random", "data.frame")
   out
 }
 
 
 # Model without any random effect, used if the last term is dropped
-.check_random_fixed <- function(x) {
+.test_random_fixed <- function(x) {
   fixed_formula <- reformulas::nobars(stats::formula(x))
   dat <- insight::get_data(x, verbose = FALSE)
   if (inherits(x, "glmmTMB")) {
@@ -169,7 +169,7 @@ check_random.glmmTMB <- function(x, ...) {
 
 
 #' @export
-print.check_random <- function(x, digits = 3, ...) {
+print.test_random <- function(x, digits = 3, ...) {
   out <- as.data.frame(x)
   out$LogLik_full <- NULL
   out$LogLik_reduced <- NULL
@@ -190,7 +190,7 @@ print.check_random <- function(x, digits = 3, ...) {
 
 
 #' @export
-print_html.check_random <- function(x, digits = 3, ...) {
+print_html.test_random <- function(x, digits = 3, ...) {
   out <- as.data.frame(x)
   out$LogLik_full <- NULL
   out$LogLik_reduced <- NULL
@@ -209,7 +209,7 @@ print_html.check_random <- function(x, digits = 3, ...) {
 
 
 #' @export
-print_md.check_random <- function(x, digits = 3, ...) {
+print_md.test_random <- function(x, digits = 3, ...) {
   out <- as.data.frame(x)
   out$LogLik_full <- NULL
   out$LogLik_reduced <- NULL

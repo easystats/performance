@@ -80,7 +80,7 @@ display.item_omega <- display.performance_model
 display.item_difficulty <- display.performance_model
 
 #' @export
-display.check_random <- display.performance_model
+display.test_random <- display.performance_model
 
 .display_default_format <- function(format) {
   format <- getOption("easystats_display_format", format)

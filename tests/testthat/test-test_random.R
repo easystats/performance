@@ -1,10 +1,10 @@
-test_that("check_random, lme4 linear model", {
+test_that("test_random, lme4 linear model", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
   data(Penicillin, package = "lme4")
   m <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
-  out <- check_random(m)
-  expect_s3_class(out, "check_random")
+  out <- test_random(m)
+  expect_s3_class(out, "test_random")
   expect_identical(out$Term, c("(1 | plate)", "(1 | sample)"))
   expect_identical(out$df, c(1, 1))
 
@@ -18,7 +18,7 @@ test_that("check_random, lme4 linear model", {
   expect_output(print(out), "random effects")
 })
 
-test_that("check_random reports failed refits with multiple random effects terms", {
+test_that("test_random reports failed refits with multiple random effects terms", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
   withr::local_options(width = 100L)
@@ -28,29 +28,29 @@ test_that("check_random reports failed refits with multiple random effects terms
   rm(refit_data)
 
   expect_error(
-    check_random(model),
+    test_random(model),
     "Could not refit the model without the random effects term \\(1 \\| plate\\)"
   )
 })
 
-test_that("check_random, single term and random slopes", {
+test_that("test_random, single term and random slopes", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
   data(sleepstudy, package = "lme4")
   m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
-  out <- check_random(m)
+  out <- test_random(m)
   # reduced model is a linear model fitted by ML
   lm_ll <- as.numeric(stats::logLik(lm(Reaction ~ Days, data = sleepstudy)))
   expect_equal(out$LogLik_reduced, lm_ll, tolerance = 1e-8)
   expect_lt(out$p, 1e-10)
 
   m2 <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
-  out2 <- check_random(m2)
+  out2 <- test_random(m2)
   expect_identical(out2$df, 3)
   expect_identical(out2$p_boundary, out2$p)
 })
 
-test_that("check_random, glmer and glmmTMB", {
+test_that("test_random, glmer and glmmTMB", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("reformulas")
@@ -60,7 +60,7 @@ test_that("check_random, glmer and glmmTMB", {
     data = cbpp,
     family = binomial
   )
-  out <- check_random(m)
+  out <- test_random(m)
   glm_ll <- as.numeric(stats::logLik(
     glm(cbind(incidence, size - incidence) ~ period, data = cbpp, family = binomial)
   ))
@@ -69,11 +69,11 @@ test_that("check_random, glmer and glmmTMB", {
 
   data(Penicillin, package = "lme4")
   t1 <- glmmTMB::glmmTMB(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
-  out_tmb <- check_random(t1)
+  out_tmb <- test_random(t1)
   m3 <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
-  expect_equal(out_tmb$Chi2, check_random(m3)$Chi2, tolerance = 1e-3)
+  expect_equal(out_tmb$Chi2, test_random(m3)$Chi2, tolerance = 1e-3)
 })
 
-test_that("check_random, errors", {
-  expect_error(check_random(lm(mpg ~ wt, data = mtcars)), regex = "supports")
+test_that("test_random, errors", {
+  expect_error(test_random(lm(mpg ~ wt, data = mtcars)), regex = "supports")
 })
