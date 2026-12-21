@@ -201,6 +201,8 @@
   : Test if models are different
 - [`test_r2()`](https://easystats.github.io/performance/reference/test_r2.md)
   : Test the difference in R2 of nested linear models
+- [`test_random()`](https://easystats.github.io/performance/reference/test_random.md)
+  : Test random effects of mixed models
 - [`test_rmsea_equivalence()`](https://easystats.github.io/performance/reference/test_rmsea_equivalence.md)
   : Equivalence test for the RMSEA of SEM and CFA models
 
