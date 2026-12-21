@@ -28,10 +28,17 @@ likelihood ratio test against the model without this term, similar to
 correlations.
 }
 \details{
-Each term is removed from the model, and the reduced model is refitted. If
-the removed term is the only random effects term, the reduced model is a
-linear or generalized linear model without random effects. Linear mixed
-models are refitted with maximum likelihood (not REML).
+Each term is removed from the model, and the reduced model is refitted. The
+reduced model keeps the fixed effects and all other random effects terms of
+the full model. If the removed term is the only random effects term, the
+reduced model is a linear or generalized linear model without random
+effects. For \strong{lme4} models, this model uses the response, the fixed
+effects, the weights and the offset of the full model. For negative binomial
+models from \code{lme4::glmer.nb()}, the reduced models estimate the dispersion
+parameter (theta) again. Models with a fixed theta, such as
+\code{glmer(..., family = MASS::negative.binomial(theta = 2))}, keep theta fixed
+in all reduced models. Mixed models fitted by REML are refitted by maximum
+likelihood.
 
 For instance, the full model from the examples below is
 \code{diameter ~ 1 + (1 | plate) + (1 | sample)}. In the output,
@@ -46,6 +53,19 @@ Both boundary-adjusted p-values are below .001. Each result supports
 retaining the tested term, conditional on the other term and the model
 assumptions. A large p-value by itself would leave the case for dropping a
 term inconclusive.
+
+Nested terms, such as \code{(1 | a/b)}, are split into \code{(1 | b:a)} and \code{(1 | a)},
+and each part is tested separately. Double-bar terms of \strong{lme4} models are
+split as well: \code{(x || g)} gives \code{(1 | g)} and \code{(0 + x | g)}. Terms with a
+covariance structure, such as \code{diag(x | g)}, keep this structure in the
+reduced models and are tested as a whole. \strong{glmmTMB} fits \code{(x || g)} as
+\code{diag(x | g)}, so this term is tested as a whole. Smooth terms of
+\strong{glmmTMB} models, such as \code{s(x)}, are not tested and stay in all reduced
+models.
+
+The reduced models must use the same observations as the full model.
+\code{test_random()} stops with an error if missing values in a grouping
+variable change the number of observations.
 
 Under the null hypothesis, a variance is zero and lies on the boundary of
 the parameter space. The likelihood ratio statistic then follows a mixture
