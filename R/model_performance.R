@@ -33,6 +33,8 @@
 #' are called with the model as only argument. Each function must return a
 #' single value, or a named vector or one-row data frame, which adds one column
 #' per element. For a single value, the list name is the column name.
+#' A function that returns `NULL` or another empty result raises an
+#' error. Built-in and custom metric columns must have unique names.
 #'
 #' @examples
 #' model <- lm(mpg ~ wt + cyl, data = mtcars)
@@ -79,6 +81,9 @@ model_performance <- function(model, ...) {
 
   extra <- lapply(which(is_fun), function(i) {
     result <- unlist(metrics[[i]](model))
+    if (!length(result)) {
+      insight::format_error(sprintf("Custom metric `%s` must return at least one value.", fun_names[i]))
+    }
     if (length(result) == 1L) {
       names(result) <- fun_names[i]
     } else if (is.null(names(result))) {
@@ -87,8 +92,17 @@ model_performance <- function(model, ...) {
     as.list(result)
   })
   extra <- as.data.frame(do.call(c, unname(extra)), check.names = FALSE)
-  if (is.null(out) || !ncol(extra)) {
-    return(if (is.null(out)) .as_performance_model(extra) else out)
+  extra_names <- names(extra)
+  duplicates <- unique(c(intersect(names(out), extra_names), extra_names[duplicated(extra_names)]))
+  if (length(duplicates)) {
+    insight::format_error(sprintf("Duplicate metric column names: %s.", paste0("`", duplicates, "`", collapse = ", ")))
+  }
+
+  if (is.null(out)) {
+    return(.as_performance_model(extra))
+  }
+  if (!ncol(extra)) {
+    return(out)
   }
 
   attr_out <- attributes(out)

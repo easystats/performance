@@ -46,6 +46,8 @@ the method for the model class computes. Named elements that are functions
 are called with the model as only argument. Each function must return a
 single value, or a named vector or one-row data frame, which adds one column
 per element. For a single value, the list name is the column name.
+A function that returns \code{NULL} or another empty result raises an
+error. Built-in and custom metric columns must have unique names.
 }
 
 \examples{

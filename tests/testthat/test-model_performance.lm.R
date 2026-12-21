@@ -103,7 +103,7 @@ test_that("model_performance.glm-factor", {
 test_that("model_performance.mlm returns one row, #430", {
   model <- lm(cbind(mpg, disp) ~ wt, data = mtcars)
   out <- model_performance(model)
-  expect_equal(nrow(out), 1L)
+  expect_shape(out, nrow = 1L)
   expect_true(all(c("RMSE", "Sigma") %in% colnames(out)))
 })
 
@@ -121,4 +121,38 @@ test_that("model_performance() accepts custom metric functions (#254)", {
   out <- model_performance(model, metrics = list(CI = function(x) c(lo = 1, hi = 2)))
   expect_named(out, c("lo", "hi"))
   expect_error(model_performance(model, metrics = list(N = 1)), "named functions")
+})
+
+
+test_that("custom metric functions reject empty results", {
+  model <- lm(mpg ~ wt, data = mtcars)
+  expect_error(
+    model_performance(model, metrics = list(Empty = function(x) NULL)),
+    "Custom metric `Empty` must return at least one value.",
+    fixed = TRUE
+  )
+  expect_error(
+    model_performance(model, metrics = list("R2", Empty = function(x) numeric())),
+    "Custom metric `Empty` must return at least one value.",
+    fixed = TRUE
+  )
+})
+
+test_that("built-in and custom metric column names must be unique", {
+  model <- lm(mpg ~ wt, data = mtcars)
+  expect_error(
+    model_performance(model, metrics = list("R2", R2 = function(x) 1)),
+    "Duplicate metric column names: `R2`.",
+    fixed = TRUE
+  )
+  expect_error(
+    model_performance(model, metrics = list("all", CI = function(x) c(R2 = 1, upper = 2))),
+    "Duplicate metric column names: `R2`.",
+    fixed = TRUE
+  )
+  expect_error(
+    model_performance(model, metrics = list(CI = function(x) c(lower = 1, upper = 2), upper = function(x) 3)),
+    "Duplicate metric column names: `upper`.",
+    fixed = TRUE
+  )
 })
