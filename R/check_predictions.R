@@ -342,8 +342,11 @@ check_predictions.ulam <- function(
   minfo <- insight::model_info(model, verbose = FALSE)
 
   # try to find sensible default for "type" argument
-  suggest_dots <- minfo$is_bernoulli || minfo$is_count || minfo$is_ordinal ||
-    minfo$is_categorical || minfo$is_multinomial
+  suggest_dots <- minfo$is_bernoulli ||
+    minfo$is_count ||
+    minfo$is_ordinal ||
+    minfo$is_categorical ||
+    minfo$is_multinomial
   if (missing(type) && suggest_dots) {
     type <- "discrete_interval"
   }
@@ -830,7 +833,7 @@ print.performance_pp_check <- function(x, verbose = TRUE, ...) {
 
   if (isTRUE(verbose)) {
     if (is.numeric(original)) {
-      if (min(replicated) > min(original)) {
+      if (min(replicated, na.rm = TRUE) > min(original, na.rm = TRUE)) {
         insight::print_color(
           insight::format_message(
             "Warning: Minimum value of original data is not included in the replicated data.",
@@ -840,7 +843,7 @@ print.performance_pp_check <- function(x, verbose = TRUE, ...) {
         )
       }
 
-      if (max(replicated) < max(original)) {
+      if (max(replicated, na.rm = TRUE) < max(original, na.rm = TRUE)) {
         insight::print_color(
           insight::format_message(
             "Warning: Maximum value of original data is not included in the replicated data.",
@@ -916,7 +919,8 @@ plot.performance_pp_check <- function(x, ...) {
     use_re <- TRUE
   } else if (
     isTRUE(is.na(re_formula)) ||
-      (inherits(re_formula, "formula") && identical(deparse(re_formula[[length(re_formula)]]), "0"))
+      (inherits(re_formula, "formula") &&
+        identical(deparse(re_formula[[length(re_formula)]]), "0"))
   ) {
     use_re <- FALSE
   } else {

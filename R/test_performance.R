@@ -595,7 +595,7 @@ test_performance.ListLavaan <- function(
     if (!already_warned) {
       check_formula <- insight::formula_ok(i)
     }
-    if (check_formula) {
+    if (!check_formula) {
       already_warned <- TRUE
     }
   }
