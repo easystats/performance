@@ -103,7 +103,7 @@ test_that("model_performance.glm-factor", {
 test_that("model_performance.mlm returns one row, #430", {
   model <- lm(cbind(mpg, disp) ~ wt, data = mtcars)
   out <- model_performance(model)
-  expect_shape(out, nrow = 1L)
+  expect_length(rownames(out), 1L)
   expect_true(all(c("RMSE", "Sigma") %in% colnames(out)))
 })
 
