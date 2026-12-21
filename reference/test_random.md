@@ -36,9 +36,18 @@ null variance being on the boundary of the parameter space
 ## Details
 
 Each term is removed from the model, and the reduced model is refitted.
-If the removed term is the only random effects term, the reduced model
-is a linear or generalized linear model without random effects. Linear
-mixed models are refitted with maximum likelihood (not REML).
+The reduced model keeps the fixed effects and all other random effects
+terms of the full model. If the removed term is the only random effects
+term, the reduced model is a linear or generalized linear model without
+random effects. For **lme4** models, this model uses the response, the
+fixed effects, the weights and the offset of the full model. For
+negative binomial models from
+[`lme4::glmer.nb()`](https://rdrr.io/pkg/lme4/man/glmer.nb.html), the
+reduced models estimate the dispersion parameter (theta) again. Models
+with a fixed theta, such as
+`glmer(..., family = MASS::negative.binomial(theta = 2))`, keep theta
+fixed in all reduced models. Mixed models fitted by REML are refitted by
+maximum likelihood.
 
 For instance, the full model from the examples below is
 `diameter ~ 1 + (1 | plate) + (1 | sample)`. In the output,
@@ -55,6 +64,19 @@ Both boundary-adjusted p-values are below .001. Each result supports
 retaining the tested term, conditional on the other term and the model
 assumptions. A large p-value by itself would leave the case for dropping
 a term inconclusive.
+
+Nested terms, such as `(1 | a/b)`, are split into `(1 | b:a)` and
+`(1 | a)`, and each part is tested separately. Double-bar terms of
+**lme4** models are split as well: `(x || g)` gives `(1 | g)` and
+`(0 + x | g)`. Terms with a covariance structure, such as `diag(x | g)`,
+keep this structure in the reduced models and are tested as a whole.
+**glmmTMB** fits `(x || g)` as `diag(x | g)`, so this term is tested as
+a whole. Smooth terms of **glmmTMB** models, such as `s(x)`, are not
+tested and stay in all reduced models.
+
+The reduced models must use the same observations as the full model.
+`test_random()` stops with an error if missing values in a grouping
+variable change the number of observations.
 
 Under the null hypothesis, a variance is zero and lies on the boundary
 of the parameter space. The likelihood ratio statistic then follows a

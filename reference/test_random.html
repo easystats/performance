@@ -97,10 +97,17 @@ being on the boundary of the parameter space (<code>p_boundary</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each term is removed from the model, and the reduced model is refitted. If
-the removed term is the only random effects term, the reduced model is a
-linear or generalized linear model without random effects. Linear mixed
-models are refitted with maximum likelihood (not REML).</p>
+    <p>Each term is removed from the model, and the reduced model is refitted. The
+reduced model keeps the fixed effects and all other random effects terms of
+the full model. If the removed term is the only random effects term, the
+reduced model is a linear or generalized linear model without random
+effects. For <strong>lme4</strong> models, this model uses the response, the fixed
+effects, the weights and the offset of the full model. For negative binomial
+models from <code><a href="https://rdrr.io/pkg/lme4/man/glmer.nb.html" class="external-link">lme4::glmer.nb()</a></code>, the reduced models estimate the dispersion
+parameter (theta) again. Models with a fixed theta, such as
+<code>glmer(..., family = MASS::negative.binomial(theta = 2))</code>, keep theta fixed
+in all reduced models. Mixed models fitted by REML are refitted by maximum
+likelihood.</p>
 <p>For instance, the full model from the examples below is
 <code>diameter ~ 1 + (1 | plate) + (1 | sample)</code>. In the output,</p><ul><li><p>the <code>(1 | plate)</code> row compares the full model with <code>diameter ~ 1 + (1 | sample)</code>.
 The likelihood-ratio statistic is 105.00 with 1 degree of freedom.</p></li>
@@ -110,6 +117,17 @@ The likelihood-ratio statistic is 279.44 with 1 degree of freedom.</p></li>
 retaining the tested term, conditional on the other term and the model
 assumptions. A large p-value by itself would leave the case for dropping a
 term inconclusive.</p>
+<p>Nested terms, such as <code>(1 | a/b)</code>, are split into <code>(1 | b:a)</code> and <code>(1 | a)</code>,
+and each part is tested separately. Double-bar terms of <strong>lme4</strong> models are
+split as well: <code>(x || g)</code> gives <code>(1 | g)</code> and <code>(0 + x | g)</code>. Terms with a
+covariance structure, such as <code>diag(x | g)</code>, keep this structure in the
+reduced models and are tested as a whole. <strong>glmmTMB</strong> fits <code>(x || g)</code> as
+<code>diag(x | g)</code>, so this term is tested as a whole. Smooth terms of
+<strong>glmmTMB</strong> models, such as <code>s(x)</code>, are not tested and stay in all reduced
+models.</p>
+<p>The reduced models must use the same observations as the full model.
+<code>test_random()</code> stops with an error if missing values in a grouping
+variable change the number of observations.</p>
 <p>Under the null hypothesis, a variance is zero and lies on the boundary of
 the parameter space. The likelihood ratio statistic then follows a mixture
 of chi-squared distributions, and the standard chi-squared test is
