@@ -128,6 +128,9 @@
 * `model_performance()` accepts a named list of functions in `metrics`. Each
   function is called with the model and adds columns to the result (#254).
 
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
