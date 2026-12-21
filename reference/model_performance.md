@@ -38,7 +38,10 @@ performance(model, ...)
 
   Arguments passed to or from other methods, resp. for
   [`compare_performance()`](https://easystats.github.io/performance/reference/compare_performance.md),
-  one or multiple model objects (also of different classes).
+  one or multiple model objects (also of different classes). Methods
+  that compute regression indices accept the argument `metrics`. In
+  addition to a character vector of metric names, `metrics` can be a
+  named list that contains functions, see section "Custom metrics".
 
 ## Value
 
@@ -50,6 +53,17 @@ A data frame (with one row) and one column per "index" (see `metrics`).
 the "corrected" AIC and BIC value on the original scale. To get back to
 the original scale, the likelihood of the model is multiplied by the
 Jacobian/derivative of the transformation.
+
+## Custom metrics
+
+`metrics` can be a list. Unnamed character elements are metric names
+that the method for the model class computes. Named elements that are
+functions are called with the model as only argument. Each function must
+return a single value, or a named vector or one-row data frame, which
+adds one column per element. For a single value, the list name is the
+column name. A function that returns `NULL` or another empty result
+raises an error. Built-in and custom metric columns must have unique
+names.
 
 ## See also
 
@@ -66,6 +80,17 @@ model_performance(model)
 #> AIC   |  AICc |   BIC |    R2 | R2 (adj.) |  RMSE | Sigma
 #> ---------------------------------------------------------
 #> 156.0 | 157.5 | 161.9 | 0.830 |     0.819 | 2.444 | 2.568
+
+# add custom metrics
+model_performance(
+  model,
+  metrics = list("R2", N = insight::n_obs, Sigma = insight::get_sigma)
+)
+#> # Indices of model performance
+#> 
+#> R2    |  N | Sigma
+#> ------------------
+#> 0.830 | 32 | 2.568
 
 model <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 model_performance(model)

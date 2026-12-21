@@ -97,7 +97,10 @@ Meta-analysis models
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Arguments passed to or from other methods, resp. for
 <code><a href="compare_performance.html">compare_performance()</a></code>, one or multiple model objects (also of
-different classes).</p></dd>
+different classes). Methods that compute regression indices accept the
+argument <code>metrics</code>. In addition to a character vector of metric names,
+<code>metrics</code> can be a named list that contains functions, see section
+"Custom metrics".</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -110,6 +113,18 @@ different classes).</p></dd>
 returns the "corrected" AIC and BIC value on the original scale. To get back
 to the original scale, the likelihood of the model is multiplied by the
 Jacobian/derivative of the transformation.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="custom-metrics">Custom metrics<a class="anchor" aria-label="anchor" href="#custom-metrics"></a></h2>
+
+
+<p><code>metrics</code> can be a list. Unnamed character elements are metric names that
+the method for the model class computes. Named elements that are functions
+are called with the model as only argument. Each function must return a
+single value, or a named vector or one-row data frame, which adds one column
+per element. For a single value, the list name is the column name.
+A function that returns <code>NULL</code> or another empty result raises an
+error. Built-in and custom metric columns must have unique names.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -125,6 +140,17 @@ Jacobian/derivative of the transformation.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> AIC   |  AICc |   BIC |    R2 | R2 (adj.) |  RMSE | Sigma</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 156.0 | 157.5 | 161.9 | 0.830 |     0.819 | 2.444 | 2.568</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># add custom metrics</span></span></span>
+<span class="r-in"><span><span class="fu">model_performance</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">model</span>,</span></span>
+<span class="r-in"><span>  metrics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"R2"</span>, N <span class="op">=</span> <span class="fu">insight</span><span class="fu">::</span><span class="va"><a href="https://easystats.github.io/insight/reference/n_obs.html" class="external-link">n_obs</a></span>, Sigma <span class="op">=</span> <span class="fu">insight</span><span class="fu">::</span><span class="va"><a href="https://easystats.github.io/insight/reference/get_sigma.html" class="external-link">get_sigma</a></span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Indices of model performance</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> R2    |  N | Sigma</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.830 | 32 | 2.568</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">vs</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">mpg</span>, data <span class="op">=</span> <span class="va">mtcars</span>, family <span class="op">=</span> <span class="st">"binomial"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">model_performance</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
