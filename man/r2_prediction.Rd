@@ -7,12 +7,7 @@
 \usage{
 r2_prediction(model, method = c("variance", "correlation"), ...)
 
-\method{r2_prediction}{default}(
-  model,
-  method = c("variance", "correlation"),
-  verbose = TRUE,
-  ...
-)
+\method{r2_prediction}{default}(model, method = "variance", verbose = TRUE, ...)
 }
 \arguments{
 \item{model}{A statistical model with a numeric response. Predictions are

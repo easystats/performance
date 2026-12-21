@@ -52,11 +52,11 @@ r2_prediction <- function(model, method = c("variance", "correlation"), ...) {
 #' @export
 r2_prediction.default <- function(
   model,
-  method = c("variance", "correlation"),
+  method = "variance",
   verbose = TRUE,
   ...
 ) {
-  method <- match.arg(method)
+  method <- insight::validate_argument(method, c("variance", "correlation"))
 
   y <- datawizard::to_numeric(
     insight::get_response(model, verbose = FALSE),
@@ -70,7 +70,10 @@ r2_prediction.default <- function(
   if (!is.numeric(y) || is.matrix(y) || length(y) != length(y_hat)) {
     if (isTRUE(verbose)) {
       insight::format_alert(
-        sprintf("`r2_prediction()` does not support models of class `%s`.", class(model)[1])
+        sprintf(
+          "`r2_prediction()` does not support models of class `%s`.",
+          class(model)[1]
+        )
       )
     }
     return(NULL)
