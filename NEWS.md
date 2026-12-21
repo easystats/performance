@@ -131,6 +131,10 @@
 * New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
   coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
 
+* `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
+  its confidence interval for nested models, computed from the F-statistic with
+  *effectsize* (#197).
+
 * `r2()` for linear models gets an `adjust` argument that selects the estimator
   of the adjusted R2: `"traditional"` (default, unchanged), `"olkin-pratt"`,
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
