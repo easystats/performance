@@ -198,16 +198,13 @@ print_html.check_random <- function(x, digits = 3, ...) {
   caption <- "Tests of random effects"
   footer <- "Likelihood ratio tests against the model without the term.<br>`p_boundary` accounts for the null variance being on the boundary."
 
-  cat(
-    insight::export_table(
-      insight::format_table(out, digits = digits, ...),
-      caption = caption,
-      footer = footer,
-      format = .check_format_backend(...),
-      ...
-    )
+  insight::export_table(
+    insight::format_table(out, digits = digits, ...),
+    caption = caption,
+    footer = footer,
+    format = .check_format_backend(...),
+    ...
   )
-  invisible(x)
 }
 
 
