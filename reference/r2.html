@@ -11,7 +11,7 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.44</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.45</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,6 +71,9 @@ R2, pseudo-R2, or marginal / adjusted R2 values are returned.</p>
 <span><span class="co"># Default S3 method</span></span>
 <span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="cn">NULL</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'lm'</span></span>
+<span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="cn">NULL</span>, adjust <span class="op">=</span> <span class="st">"traditional"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'mlm'</span></span>
 <span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, multivariate <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -101,6 +104,18 @@ confidence intervals for R2 are calculated.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Logical. Should details about R2 and CI methods be given
 (<code>TRUE</code>) or not (<code>FALSE</code>)?</p></dd>
+
+
+<dt id="arg-adjust">adjust<a class="anchor" aria-label="anchor" href="#arg-adjust"></a></dt>
+<dd><p>Type of adjusted R2 for linear models (<code>lm</code>). One of
+<code>"traditional"</code> (default, also <code>"fisher"</code>, <code>"ezekiel"</code>; the adjusted R2 of
+<code><a href="https://rdrr.io/r/stats/summary.lm.html" class="external-link">summary.lm()</a></code>), <code>"olkin-pratt"</code> (exact Olkin-Pratt
+estimator of the population R2), <code>"pratt"</code> (Pratt approximation of the
+Olkin-Pratt estimator), <code>"population"</code> (positive-part Pratt estimator of the
+population R2, also <code>"pratt-positive"</code>), or <code>"cross-validity"</code> (Browne
+estimator of the cross-validity R2 based on the positive-part Pratt
+estimator, also <code>"browne"</code>). See 'Details'. Other models ignore this
+argument.</p></dd>
 
 
 <dt id="arg-multivariate">multivariate<a class="anchor" aria-label="anchor" href="#arg-multivariate"></a></dt>
@@ -159,6 +174,20 @@ same quantile. The value is returned as <code>R2</code>, so that functions that 
 <code>R2</code> column, such as <code><a href="model_performance.html">model_performance()</a></code> and <code><a href="compare_performance.html">compare_performance()</a></code>,
 find it. Its name and the printed output label it R1. <code>rqs</code> objects give one
 value per quantile.</p>
+<p>For linear models, <code>adjust</code> selects the estimator of the adjusted R2. The
+traditional adjusted R2 (Fisher, Ezekiel) is a biased estimator of
+the population R2. With \(n\) observations, \(p\) predictors, and the
+observed \(R^2\), the Olkin-Pratt estimator is
+$$1 - \frac{n - 3}{n - p - 1}(1 - R^2)\,
+{}_2F_1\left(1, 1; \frac{n - p + 1}{2}; 1 - R^2\right)$$
+The Pratt approximation replaces the hypergeometric function with
+\(1 + 2(1 - R^2) / (n - p - 2.3)\) (Shieh, 2008). The positive-part
+estimators are truncated at zero. The cross-validity estimator (Browne,
+1975) estimates the R2 of the model when applied to new data. These
+alternative formulas assume a model with an intercept and \(n - p - 1\)
+residual degrees of freedom. They return <code>NA</code> for intercept-only models or
+when <code>n - p - 1</code> is not positive. Information criteria are more suitable for
+model selection than any R2 estimator.</p>
 <p>For <code>lavaan</code> models, <code>R2</code> contains the point estimates from
 <code><a href="https://rdrr.io/pkg/lavaan/man/lavInspect.html" class="external-link">lavaan::lavInspect()</a></code>. The estimates are named by response. For models with
 multiple groups, <code>R2</code> is a named list with one vector per group.</p>
@@ -197,7 +226,17 @@ Statistical Association, 94(448), 1296-1310.
 niche conservatism in non-native plants is largely dependent on their
 climatic niche breadth in the native range. Journal of Ecology.
 <a href="https://doi.org/10.1111/1365-2745.70092" class="external-link">doi:10.1111/1365-2745.70092</a></p>
-    </div>
+<ul><li><p>Browne, M. W. (1975). Predictive validity of a linear regression equation.
+British Journal of Mathematical and Statistical Psychology, 28(1), 79-87.
+<a href="https://doi.org/10.1111/j.2044-8317.1975.tb00550.x" class="external-link">doi:10.1111/j.2044-8317.1975.tb00550.x</a></p></li>
+<li><p>Olkin, I., and Pratt, J. W. (1958). Unbiased estimation of certain
+correlation coefficients. The Annals of Mathematical Statistics, 29(1),
+201-211. <a href="https://doi.org/10.1214/aoms/1177706717" class="external-link">doi:10.1214/aoms/1177706717</a></p></li>
+<li><p>Shieh, G. (2008). Improved shrinkage estimation of squared multiple
+correlation coefficient and squared cross-validity coefficient.
+Organizational Research Methods, 11(2), 387-407.
+<a href="https://doi.org/10.1177/1094428106292901" class="external-link">doi:10.1177/1094428106292901</a></p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="r2_bayes.html">r2_bayes()</a></code>, <code><a href="r2_coxsnell.html">r2_coxsnell()</a></code>, <code><a href="r2_kullback.html">r2_kullback()</a></code>, <code><a href="r2_loo.html">r2_loo()</a></code>,
@@ -219,6 +258,16 @@ climatic niche breadth in the native range. Journal of Ecology.
 <span class="r-in"><span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, ci <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        R2: 0.827 [0.654, 0.906]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   adj. R2: 0.815 [0.632, 0.899]</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># other estimators of the adjusted r-squared</span></span></span>
+<span class="r-in"><span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, adjust <span class="op">=</span> <span class="st">"olkin-pratt"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># R2 for Linear Regression</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        R2: 0.827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   adj. R2: 0.825</span>
+<span class="r-in"><span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span>, adjust <span class="op">=</span> <span class="st">"cross-validity"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># R2 for Linear Regression</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        R2: 0.827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   adj. R2: 0.818</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Sepal.Length</span> <span class="op">~</span> <span class="va">Petal.Length</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Species</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">r2</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>

@@ -25,7 +25,7 @@ and their interpretation."><meta property="og:image" content="https://easystats.
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.44</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.45</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -100,7 +100,7 @@ and their interpretation.</p>
 <span></span>
 <span><span class="fu">test_vuong</span><span class="op">(</span><span class="va">...</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">test_wald</span><span class="op">(</span><span class="va">...</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">test_wald</span><span class="op">(</span><span class="va">...</span>, f2 <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -134,6 +134,17 @@ linear mixed models when these have the same fixed effects. See 'Details'.</p></
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Toggle warning and messages.</p></dd>
+
+
+<dt id="arg-f-">f2<a class="anchor" aria-label="anchor" href="#arg-f-"></a></dt>
+<dd><p>Logical, for <code>test_wald()</code>. If <code>TRUE</code>, adds partial Cohen's f2 and
+its confidence interval (columns <code>Cohens_f2</code>, <code>CI_low_f2</code>, <code>CI_high_f2</code>)
+for each model compared to the preceding one. Requires package
+<strong>effectsize</strong>.</p></dd>
+
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>Confidence level of the interval for Cohen's f2 when <code>f2 = TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -305,6 +316,17 @@ many different models.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> m1   |    lm | 148 |         |      |      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> m2   |    lm | 146 |       2 | 0.08 | 0.927</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> m3   |    lm | 144 |       2 | 1.66 | 0.195</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Models were detected as nested (in terms of fixed parameters) and are compared in sequential order.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Add partial Cohen's f2 (see `effectsize::cohens_f_squared()`)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"effectsize"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">test_wald</span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, <span class="va">m3</span>, f2 <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Name | Model |  df | df_diff |    F |     p |       NA% CI | Cohen's f2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> m1   |    lm | 148 |         |      |       |              |           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> m2   |    lm | 146 |       2 | 0.08 | 0.927 | [0.00, 0.02] |   1.05e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> m3   |    lm | 144 |       2 | 1.66 | 0.195 | [0.00, 0.09] |       0.02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Models were detected as nested (in terms of fixed parameters) and are compared in sequential order.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Equivalent to lmtest::lrtest(m1, m2, m3)</span></span></span>

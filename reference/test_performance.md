@@ -28,7 +28,7 @@ test_performance(..., reference = 1, verbose = TRUE)
 
 test_vuong(..., verbose = TRUE)
 
-test_wald(..., verbose = TRUE)
+test_wald(..., f2 = FALSE, ci = 0.95, verbose = TRUE)
 ```
 
 ## Arguments
@@ -62,6 +62,17 @@ test_wald(..., verbose = TRUE)
 - verbose:
 
   Toggle warning and messages.
+
+- f2:
+
+  Logical, for `test_wald()`. If `TRUE`, adds partial Cohen's f2 and its
+  confidence interval (columns `Cohens_f2`, `CI_low_f2`, `CI_high_f2`)
+  for each model compared to the preceding one. Requires package
+  **effectsize**.
+
+- ci:
+
+  Confidence level of the interval for Cohen's f2 when `f2 = TRUE`.
 
 ## Value
 
@@ -237,6 +248,17 @@ test_wald(m1, m2, m3) # Equivalent to anova(m1, m2, m3)
 #> m1   |    lm | 148 |         |      |      
 #> m2   |    lm | 146 |       2 | 0.08 | 0.927
 #> m3   |    lm | 144 |       2 | 1.66 | 0.195
+#> Models were detected as nested (in terms of fixed parameters) and are compared in sequential order.
+
+# Add partial Cohen's f2 (see `effectsize::cohens_f_squared()`)
+if (requireNamespace("effectsize", quietly = TRUE)) {
+  test_wald(m1, m2, m3, f2 = TRUE)
+}
+#> Name | Model |  df | df_diff |    F |     p |       NA% CI | Cohen's f2
+#> -----------------------------------------------------------------------
+#> m1   |    lm | 148 |         |      |       |              |           
+#> m2   |    lm | 146 |       2 | 0.08 | 0.927 | [0.00, 0.02] |   1.05e-03
+#> m3   |    lm | 144 |       2 | 1.66 | 0.195 | [0.00, 0.09] |       0.02
 #> Models were detected as nested (in terms of fixed parameters) and are compared in sequential order.
 
 # Equivalent to lmtest::lrtest(m1, m2, m3)

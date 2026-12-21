@@ -132,7 +132,7 @@ predictive checks).
 `#>  $ scaledResiduals        : num [1:644] 0.371 0.232 0.75 0.375 0.517 ...`\
 `#>  $ integerResponse        : logi TRUE`\
 `#>  $ rotated                : logi FALSE`\
-`#>  $ time                   : 'proc_time' Named num [1:5] 0.082 0.003 0.085 0 0`\
+`#>  $ time                   : 'proc_time' Named num [1:5] 0.073 0.005 0.078 0 0`\
 `#>   ..- attr(*, "names")= chr [1:5] "user.self" "sys.self" "elapsed" "user.child" ...`\
 `#>  $ randomState            :List of 4`\
 `#>  $ DHARMaVersion          :Classes 'package_version', 'numeric_version'  hidden list of 1`\
