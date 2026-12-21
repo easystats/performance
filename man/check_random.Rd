@@ -33,6 +33,20 @@ the removed term is the only random effects term, the reduced model is a
 linear or generalized linear model without random effects. Linear mixed
 models are refitted with maximum likelihood (not REML).
 
+For instance, the full model from the examples below is
+\code{diameter ~ 1 + (1 | plate) + (1 | sample)}. In the output,
+\itemize{
+\item the \code{(1 | plate)} row compares the full model with \code{diameter ~ 1 + (1 | sample)}.
+The likelihood-ratio statistic is 105.00 with 1 degree of freedom.
+\item The \code{(1 | sample)} row compares the full model with \code{diameter ~ 1 + (1 | plate)}.
+The likelihood-ratio statistic is 279.44 with 1 degree of freedom.
+}
+
+Both boundary-adjusted p-values are below .001. Each result supports
+retaining the tested term, conditional on the other term and the model
+assumptions. A large p-value by itself would leave the case for dropping a
+term inconclusive.
+
 Under the null hypothesis, a variance is zero and lies on the boundary of
 the parameter space. The likelihood ratio statistic then follows a mixture
 of chi-squared distributions, and the standard chi-squared test is
@@ -52,6 +66,10 @@ for boundary fits of the full model.
 \dontshow{if (insight::check_if_installed("lme4", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 data(sleepstudy, package = "lme4")
 m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+check_random(m)
+
+data(Penicillin, package = "lme4")
+m <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
 check_random(m)
 \dontshow{\}) # examplesIf}
 }

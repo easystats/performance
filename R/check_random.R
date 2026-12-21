@@ -24,6 +24,20 @@
 #' linear or generalized linear model without random effects. Linear mixed
 #' models are refitted with maximum likelihood (not REML).
 #'
+#'
+#' For instance, the full model from the examples below is
+#' `diameter ~ 1 + (1 | plate) + (1 | sample)`. In the output,
+#'
+#' * the `(1 | plate)` row compares the full model with `diameter ~ 1 + (1 | sample)`.
+#'   The likelihood-ratio statistic is 105.00 with 1 degree of freedom.
+#' * The `(1 | sample)` row compares the full model with `diameter ~ 1 + (1 | plate)`.
+#'   The likelihood-ratio statistic is 279.44 with 1 degree of freedom.
+#'
+#' Both boundary-adjusted p-values are below .001. Each result supports
+#' retaining the tested term, conditional on the other term and the model
+#' assumptions. A large p-value by itself would leave the case for dropping a
+#' term inconclusive.
+#'
 #' Under the null hypothesis, a variance is zero and lies on the boundary of
 #' the parameter space. The likelihood ratio statistic then follows a mixture
 #' of chi-squared distributions, and the standard chi-squared test is
@@ -51,6 +65,10 @@
 #' @examplesIf insight::check_if_installed("lme4", quietly = TRUE)
 #' data(sleepstudy, package = "lme4")
 #' m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+#' check_random(m)
+#'
+#' data(Penicillin, package = "lme4")
+#' m <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
 #' check_random(m)
 #' @export
 check_random <- function(x, ...) {
@@ -102,7 +120,10 @@ check_random.glmmTMB <- function(x, ...) {
       stats::as.formula(paste(". ~ . -", term)),
       evaluate = TRUE
     ))
-    if (is.null(reduced) || length(reformulas::findbars(stats::formula(reduced))) == length(bars)) {
+    if (
+      is.null(reduced) ||
+        length(reformulas::findbars(stats::formula(reduced))) == length(bars)
+    ) {
       if (length(bars) > 1L) {
         insight::format_error(
           paste0("Could not refit the model without the random effects term ", term, ".")
@@ -149,12 +170,61 @@ check_random.glmmTMB <- function(x, ...) {
 
 #' @export
 print.check_random <- function(x, digits = 3, ...) {
-  insight::print_color("# Tests of random effects\n\n", "blue")
   out <- as.data.frame(x)
   out$LogLik_full <- NULL
   out$LogLik_reduced <- NULL
-  cat(insight::export_table(insight::format_table(out, digits = digits)))
-  cat("\nLikelihood ratio tests against the model without the term.\n")
-  cat("`p_boundary` accounts for the null variance being on the boundary.\n")
+
+  caption <- "Tests of random effects"
+  footer <- "Likelihood ratio tests against the model without the term.\n`p_boundary` accounts for the null variance being on the boundary."
+
+  cat(
+    insight::export_table(
+      insight::format_table(out, digits = digits, ...),
+      caption = caption,
+      footer = footer,
+      ...
+    )
+  )
   invisible(x)
+}
+
+
+#' @export
+print_html.check_random <- function(x, digits = 3, ...) {
+  out <- as.data.frame(x)
+  out$LogLik_full <- NULL
+  out$LogLik_reduced <- NULL
+
+  caption <- "Tests of random effects"
+  footer <- "Likelihood ratio tests against the model without the term.<br>`p_boundary` accounts for the null variance being on the boundary."
+
+  cat(
+    insight::export_table(
+      insight::format_table(out, digits = digits, ...),
+      caption = caption,
+      footer = footer,
+      format = .check_format_backend(...),
+      ...
+    )
+  )
+  invisible(x)
+}
+
+
+#' @export
+print_md.check_random <- function(x, digits = 3, ...) {
+  out <- as.data.frame(x)
+  out$LogLik_full <- NULL
+  out$LogLik_reduced <- NULL
+
+  caption <- "Tests of random effects"
+  footer <- "Likelihood ratio tests against the model without the term.\n`p_boundary` accounts for the null variance being on the boundary."
+
+  insight::export_table(
+    insight::format_table(out, digits = digits, ...),
+    caption = caption,
+    footer = footer,
+    format = "markdown",
+    ...
+  )
 }
