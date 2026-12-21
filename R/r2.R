@@ -103,10 +103,11 @@
 #' The Pratt approximation replaces the hypergeometric function with
 #' \eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
 #' estimators are truncated at zero. The cross-validity estimator (Browne,
-#' 1975) estimates the R2 of the model when applied to new data. All
-#' estimators except `"traditional"` return `NA` when `n - p - 1` is not
-#' positive. Information criteria are more suitable for model selection than
-#' any R2 estimator.
+#' 1975) estimates the R2 of the model when applied to new data. These
+#' alternative formulas assume a model with an intercept and \eqn{n - p - 1}
+#' residual degrees of freedom. They return `NA` for intercept-only models or
+#' when `n - p - 1` is not positive. Information criteria are more suitable for
+#' model selection than any R2 estimator.
 #'
 #' @references
 #' - Browne, M. W. (1975). Predictive validity of a linear regression equation.
@@ -1195,7 +1196,7 @@ r2.DirichletRegModel <- function(model, method = c("spearman", "pearson"), ...) 
   if (type == "traditional") {
     return(1 - (1 - rsq) * (n - 1) / (n - p - 1))
   }
-  if (n - p - 1 <= 0) {
+  if (is.null(p) || n - p - 1 <= 0) {
     return(NA_real_)
   }
   if (type == "olkin-pratt") {

@@ -111,10 +111,11 @@ observed \eqn{R^2}, the Olkin-Pratt estimator is
 The Pratt approximation replaces the hypergeometric function with
 \eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
 estimators are truncated at zero. The cross-validity estimator (Browne,
-1975) estimates the R2 of the model when applied to new data. All
-estimators except \code{"traditional"} return \code{NA} when \code{n - p - 1} is not
-positive. Information criteria are more suitable for model selection than
-any R2 estimator.
+1975) estimates the R2 of the model when applied to new data. These
+alternative formulas assume a model with an intercept and \eqn{n - p - 1}
+residual degrees of freedom. They return \code{NA} for intercept-only models or
+when \code{n - p - 1} is not positive. Information criteria are more suitable for
+model selection than any R2 estimator.
 
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
