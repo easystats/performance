@@ -238,6 +238,8 @@
   : Nagelkerke's R2
 - [`r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.md)
   : Nakagawa's R2 for mixed models
+- [`r2_prediction()`](https://easystats.github.io/performance/reference/r2_prediction.md)
+  : Prediction-based R2
 - [`r2_somers()`](https://easystats.github.io/performance/reference/r2_somers.md)
   : Somers' Dxy rank correlation for binary outcomes
 - [`r2_tjur()`](https://easystats.github.io/performance/reference/r2_tjur.md)
