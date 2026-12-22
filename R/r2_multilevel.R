@@ -46,7 +46,7 @@
 #'
 #' @seealso [`r2_nakagawa()`], [`r2()`]
 #'
-#' @examplesIf insight::check_if_installed("lme4")
+#' @examplesIf insight::check_if_installed("lme4", quietly = TRUE)
 #' model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 #' r2_multilevel(model)
 #' @export
