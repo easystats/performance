@@ -6,7 +6,7 @@ test_that("test_wald - lm", {
   rez <- test_wald(m1, m2, m3)
   ref <- as.data.frame(anova(m1, m2, m3))
 
-  expect_equal(rez$`F`, ref$`F`, tolerance = 1e-4)
+  expect_equal(rez$F, ref$F, tolerance = 1e-4)
   expect_equal(rez$p, ref$`Pr(>F)`, tolerance = 1e-4)
 
   # setting test = "LRT" is not expected, but should at least not fail
@@ -22,7 +22,7 @@ test_that("test_wald - lm", {
   rez <- test_wald(m1, m2, m3)
   ref <- as.data.frame(anova(m1, m2, m3))
 
-  expect_equal(rez$`F`, ref$`F`, tolerance = 1e-4)
+  expect_equal(rez$F, ref$F, tolerance = 1e-4)
   expect_equal(rez$p, ref$`Pr(>F)`, tolerance = 1e-4)
 })
 
@@ -66,13 +66,13 @@ test_that("test_wald - glm with estimated dispersion (#1135)", {
   g2 <- glm(mpg ~ wt + qsec, family = Gamma("log"), data = mtcars)
   rez_gamma <- test_wald(g1, g2)
   ref_gamma <- as.data.frame(anova(g1, g2, test = "F"))
-  expect_equal(rez_gamma$`F`, ref_gamma$`F`, tolerance = 1e-4)
+  expect_equal(rez_gamma$F, ref_gamma$F, tolerance = 1e-4)
   expect_equal(rez_gamma$p, ref_gamma$`Pr(>F)`, tolerance = 1e-4)
 
   # Reversed order
   rez_gamma_rev <- test_wald(g2, g1)
   ref_gamma_rev <- as.data.frame(anova(g2, g1, test = "F"))
-  expect_equal(rez_gamma_rev$`F`, ref_gamma_rev$`F`, tolerance = 1e-4)
+  expect_equal(rez_gamma_rev$F, ref_gamma_rev$F, tolerance = 1e-4)
   expect_equal(rez_gamma_rev$p, ref_gamma_rev$`Pr(>F)`, tolerance = 1e-4)
 
   # Quasi-Poisson GLM
@@ -80,7 +80,7 @@ test_that("test_wald - glm with estimated dispersion (#1135)", {
   qp2 <- glm(cyl ~ wt + qsec, family = quasipoisson(), data = mtcars)
   rez_qp <- test_wald(qp1, qp2)
   ref_qp <- as.data.frame(anova(qp1, qp2, test = "F"))
-  expect_equal(rez_qp$`F`, ref_qp$`F`, tolerance = 1e-4)
+  expect_equal(rez_qp$F, ref_qp$F, tolerance = 1e-4)
   expect_equal(rez_qp$p, ref_qp$`Pr(>F)`, tolerance = 1e-4)
 
   # Quasi-binomial GLM runs F-test rather than redirecting to empty LRT
@@ -90,6 +90,6 @@ test_that("test_wald - glm with estimated dispersion (#1135)", {
     rez_qb <- test_wald(qb1, qb2)
   })
   ref_qb <- as.data.frame(anova(qb1, qb2, test = "F"))
-  expect_equal(rez_qb$`F`, ref_qb$`F`, tolerance = 1e-4)
+  expect_equal(rez_qb$F, ref_qb$F, tolerance = 1e-4)
   expect_equal(rez_qb$p, ref_qb$`Pr(>F)`, tolerance = 1e-4)
 })
