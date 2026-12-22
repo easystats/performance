@@ -77,7 +77,6 @@ To cite performance in publications use:
 ## Documentation
 
 [![Documentation](https://img.shields.io/badge/documentation-performance-orange.svg?colorB=E91E63)](https://easystats.github.io/performance/)
-[![Blog](https://img.shields.io/badge/blog-easystats-orange.svg?colorB=FF9800)](https://easystats.github.io/blog/posts/)
 [![Features](https://img.shields.io/badge/features-performance-orange.svg?colorB=2196F3)](https://easystats.github.io/performance/reference/index.html)
 
 There is a nice introduction into the package on
@@ -157,18 +156,10 @@ Nakagawa et al. 2017).
 `)`\
 \
 [`r2`](https://easystats.github.io/performance/reference/r2.md)`(``model``)`\
-`#> # Bayesian R2 with Compatibility Interval`\
-`#> `\
-`#>   Conditional R2: 0.954 (95% CI [0.951, 0.957])`\
-`#>      Marginal R2: 0.414 (95% CI [0.204, 0.644])`\
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`lme4`](https://github.com/lme4/lme4/)`)`\
 `model`` ``<-`` `[`lmer`](https://rdrr.io/pkg/lme4/man/lmer.html)`(``Reaction`` ``~`` ``Days`` ``+`` ``(``1`` ``+`` ``Days`` ``|`` ``Subject``)``, data ``=`` ``sleepstudy``)`\
-[`r2`](https://easystats.github.io/performance/reference/r2.md)`(``model``)`\
-`#> # R2 for Mixed Models`\
-`#> `\
-`#>   Conditional R2: 0.799`\
-`#>      Marginal R2: 0.279`
+[`r2`](https://easystats.github.io/performance/reference/r2.md)`(``model``)`
 
 #### Intraclass Correlation Coefficient (ICC)
 
@@ -414,10 +405,10 @@ of model performance and sort the models from the best one to the worse.
 `#> `\
 `#> Name |   Model |   RMSE |  Sigma | AIC weights | AICc weights | BIC weights | Performance-Score`\
 `#> -----------------------------------------------------------------------------------------------`\
-`#> m2   |     glm |  0.359 |  1.000 |       1.000 |        1.000 |       1.000 |           100.00%`\
-`#> m4   |     glm |  3.043 |  1.000 |    2.96e-06 |     2.06e-10 |    1.63e-05 |            37.67%`\
-`#> m1   |      lm |  2.444 |  2.568 |    8.30e-28 |     6.07e-28 |    3.99e-28 |            36.92%`\
-`#> m3   | lmerMod | 23.438 | 25.592 |    0.00e+00 |     0.00e+00 |    0.00e+00 |             0.00%`
+`#> m2   |     glm |  0.359 |  1.000 |       >.999 |        >.999 |       >.999 |           100.00%`\
+`#> m4   |     glm |  3.043 |  1.000 |       <.001 |        <.001 |       <.001 |            37.67%`\
+`#> m1   |      lm |  2.444 |  2.568 |       <.001 |        <.001 |       <.001 |            36.92%`\
+`#> m3   | lmerMod | 23.438 | 25.592 |       <.001 |        <.001 |       <.001 |             0.00%`
 
 #### Visualisation of indices of models’ performance
 
