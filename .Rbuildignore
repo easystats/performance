@@ -1,6 +1,5 @@
 ^logo.png
 ^README.Rmd
-^LICENSE
 
 ^\.Rprofile$
 ^.*\.Rproj$
@@ -31,3 +30,4 @@
 ^\.vscode$
 ^\.positai$
 ^\.claude$
+^LICENSE\.md$

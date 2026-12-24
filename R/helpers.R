@@ -61,7 +61,10 @@
   }
   REML <- identical(estimator, "REML")
 
-  if (inherits(x, c("vgam", "vglm"))) {
+  if (inherits(x, "svyglm")) {
+    # design-based BIC requires a maximal model, see `survey::BIC()`
+    out <- NULL
+  } else if (inherits(x, c("vgam", "vglm"))) {
     insight::check_if_installed("VGAM")
     out <- .adjust_ic_jacobian(x, VGAM::BIC(x))
   } else if (inherits(x, "bayesx")) {
@@ -87,6 +90,18 @@
 
 # recode numeric vector, so lowest value stats with 0
 # factors are coerced to numeric
+# `rms::lrm()` objects have class "glm" but store no fitted values, and
+# `predict(type = "response")` is not supported. `insight::get_predicted()`
+# returns predicted probabilities for binary lrm models.
+.fitted_response <- function(model) {
+  if (inherits(model, "lrm")) {
+    as.vector(insight::get_predicted(model, verbose = FALSE))
+  } else {
+    stats::fitted(model)
+  }
+}
+
+
 .recode_to_zero <- function(x) {
   # check if factor
   if (is.factor(x) || is.character(x)) {
@@ -96,7 +111,7 @@
 
   # retrieve lowest category
   minval <- min(x, na.rm = TRUE)
-  sapply(x, function(y) y - minval)
+  x - minval
 }
 
 

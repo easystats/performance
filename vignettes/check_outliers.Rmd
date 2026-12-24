@@ -116,6 +116,10 @@ plot(outliers)
 ```
 
 ```{r univariate_implicit, fig.cap = "Visual depiction of outliers using the robust z-score method. The distance represents an aggregate score for variables mpg, cyl, disp, and hp.", echo=FALSE}
+#| fig.alt: >-
+#|   Scree plot of sorted robust z-score distances for each observation with
+#|   a dashed red threshold line. Observations 33 and 34 lie far above the
+#|   threshold and are labeled.
 library(see)
 plot(outliers) +
   ggplot2::theme(axis.text.x = ggplot2::element_text(
@@ -147,6 +151,10 @@ plot(outliers)
 ```
 
 ```{r multivariate_implicit, fig.cap = "Visual depiction of outliers using the Minimum Covariance Determinant (MCD) method, a robust version of the Mahalanobis distance. The distance represents the MCD scores for variables mpg, cyl, disp, and hp.", echo=FALSE}
+#| fig.alt: >-
+#|   Scree plot of sorted Minimum Covariance Determinant distances for each
+#|   observation with a dashed red threshold line. Observations above the
+#|   line are flagged as outliers.
 plot(outliers) +
   ggplot2::theme(axis.text.x = ggplot2::element_text(
     angle = 45, size = 7
@@ -164,6 +172,10 @@ In {performance}, two such model-based SOD methods are currently available: Cook
 Currently, most lm models are supported (with the exception of `glmmTMB`, `lmrob`, and `glmrob` models), as long as they are supported by the underlying functions `stats::cooks.distance()` (or `loo::pareto_k_values()`) and `insight::get_data()` (for a full list of the 225 models currently supported by the `insight` package, see https://easystats.github.io/insight/#list-of-supported-models-by-class). Also note that although `check_outliers()` supports the pipe operators (`|>` or `%>%`), it does not support `tidymodels` at this time. We show a demo below.
 
 ```{r model, fig.cap = "Visual depiction of outliers based on Cook's distance (leverage and standardized residuals), based on the fitted model."}
+#| fig.alt: >-
+#|   Influential observations plot: leverage against standardized residuals
+#|   with dashed contour lines for Cook's distance. Two observations outside
+#|   the contours are flagged as outliers.
 model <- lm(disp ~ mpg * hp, data = data)
 outliers <- check_outliers(model, method = "cook")
 outliers
@@ -222,6 +234,10 @@ However, distribution-based approaches are not a silver bullet either, and there
 In the example below, we plot the raw data and see two possible outliers. The first one falls along the regression line, and is therefore "in line" with our hypothesis. The second one clearly diverges from the regression line, and therefore we can conclude that this outlier may have a disproportionate influence on our model.
 
 ```{r scatter, fig.cap = "Scatter plot of height and weight, with two extreme observations: one model-consistent (top-right) and the other, model-inconsistent (i.e., an outlier; bottom-right)."}
+#| fig.alt: >-
+#|   Scatter plot of weight against height with a regression line and two
+#|   extreme observations. One extreme point lies at the top right near the
+#|   line, the other at the bottom right far from the line.
 data <- women[rep(seq_len(nrow(women)), each = 100), ]
 data <- rbind(data, c(100, 258), c(100, 200))
 model <- lm(weight ~ height, data)
@@ -238,6 +254,10 @@ which(outliers)
 In contrast, the model-based detection method displays the desired behaviour: it correctly flags the person who is very tall but very light, without flagging the person who is both tall and heavy.
 
 ```{r model2, fig.cap = "The leverage method (Cook's distance) correctly distinguishes the true outlier from the model-consistent extreme observation), based on the fitted model."}
+#| fig.alt: >-
+#|   Influential observations plot: leverage against standardized residuals
+#|   with Cook's distance contour lines. Only the model-inconsistent extreme
+#|   observation is flagged as an outlier.
 outliers <- check_outliers(model, method = "cook")
 which(outliers)
 plot(outliers)

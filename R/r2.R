@@ -13,6 +13,15 @@
 #' @param multivariate Logical. Should multiple R2 values be reported as
 #' separated by response (FALSE) or should a single R2 be reported as
 #' combined across responses computed by [`r2_mlm`] (TRUE).
+#' @param adjust Type of adjusted R2 for linear models (`lm`). One of
+#' `"traditional"` (default, also `"fisher"`, `"ezekiel"`; the adjusted R2 of
+#' [`summary.lm()`][stats::summary.lm]), `"olkin-pratt"` (exact Olkin-Pratt
+#' estimator of the population R2), `"pratt"` (Pratt approximation of the
+#' Olkin-Pratt estimator), `"population"` (positive-part Pratt estimator of the
+#' population R2, also `"pratt-positive"`), or `"cross-validity"` (Browne
+#' estimator of the cross-validity R2 based on the positive-part Pratt
+#' estimator, also `"browne"`). See 'Details'. Other models ignore this
+#' argument.
 #' @param ... Arguments passed down to the related r2-methods.
 #' @inheritParams r2_nakagawa
 #'
@@ -23,6 +32,9 @@
 #'   - Generalized linear models: [Nagelkerke's R2][r2_nagelkerke]
 #'   - Multinomial Logit: [McFadden's R2][r2_mcfadden]
 #'   - Beta or ordered Beta: [Ferrari's R2][r2_ferrari]
+#'   - Dirichlet regression (package *DirichletReg*): squared correlation
+#'     between observed and fitted proportions, averaged across categories
+#'     (see 'Details'). The per-category values are returned as `R2_categories`.
 #'   - Models with zero-inflation: [R2 for zero-inflated models][r2_zeroinflated]
 #'   - Mixed models: [Nakagawa's R2][r2_nakagawa]
 #'   - Bayesian models: [R2 bayes][r2_bayes]
@@ -31,6 +43,83 @@
 #'     [McFadden's R2][r2_mcfadden].
 #'   - R2 for models from package *gamlss* is extracted directly from the
 #'     `summary()`, if available. Else, [McFadden's R2][r2_mcfadden] is returned.
+#'   - Quantile regression (package *quantreg*): R1 of Koenker and Machado
+#'     (1999), returned as `R2` (see 'Details').
+#'
+#' @details
+#' For `DirichletRegModel` objects, `r2()` returns the pseudo-R2 of Riera et al.
+#' (2025). It is the squared correlation between the observed proportions and
+#' the fitted (expected) proportions of each response category, averaged across
+#' categories. Riera et al. (2025) use Spearman's rank correlation, which is the
+#' default here. Use `method = "pearson"` for the squared Pearson correlation.
+#' Nagelkerke's R2 and McFadden's R2 are not defined for most Dirichlet models,
+#' because their log-likelihood is a log density and mostly positive (see
+#' [`r2_nagelkerke()`] and [`r2_mcfadden()`]). Cox and Snell's R2 depends only on
+#' the likelihood-ratio statistic and stays defined. It is available via
+#' [`r2_coxsnell()`].
+#'
+#' For quantile regression models (`rq` and `rqs` from package *quantreg*),
+#' `r2()` returns the R1 of Koenker and Machado (1999). It compares the check
+#' loss of the model with the check loss of the intercept-only model at the
+#' same quantile. The value is returned as `R2`, so that functions that use the
+#' `R2` column, such as [`model_performance()`] and [`compare_performance()`],
+#' find it. Its name and the printed output label it R1. `rqs` objects give one
+#' value per quantile.
+#'
+#' @references
+#' Koenker, R., and Machado, J. A. F. (1999). Goodness of fit and related
+#' inference processes for quantile regression. Journal of the American
+#' Statistical Association, 94(448), 1296-1310.
+#' \doi{10.1080/01621459.1999.10473882}
+#'
+#' Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
+#' niche conservatism in non-native plants is largely dependent on their
+#' climatic niche breadth in the native range. Journal of Ecology.
+#' \doi{10.1111/1365-2745.70092}
+#'
+#' @section Comparing R2 values across model families:
+#' The interpretation of R2 depends on the model. For linear models, R2 is
+#' the proportion of explained variance. Tjur's R2 for logistic models is the
+#' difference in mean predicted probabilities between the observed outcome
+#' classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+#' null model. Nakagawa's marginal and conditional R2 for mixed models use
+#' variance components on the model scale. The distribution-specific variance
+#' depends on the model family.
+#'
+#' Pseudo-R2 measures can have different ranges and typical values. Compare
+#' values that use the same R2 definition, model family, link, response scale,
+#' and observations. To compare predictions across models of the same outcome,
+#' use a common measure such as [`performance_rmse()`] for quantitative outcomes
+#' or [`performance_logloss()`] for binary outcomes. Evaluate each model on
+#' the same held-out observations or use the same cross-validation splits.
+#'
+#' @details
+#' For linear models, `adjust` selects the estimator of the adjusted R2. The
+#' traditional adjusted R2 (Fisher, Ezekiel) is a biased estimator of
+#' the population R2. With \eqn{n} observations, \eqn{p} predictors, and the
+#' observed \eqn{R^2}, the Olkin-Pratt estimator is
+#' \deqn{1 - \frac{n - 3}{n - p - 1}(1 - R^2)\,
+#' {}_2F_1\left(1, 1; \frac{n - p + 1}{2}; 1 - R^2\right)}
+#' The Pratt approximation replaces the hypergeometric function with
+#' \eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
+#' estimators are truncated at zero. The cross-validity estimator (Browne,
+#' 1975) estimates the R2 of the model when applied to new data. These
+#' alternative formulas assume a model with an intercept and \eqn{n - p - 1}
+#' residual degrees of freedom. They return `NA` for intercept-only models or
+#' when `n - p - 1` is not positive. Information criteria are more suitable for
+#' model selection than any R2 estimator.
+#'
+#' @references
+#' - Browne, M. W. (1975). Predictive validity of a linear regression equation.
+#'   British Journal of Mathematical and Statistical Psychology, 28(1), 79-87.
+#'   \doi{10.1111/j.2044-8317.1975.tb00550.x}
+#' - Olkin, I., and Pratt, J. W. (1958). Unbiased estimation of certain
+#'   correlation coefficients. The Annals of Mathematical Statistics, 29(1),
+#'   201-211. \doi{10.1214/aoms/1177706717}
+#' - Shieh, G. (2008). Improved shrinkage estimation of squared multiple
+#'   correlation coefficient and squared cross-validity coefficient.
+#'   Organizational Research Methods, 11(2), 387-407.
+#'   \doi{10.1177/1094428106292901}
 #'
 #' @note
 #' If there is no `r2()`-method defined for the given model class, `r2()` tries
@@ -39,8 +128,9 @@
 #'
 #' @seealso
 #' [`r2_bayes()`], [`r2_coxsnell()`], [`r2_kullback()`], [`r2_loo()`],
-#' [`r2_mcfadden()`], [`r2_nagelkerke()`], [`r2_nakagawa()`], [`r2_tjur()`],
-#' [`r2_xu()`], [`r2_zeroinflated()`], and [`r2_mlm()`].
+#' [`r2_mcfadden()`], [`r2_multilevel()`], [`r2_nagelkerke()`],
+#' [`r2_nakagawa()`], [`r2_tjur()`], [`r2_xu()`], [`r2_zeroinflated()`], and
+#' [`r2_mlm()`].
 #'
 #' @examplesIf require("lme4")
 #' # Pseudo r-quared for GLM
@@ -50,6 +140,10 @@
 #' # r-squared including confidence intervals
 #' model <- lm(mpg ~ wt + hp, data = mtcars)
 #' r2(model, ci = 0.95)
+#'
+#' # other estimators of the adjusted r-squared
+#' r2(model, adjust = "olkin-pratt")
+#' r2(model, adjust = "cross-validity")
 #'
 #' model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 #' r2(model)
@@ -114,12 +208,14 @@ r2.default <- function(model, ci = NULL, verbose = TRUE, ...) {
 }
 
 
+#' @rdname r2
 #' @export
-r2.lm <- function(model, ci = NULL, ...) {
+r2.lm <- function(model, ci = NULL, adjust = "traditional", ...) {
+  adjust <- .check_r2_adjust(adjust)
   if (!is.null(ci) && !is.na(ci)) {
-    return(.r2_ci(model, ci = ci, ...))
+    return(.r2_ci(model, ci = ci, adjust = adjust, ...))
   }
-  .r2_lm(summary(model))
+  .r2_lm(summary(model), adjust = adjust)
 }
 
 #' @export
@@ -127,11 +223,18 @@ r2.phylolm <- r2.lm
 
 # helper -------------
 
-.r2_lm <- function(model_summary, ci = NULL) {
+.r2_lm <- function(model_summary, ci = NULL, adjust = "traditional") {
   out <- list(
     R2 = model_summary$r.squared,
     R2_adjusted = model_summary$adj.r.squared
   )
+
+  if (adjust != "traditional") {
+    # number of predictors (without intercept) and number of observations
+    p <- unname(model_summary$fstatistic[2])
+    n <- unname(sum(model_summary$df[1:2]))
+    out$R2_adjusted <- .r2_adjust(out$R2, n = n, p = p, type = adjust)
+  }
 
   names(out$R2) <- "R2"
   names(out$R2_adjusted) <- "adjusted R2"
@@ -153,11 +256,12 @@ r2.phylolm <- r2.lm
 
 
 #' @export
-r2.summary.lm <- function(model, ci = NULL, ...) {
+r2.summary.lm <- function(model, ci = NULL, adjust = "traditional", ...) {
+  adjust <- .check_r2_adjust(adjust)
   if (!is.null(ci) && !is.na(ci)) {
-    return(.r2_ci(model, ci = ci, ...))
+    return(.r2_ci(model, ci = ci, adjust = adjust, ...))
   }
-  .r2_lm(model)
+  .r2_lm(model, adjust = adjust)
 }
 
 
@@ -197,6 +301,40 @@ r2.lm_robust <- function(model, ...) {
   attr(out, "model_type") <- "Linear"
   structure(class = "r2_generic", out)
 }
+
+
+# Koenker & Machado (1999), R1 = 1 - V_hat / V_tilde, where V_hat is the
+# minimized check loss of the model and V_tilde the check loss of the
+# intercept-only model at the same tau. `rho` stores the minimized loss. For
+# `rqs` objects, there is one value per tau. The value is stored as `R2`,
+# because other functions look for the `R2` column. Its name says R1.
+#' @export
+r2.rq <- function(model, ...) {
+  rho_null <- .safe({
+    null_call <- stats::update(model, . ~ 1, evaluate = FALSE)
+    # `quantreg` may not be attached
+    null_call[[1]] <- quote(quantreg::rq)
+    eval(null_call, envir = environment(stats::formula(model)))$rho
+  })
+  if (is.null(rho_null)) {
+    insight::format_warning("Could not fit the intercept-only quantile regression model.")
+    return(NULL)
+  }
+  r1 <- 1 - model$rho / rho_null
+  tau <- model$tau
+  if (length(r1) == 1L) {
+    names(r1) <- "R1 (Koenker-Machado)"
+  } else {
+    names(r1) <- paste0("R1 (Koenker-Machado, tau = ", tau, ")")
+  }
+  out <- list(R2 = r1)
+  attr(out, "model_type") <- "Quantile"
+  class(out) <- c("r2_pseudo", class(out))
+  out
+}
+
+#' @export
+r2.rqs <- r2.rq
 
 
 #' @export
@@ -515,6 +653,11 @@ r2.glmmTMB <- function(model, ci = NULL, tolerance = 1e-5, verbose = TRUE, ...) 
 
   # retrieve information about model
   info <- insight::model_info(model, verbose = FALSE)
+
+  # R2 is not unique for models with a dispersion model (#435)
+  if (verbose && !is.null(insight::find_predictors(model, component = "dispersion", flatten = TRUE))) {
+    insight::format_warning("Effects of dispersion model are ignored.")
+  }
 
   # all zero-inflated models use the default method
   if (info$is_zero_inflated) {
@@ -894,13 +1037,11 @@ r2.selection <- function(model, ...) {
 
 #' @export
 r2.svyglm <- function(model, ...) {
+  # `model$df.residual` is the design degrees of freedom, not n - p, and no
+  # adjusted R2 is defined for design-based fits, so only R2 is returned
   rsq <- (model$null.deviance - model$deviance) / model$null.deviance
-  rsq.adjust <- 1 - ((1 - rsq) * (model$df.null / model$df.residual))
 
-  out <- list(
-    R2 = c(R2 = rsq),
-    R2_adjusted = c(`adjusted R2` = rsq.adjust)
-  )
+  out <- list(R2 = c(R2 = rsq))
 
   attr(out, "model_type") <- "Survey"
   structure(class = "r2_generic", out)
@@ -920,11 +1061,24 @@ r2.vgam <- r2.vglm
 
 
 #' @export
-r2.DirichletRegModel <- function(model, ...) {
-  out <- list(R2_Nagelkerke = r2_nagelkerke(model))
-  names(out$R2_Nagelkerke) <- "Nagelkerke's R2"
-  class(out) <- c("r2_pseudo", class(out))
-  out
+r2.DirichletRegModel <- function(model, method = c("spearman", "pearson"), ...) {
+  method <- match.arg(method)
+  # squared correlation between the observed and the fitted proportions of each
+  # category (Riera et al., 2025), averaged across categories
+  observed <- unclass(model$Y)[, seq_len(ncol(model$Y)), drop = FALSE]
+  fitted_values <- stats::fitted(model)
+  r2_categories <- vapply(
+    seq_len(ncol(observed)),
+    function(i) stats::cor(observed[, i], fitted_values[, i], method = method)^2,
+    numeric(1)
+  )
+  names(r2_categories) <- colnames(observed)
+  out <- list(
+    R2 = c(`Dirichlet R2` = mean(r2_categories)),
+    R2_categories = r2_categories
+  )
+  attr(out, "model_type") <- "Dirichlet"
+  structure(class = "r2_generic", out)
 }
 
 
@@ -994,4 +1148,71 @@ r2.DirichletRegModel <- function(model, ...) {
   names(out$R2_adjusted) <- "adjusted R2"
   attr(out, "model_type") <- "Linear"
   structure(class = "r2_generic", out)
+}
+
+
+# adjusted R2 estimators -------------
+
+.r2_adjust_types <- c(
+  "traditional", "fisher", "ezekiel", "olkin-pratt", "pratt", "population",
+  "pratt-positive", "cross-validity", "browne"
+)
+
+.check_r2_adjust <- function(adjust) {
+  adjust <- tolower(adjust[1])
+  if (!adjust %in% .r2_adjust_types) {
+    insight::format_error(paste0(
+      "`adjust` must be one of ",
+      toString(paste0("\"", .r2_adjust_types, "\"")), "."
+    ))
+  }
+  switch(adjust,
+    fisher = ,
+    ezekiel = "traditional",
+    `pratt-positive` = "population",
+    browne = "cross-validity",
+    adjust
+  )
+}
+
+
+# Gauss hypergeometric function 2F1(1, 1; c; z) for 0 <= z < 1 and c > 1
+.hyper2f1_11 <- function(c, z, tol = 1e-12, max_iter = 1e6) {
+  term <- 1
+  total <- 1
+  k <- 0
+  while (abs(term) > tol * abs(total) && k < max_iter) {
+    k <- k + 1
+    # ratio of consecutive terms: k! / (c)_k * z^k
+    term <- term * k * z / (c + k - 1)
+    total <- total + term
+  }
+  total
+}
+
+
+# adjusted R2 following Shieh (2008). `n` observations, `p` predictors.
+.r2_adjust <- function(rsq, n, p, type = "traditional") {
+  if (type == "traditional") {
+    return(1 - (1 - rsq) * (n - 1) / (n - p - 1))
+  }
+  if (is.null(p) || n - p - 1 <= 0) {
+    return(NA_real_)
+  }
+  if (type == "olkin-pratt") {
+    hyper <- .hyper2f1_11((n - p + 1) / 2, 1 - rsq)
+    return(1 - (n - 3) / (n - p - 1) * (1 - rsq) * hyper)
+  }
+  pratt <- 1 - (n - 3) / (n - p - 1) * (1 - rsq) *
+    (1 + 2 * (1 - rsq) / (n - p - 2.3))
+  if (type == "pratt") {
+    return(pratt)
+  }
+  r2_pop <- max(pratt, 0)
+  if (type == "population") {
+    return(r2_pop)
+  }
+  # cross-validity (Browne), based on the positive-part Pratt estimator
+  r4_browne <- r2_pop^2 - 2 * p * (1 - r2_pop)^2 / ((n - 1) * (n - p - 1))
+  max(((n - p - 3) * r4_browne + r2_pop) / ((n - 2 * p - 2) * r2_pop + p), 0)
 }
