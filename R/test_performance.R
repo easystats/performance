@@ -83,10 +83,13 @@
 #' sets `REML = TRUE`). This default in `test_likelihoodratio()` intentional,
 #' because comparing information criteria based on REML fits requires the same
 #' fixed effects for all models, which is often not the case. Thus, while
-#' `anova.merMod()` automatically refits all models to REML when performing a
+#' `anova.merMod()` automatically refits all models with ML when performing a
 #' LRT, `test_likelihoodratio()` checks if a comparison based on REML fits is
 #' indeed valid, and if so, uses REML as default (else, ML is the default).
 #' Set the `estimator` argument explicitely to override the default behaviour.
+#' If models were fitted by REML and `estimator = "ML"`, the ML log-likelihood is
+#' computed at the REML estimates. The models are not refitted, so the test
+#' statistic can slightly differ from the one of `anova()`.
 #'
 #' ## Tests Description
 #'

@@ -187,6 +187,13 @@
 
 ## Bug fixes
 
+* `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
+  likelihood that was used to fit the model by default, like `AIC()`.
+  `test_likelihoodratio()` now detects *glmmTMB* and *nlme* models that were
+  fitted by REML. It compares their REML likelihoods if the models have the same
+  fixed effects. In all other cases, the output says that the ML log-likelihood
+  was computed at the REML estimates (#1134).
+
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
 * `check_autocorrelation()` now handles missing values (`na.rm = TRUE`) when
