@@ -64,6 +64,10 @@
   sequential order. It returns the change in R2, a bootstrap confidence interval
   of the change, and the F-test (#28).
 
+* `check_normality()` for `afex_aov` objects gets an `effects` argument. With
+  `effects = "random"`, it tests the normality of the random deviations of each
+  error stratum of ANOVAs with within-subjects factors (#577).
+
 * `check_model()` for *brms* models that cannot be converted to frequentist
   models now also returns the outlier check, which uses Pareto k values from
   `loo()`, in addition to the posterior predictive check and the check for
