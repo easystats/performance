@@ -32,6 +32,12 @@ If a model is "singular", this means that some dimensions of the
 variance-covariance matrix have been estimated as exactly zero. This
 often occurs for mixed models with complex random effects structures.
 
+For models from packages \strong{lme4}, \strong{robustlmm} and \strong{glmmTMB},
+\code{check_singularity()} compares the smallest eigenvalue of each
+variance-covariance matrix with \code{tolerance}. In linear mixed models, these
+matrices are divided by the residual variance, so the result does not depend
+on the unit of the outcome.
+
 "While singular models are statistically well defined (it is theoretically
 sensible for the true maximum likelihood estimate to correspond to a singular
 fit), there are real concerns that (1) singular fits correspond to overfitted
