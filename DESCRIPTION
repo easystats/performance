@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.41
+Version: 0.20.0.45
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -185,4 +185,4 @@ Config/Needs/website:
     easystats/easystatstemplate
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
-Remotes: easystats/insight, easystats/parameters, easystats/bayestestR, florianhartig/DHARMa/DHARMa
+Remotes: easystats/bayestestR, florianhartig/DHARMa/DHARMa
