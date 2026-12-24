@@ -103,15 +103,18 @@
 #'
 #'    For structural equation models from package **lavaan**, the generalized
 #'    Cook's distance (Pek & MacCallum, 2011) is computed with
-#'    `influence.SEM::genCookDist()`. The model is refit once per row, leaving
-#'    out that row, and the distance is the quadratic form of the change in all
-#'    estimated parameters, weighted by the inverse of their asymptotic
-#'    covariance matrix. Computation time grows with the number of observations.
+#'    `semfindr::lavaan_rerun()` and `semfindr::est_change()`. The model is
+#'    refit once per row, leaving out that row, and the distance is the
+#'    quadratic form of the change in all estimated parameters, weighted by the
+#'    inverse of their asymptotic covariance matrix. Computation time grows with
+#'    the number of observations.
 #'    The distance is not divided by the number of parameters, so the default
-#'    threshold is `p * qf(0.5, p, n - p)`. Rows where the refit fails or does
-#'    not converge get a missing distance and are not counted as outliers by
-#'    this method. Only models with a single group and a single level are
-#'    supported. Row numbers refer to the observations used to fit the model.
+#'    threshold is `p * qf(0.5, p, n - p)`. Rows where the refit fails, does not
+#'    converge or is not admissible get a missing distance and are not counted
+#'    as outliers by this method. This also applies if the fit itself is not
+#'    admissible, which can leave all rows without a distance. Only models with
+#'    a single group, a single level and no sampling weights are supported.
+#'    Row numbers refer to the observations used to fit the model.
 #'
 #'    For models from package **glmmTMB**, Cook's distance is computed for the
 #'    fixed effects of the conditional model by refitting the model once per
@@ -764,7 +767,8 @@ check_outliers.default <- function(
       my_df,
       thresholds$cook
     )
-  } else {
+  } else if (!inherits(x, "lavaan")) {
+    # lavaan models have no hat values, so there is no plot data
     attr(outlier, "influential_obs") <- .safe(.model_diagnostic_outlier(
       x,
       threshold = thresholds$cook
@@ -2022,32 +2026,48 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 }
 
 
-# Generalized Cook's distance of a lavaan model (Pek & MacCallum, 2011). The
-# model is refit once per row, leaving out that row. influence.SEM::genCookDist()
-# computes the distance for the parameter table of the fitted model. Rows where
-# the refit fails or does not converge get NA.
+# Generalized Cook's distance of a lavaan model (Pek & MacCallum, 2011).
+# semfindr::lavaan_rerun() refits the model once per row, leaving out that row,
+# with the options of the original fit. semfindr::est_change() computes the
+# distance. Rows where the refit fails, does not converge or is not admissible
+# get NA.
 .cooks_distance_lavaan <- function(x, verbose = TRUE) {
-  insight::check_if_installed("influence.SEM", "to compute Cook's distance for SEM models")
-  if (lavaan::lavInspect(x, "ngroups") > 1 || lavaan::lavInspect(x, "nlevels") > 1) {
+  insight::check_if_installed("semfindr", "to compute Cook's distance for SEM models")
+  if (
+    lavaan::lavInspect(x, "ngroups") > 1 ||
+      lavaan::lavInspect(x, "nlevels") > 1 ||
+      length(x@Data@sampling.weights) > 0
+  ) {
     insight::format_error(
-      "Cook's distance is only supported for lavaan models with a single group and a single level."
+      "Cook's distance is only supported for lavaan models with a single group, a single level and no sampling weights."
     )
   }
-  data <- as.data.frame(lavaan::lavInspect(x, "data"))
-  d <- tryCatch(
-    suppressWarnings(influence.SEM::genCookDist(lavaan::parTable(x), data = data)),
-    error = function(e) {
+  gcd <- function(...) {
+    # lavaan prints a variable table before some errors, hence capture.output()
+    utils::capture.output(suppressMessages(suppressWarnings({
+      reruns <- semfindr::lavaan_rerun(x, ..., progress = FALSE, allow_inadmissible = TRUE)
+      out <- semfindr::est_change(reruns)[, "gcd"]
+    })))
+    out
+  }
+  d <- tryCatch(gcd(), error = function(e) {
+    # lavaan_rerun() stops at the first refit that throws an error, so refit
+    # the rows one by one
+    rows <- sort(lavaan::lavInspect(x, "case.idx"))
+    d <- vapply(rows, function(i) .safe(gcd(to_rerun = i), NA_real_), numeric(1))
+    if (all(is.na(d))) {
       insight::format_error(
         paste0("Cook's distance could not be computed for the lavaan model: ", conditionMessage(e))
       )
     }
-  )
+    d
+  })
   d <- as.numeric(d)
   if (verbose && anyNA(d)) {
     insight::format_alert(paste0(
       "Cook's distance could not be computed for ",
       sum(is.na(d)),
-      " rows, because the model refit without these rows failed or did not converge."
+      " rows, because the model refit without these rows failed, did not converge or is not admissible."
     ))
   }
   d

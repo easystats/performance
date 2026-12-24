@@ -145,15 +145,18 @@ models, see \code{pareto}.
 
 For structural equation models from package \strong{lavaan}, the generalized
 Cook's distance (Pek & MacCallum, 2011) is computed with
-\code{influence.SEM::genCookDist()}. The model is refit once per row, leaving
-out that row, and the distance is the quadratic form of the change in all
-estimated parameters, weighted by the inverse of their asymptotic
-covariance matrix. Computation time grows with the number of observations.
+\code{semfindr::lavaan_rerun()} and \code{semfindr::est_change()}. The model is
+refit once per row, leaving out that row, and the distance is the
+quadratic form of the change in all estimated parameters, weighted by the
+inverse of their asymptotic covariance matrix. Computation time grows with
+the number of observations.
 The distance is not divided by the number of parameters, so the default
-threshold is \code{p * qf(0.5, p, n - p)}. Rows where the refit fails or does
-not converge get a missing distance and are not counted as outliers by
-this method. Only models with a single group and a single level are
-supported. Row numbers refer to the observations used to fit the model.
+threshold is \code{p * qf(0.5, p, n - p)}. Rows where the refit fails, does not
+converge or is not admissible get a missing distance and are not counted
+as outliers by this method. This also applies if the fit itself is not
+admissible, which can leave all rows without a distance. Only models with
+a single group, a single level and no sampling weights are supported.
+Row numbers refer to the observations used to fit the model.
 
 For models from package \strong{glmmTMB}, Cook's distance is computed for the
 fixed effects of the conditional model by refitting the model once per
