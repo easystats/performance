@@ -74,6 +74,11 @@
 #' in particular for highly correlated indicators. Report it next to the target
 #' MAD.
 #'
+#' The discrepancy matrix covers all observed variables. Discrepancies among
+#' exogenous covariates cause no misfit, because the model does not restrict
+#' their (co)variances. Models with many covariates and few degrees of freedom
+#' thus have a low sensitivity.
+#'
 #' @section Interpretation:
 #' A cutoff rejects 95% of the simulated models at the given target MAD
 #' (sensitivity) and at most 5% of the correctly specified models

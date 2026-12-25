@@ -95,6 +95,11 @@ The target MAD applies to the random correlation matrix. The achieved MAD
 of the discrepancy matrix (\code{MAD_simulated}) can be smaller than the target,
 in particular for highly correlated indicators. Report it next to the target
 MAD.
+
+The discrepancy matrix covers all observed variables. Discrepancies among
+exogenous covariates cause no misfit, because the model does not restrict
+their (co)variances. Models with many covariates and few degrees of freedom
+thus have a low sensitivity.
 }
 
 \section{Interpretation}{
