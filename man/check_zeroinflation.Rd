@@ -11,7 +11,7 @@ check_zeroinflation(x, ...)
 
 \method{check_zeroinflation}{default}(x, tolerance = 0.05, weighted = FALSE, ...)
 
-\method{check_zeroinflation}{zeroinfl}(x, tolerance = 0.1, ...)
+\method{check_zeroinflation}{zeroinfl}(x, tolerance = 0.1, weighted = FALSE, ...)
 
 \method{check_zeroinflation}{performance_simres}(x, tolerance = 0.1, alternative = "two.sided", ...)
 }

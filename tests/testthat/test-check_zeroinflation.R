@@ -288,3 +288,34 @@ test_that("check_zeroinflation() can weight zero counts, #475", {
   expect_output(print(weighted), sprintf("Observed zeros: %.2f", weighted$observed.zeros), fixed = TRUE)
   expect_output(print(unweighted), sprintf("Observed zeros: %i", unweighted$observed.zeros), fixed = TRUE)
 })
+
+test_that("check_zeroinflation() weights zeroinfl and hurdle models", {
+  skip_if_not_installed("pscl")
+  set.seed(1)
+  d <- data.frame(y = rpois(50, 1), x = rnorm(50), w = rep(1:4, length.out = 50))
+  long <- d[rep(seq_len(nrow(d)), d$w), ]
+  for (fun in list(pscl::zeroinfl, pscl::hurdle)) {
+    m <- fun(y ~ x | 1, data = d, weights = w)
+    ref <- check_zeroinflation(fun(y ~ x | 1, data = long))
+    out <- check_zeroinflation(m, weighted = TRUE)
+    expect_identical(out$observed.zeros, sum(d$w * (d$y == 0)))
+    expect_equal(out$observed.zeros, ref$observed.zeros)
+    expect_equal(out$predicted.zeros, ref$predicted.zeros)
+  }
+})
+
+test_that("check_zeroinflation() works with na.exclude", {
+  set.seed(1)
+  d <- data.frame(y = rpois(50, 1), x = rnorm(50), w = rep(1:4, length.out = 50))
+  d$x[3] <- NA
+  m <- glm(y ~ x, poisson, d, weights = w, na.action = na.exclude)
+  mu <- stats::na.omit(fitted(m))
+  expect_identical(check_zeroinflation(m)$predicted.zeros, round(sum(dpois(0, mu))))
+  expect_identical(
+    check_zeroinflation(m, weighted = TRUE)$predicted.zeros,
+    round(sum(d$w[-3] * dpois(0, mu)))
+  )
+  skip_if_not_installed("pscl")
+  m <- pscl::zeroinfl(y ~ x | 1, data = d, na.action = na.exclude)
+  expect_false(is.na(check_zeroinflation(m)$predicted.zeros))
+})

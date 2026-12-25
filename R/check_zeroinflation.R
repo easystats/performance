@@ -118,8 +118,8 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
     return(check_zeroinflation(simulate_residuals(x, ...), tolerance = tolerance, ...))
   }
 
-  # get predictions of outcome
-  mu <- stats::fitted(x)
+  # get predictions of outcome. `na.action = na.exclude` pads them with NA
+  mu <- stats::na.omit(stats::fitted(x))
   # get predicted zero-counts, using the fitted dispersion when available
   theta <- if (model_info$is_negbin) .negbin_theta(x)
   if (is.null(theta)) {
@@ -161,9 +161,15 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
 
 #' @rdname check_zeroinflation
 #' @export
-check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, ...) {
+check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, ...) {
   # observed zeros
-  obs.zero <- sum(insight::get_response(x, verbose = FALSE) == 0L)
+  is_zero <- insight::get_response(x, verbose = FALSE) == 0L
+  w <- if (weighted) {
+    insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
+  } else {
+    1
+  }
+  obs.zero <- if (weighted) sum(w * is_zero) else sum(is_zero)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -173,7 +179,8 @@ check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, ...) {
   # models from package **pscl** are not supported by DHARMa. The expected
   # number of zeros is the sum of the predicted probabilities of a zero count.
   # `at = 0:1` avoids a matrix with one column for each count up to `max(y)`
-  pred.zero <- round(sum(stats::predict(x, type = "prob", at = 0:1)[, 1]))
+  p_zero <- stats::na.omit(stats::predict(x, type = "prob", at = 0:1)[, 1])
+  pred.zero <- round(sum(w * p_zero))
 
   structure(
     class = "check_zi",
