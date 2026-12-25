@@ -35,6 +35,10 @@
   }
   var_random <- sum(vc_random$Variance)
   var_residual <- vc$Variance[vc$Group == "Residual"]
+  # with `resid.model`, each observation has its own residual variance
+  if (length(var_residual) != 1) {
+    var_residual <- mean(spaMM::residVar(model, which = "var"))
+  }
   var_fixed <- stats::var(as.vector(stats::predict(model, re.form = NA)))
   var_total <- var_fixed + var_random + var_residual
 
@@ -43,4 +47,12 @@
     R2_marginal = c(`Marginal R2` = var_fixed / var_total)
   )
   structure(out, class = "r2_nakagawa")
+}
+
+
+# `AIC()` returns several criteria for spaMM models, we use the marginal AIC
+#' @export
+performance_aic.HLfit <- function(x, ...) {
+  aic <- stats::AIC(x, verbose = FALSE)
+  unname(aic[grep("marginal AIC", names(aic), fixed = TRUE)])
 }

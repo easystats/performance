@@ -49,3 +49,29 @@ test_that("r2() for spaMM models with random slopes is not supported", {
   out <- suppressMessages(r2(m))
   expect_null(out)
 })
+
+test_that("r2() for spaMM models with a residual dispersion model", {
+  d <- lme4::sleepstudy
+  d$x <- d$Days
+  m <- spaMM::fitme(Reaction ~ x + (1 | Subject), data = d, resid.model = ~x)
+  out <- r2(m)
+  # residual variance: mean of exp() of the linear predictor of the dispersion
+  phi <- exp(cbind(1, d$x) %*% m$phi.object$fittedPars)
+  X <- cbind(1, d$x)
+  var_fixed <- stats::var(as.vector(X %*% spaMM::fixef(m)))
+  var_random <- spaMM::VarCorr(m)$Variance[1]
+  expect_equal(
+    out$R2_marginal,
+    var_fixed / (var_fixed + var_random + mean(phi)),
+    tolerance = 1e-4,
+    ignore_attr = TRUE
+  )
+})
+
+test_that("model_performance() for spaMM models returns one row", {
+  m <- spaMM::fitme(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  ref <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy, REML = FALSE)
+  out <- suppressWarnings(model_performance(m))
+  expect_identical(nrow(out), 1L)
+  expect_equal(out$AIC, stats::AIC(ref), tolerance = 1e-4)
+})
