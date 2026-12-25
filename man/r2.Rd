@@ -3,6 +3,7 @@
 \name{r2}
 \alias{r2}
 \alias{r2.default}
+\alias{r2.lm}
 \alias{r2.mlm}
 \alias{r2.merMod}
 \alias{r2.lavaan}
@@ -11,6 +12,8 @@
 r2(model, ...)
 
 \method{r2}{default}(model, ci = NULL, verbose = TRUE, ...)
+
+\method{r2}{lm}(model, ci = NULL, adjust = "traditional", ...)
 
 \method{r2}{mlm}(model, multivariate = TRUE, ...)
 
@@ -28,6 +31,16 @@ confidence intervals for R2 are calculated.}
 
 \item{verbose}{Logical. Should details about R2 and CI methods be given
 (\code{TRUE}) or not (\code{FALSE})?}
+
+\item{adjust}{Type of adjusted R2 for linear models (\code{lm}). One of
+\code{"traditional"} (default, also \code{"fisher"}, \code{"ezekiel"}; the adjusted R2 of
+\code{\link[stats:summary.lm]{summary.lm()}}), \code{"olkin-pratt"} (exact Olkin-Pratt
+estimator of the population R2), \code{"pratt"} (Pratt approximation of the
+Olkin-Pratt estimator), \code{"population"} (positive-part Pratt estimator of the
+population R2, also \code{"pratt-positive"}), or \code{"cross-validity"} (Browne
+estimator of the cross-validity R2 based on the positive-part Pratt
+estimator, also \code{"browne"}). See 'Details'. Other models ignore this
+argument.}
 
 \item{multivariate}{Logical. Should multiple R2 values be reported as
 separated by response (FALSE) or should a single R2 be reported as
@@ -89,6 +102,21 @@ same quantile. The value is returned as \code{R2}, so that functions that use th
 find it. Its name and the printed output label it R1. \code{rqs} objects give one
 value per quantile.
 
+For linear models, \code{adjust} selects the estimator of the adjusted R2. The
+traditional adjusted R2 (Fisher, Ezekiel) is a biased estimator of
+the population R2. With \eqn{n} observations, \eqn{p} predictors, and the
+observed \eqn{R^2}, the Olkin-Pratt estimator is
+\deqn{1 - \frac{n - 3}{n - p - 1}(1 - R^2)\,
+{}_2F_1\left(1, 1; \frac{n - p + 1}{2}; 1 - R^2\right)}
+The Pratt approximation replaces the hypergeometric function with
+\eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
+estimators are truncated at zero. The cross-validity estimator (Browne,
+1975) estimates the R2 of the model when applied to new data. These
+alternative formulas assume a model with an intercept and \eqn{n - p - 1}
+residual degrees of freedom. They return \code{NA} for intercept-only models or
+when \code{n - p - 1} is not positive. Information criteria are more suitable for
+model selection than any R2 estimator.
+
 For \code{lavaan} models, \code{R2} contains the point estimates from
 \code{\link[lavaan:lavInspect]{lavaan::lavInspect()}}. The estimates are named by response. For models with
 multiple groups, \code{R2} is a named list with one vector per group.
@@ -98,6 +126,24 @@ If there is no \code{r2()}-method defined for the given model class, \code{r2()}
 to return a "generic" r-quared value, calculated as following:
 \code{1-sum((y-y_hat)^2)/sum((y-y_bar)^2)}
 }
+\section{Comparing R2 values across model families}{
+
+The interpretation of R2 depends on the model. For linear models, R2 is
+the proportion of explained variance. Tjur's R2 for logistic models is the
+difference in mean predicted probabilities between the observed outcome
+classes. Nagelkerke's R2 rescales a likelihood-ratio measure against the
+null model. Nakagawa's marginal and conditional R2 for mixed models use
+variance components on the model scale. The distribution-specific variance
+depends on the model family.
+
+Pseudo-R2 measures can have different ranges and typical values. Compare
+values that use the same R2 definition, model family, link, response scale,
+and observations. To compare predictions across models of the same outcome,
+use a common measure such as \code{\link[=performance_rmse]{performance_rmse()}} for quantitative outcomes
+or \code{\link[=performance_logloss]{performance_logloss()}} for binary outcomes. Evaluate each model on
+the same held-out observations or use the same cross-validation splits.
+}
+
 \examples{
 \dontshow{if (require("lme4")) withAutoprint(\{ # examplesIf}
 # Pseudo r-quared for GLM
@@ -107,6 +153,10 @@ r2(model)
 # r-squared including confidence intervals
 model <- lm(mpg ~ wt + hp, data = mtcars)
 r2(model, ci = 0.95)
+
+# other estimators of the adjusted r-squared
+r2(model, adjust = "olkin-pratt")
+r2(model, adjust = "cross-validity")
 
 model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2(model)
@@ -122,9 +172,23 @@ Riera, M., Vila, M., Melero, Y., Saez, L., and Pino, J. (2025). Climatic
 niche conservatism in non-native plants is largely dependent on their
 climatic niche breadth in the native range. Journal of Ecology.
 \doi{10.1111/1365-2745.70092}
+
+\itemize{
+\item Browne, M. W. (1975). Predictive validity of a linear regression equation.
+British Journal of Mathematical and Statistical Psychology, 28(1), 79-87.
+\doi{10.1111/j.2044-8317.1975.tb00550.x}
+\item Olkin, I., and Pratt, J. W. (1958). Unbiased estimation of certain
+correlation coefficients. The Annals of Mathematical Statistics, 29(1),
+201-211. \doi{10.1214/aoms/1177706717}
+\item Shieh, G. (2008). Improved shrinkage estimation of squared multiple
+correlation coefficient and squared cross-validity coefficient.
+Organizational Research Methods, 11(2), 387-407.
+\doi{10.1177/1094428106292901}
+}
 }
 \seealso{
 \code{\link[=r2_bayes]{r2_bayes()}}, \code{\link[=r2_coxsnell]{r2_coxsnell()}}, \code{\link[=r2_kullback]{r2_kullback()}}, \code{\link[=r2_loo]{r2_loo()}},
-\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}}, \code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}},
-\code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and \code{\link[=r2_mlm]{r2_mlm()}}.
+\code{\link[=r2_mcfadden]{r2_mcfadden()}}, \code{\link[=r2_multilevel]{r2_multilevel()}}, \code{\link[=r2_nagelkerke]{r2_nagelkerke()}},
+\code{\link[=r2_nakagawa]{r2_nakagawa()}}, \code{\link[=r2_tjur]{r2_tjur()}}, \code{\link[=r2_xu]{r2_xu()}}, \code{\link[=r2_zeroinflated]{r2_zeroinflated()}}, and
+\code{\link[=r2_mlm]{r2_mlm()}}.
 }

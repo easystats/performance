@@ -1,12 +1,12 @@
 #' @rdname test_performance
 #' @export
-test_wald <- function(..., verbose = TRUE) {
+test_wald <- function(..., f2 = FALSE, ci = 0.95, verbose = TRUE) {
   UseMethod("test_wald")
 }
 
 
 #' @export
-test_wald.default <- function(..., verbose = TRUE) {
+test_wald.default <- function(..., f2 = FALSE, ci = 0.95, verbose = TRUE) {
   # Attribute class to list and get names from the global environment
   my_objects <- insight::ellipsis_info(..., only_models = TRUE)
 
@@ -26,7 +26,7 @@ test_wald.default <- function(..., verbose = TRUE) {
       c("ListNestedRegressions", "ListNonNestedRegressions", "ListLavaan")
     )
   ) {
-    test_wald(my_objects)
+    test_wald(my_objects, f2 = f2, ci = ci, verbose = verbose)
   } else {
     insight::format_error("The models cannot be compared for some reason :/")
   }
@@ -34,7 +34,13 @@ test_wald.default <- function(..., verbose = TRUE) {
 
 
 #' @export
-test_wald.ListNestedRegressions <- function(objects, verbose = TRUE, ...) {
+test_wald.ListNestedRegressions <- function(
+  objects,
+  f2 = FALSE,
+  ci = 0.95,
+  verbose = TRUE,
+  ...
+) {
   # for binomial models, only chisq-test
   if (all(attributes(objects)$is_binomial)) {
     if (verbose) {
@@ -47,6 +53,10 @@ test_wald.ListNestedRegressions <- function(objects, verbose = TRUE, ...) {
   }
 
   out <- .test_wald(objects, test = "F")
+
+  if (isTRUE(f2)) {
+    out <- .add_cohens_f2(out, ci = ci)
+  }
 
   attr(out, "is_nested") <- TRUE
   class(out) <- c("test_performance", class(out))
@@ -113,5 +123,26 @@ test_wald.ListLavaan <- function(objects, verbose = TRUE, ...) {
 
   row.names(out) <- NULL
   out <- cbind(.test_performance_init(objects), out)
+  out
+}
+
+# Partial Cohen's f2 for each model against its predecessor, derived from the
+# F-statistic with the residual df of the reference (largest) model.
+.add_cohens_f2 <- function(out, ci = 0.95) {
+  insight::check_if_installed("effectsize")
+  out$Cohens_f2 <- out$CI_low_f2 <- out$CI_high_f2 <- NA_real_
+  valid <- !is.na(out[["F"]]) & !is.na(out$df_diff)
+  if (any(valid)) {
+    f2 <- effectsize::F_to_f2(
+      out[["F"]][valid],
+      df = abs(out$df_diff[valid]),
+      df_error = min(out$df),
+      ci = ci,
+      alternative = "two.sided"
+    )
+    out$Cohens_f2[valid] <- f2$Cohens_f2_partial
+    out$CI_low_f2[valid] <- f2$CI_low
+    out$CI_high_f2[valid] <- f2$CI_high
+  }
   out
 }

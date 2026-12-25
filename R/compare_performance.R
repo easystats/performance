@@ -373,7 +373,7 @@ plot.compare_performance <- function(x, ...) {
     return(NULL)
   }
 
-  diffs <- ic - min(ic)
+  diffs <- ic - min(ic, na.rm = TRUE)
   f <- exp(-0.5 * diffs)
-  f / sum(f)
+  f / sum(f, na.rm = TRUE)
 }
