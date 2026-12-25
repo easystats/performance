@@ -154,6 +154,12 @@ test_that("check_outliers() returns and prints data rows of reordered models", {
   out <- check_outliers(models[[1]], method = "cook")
   expect_identical(attributes(out)$influential_obs$Index, 32:1)
 
+  # cases with zero weight are not part of this plot
+  dat <- attributes(check_outliers(models[[2]], method = "cook"))$influential_obs
+  expect_identical(dat$Index, seq_len(32)[-3])
+  expect_equal(dat$Residuals, unname(residuals(models[[2]])[-3]))
+  expect_equal(dat$Predicted, unname(fitted(models[[2]])[-3]))
+
   # combined with a method that checks the data
   m <- models[[1]]
   out <- check_outliers(m, method = c("cook", "zscore"), threshold = list(cook = 0.05, zscore = 2))
@@ -162,4 +168,16 @@ test_that("check_outliers() returns and prints data rows of reordered models", {
   expect_equal(dat$Distance_Cook, unname(cooks.distance(m)[rownames(mtcars)]))
   z <- apply(abs(scale(mtcars[c("mpg", "wt", "hp")])), 1, max)
   expect_equal(dat$Distance_Zscore, unname(z))
+})
+
+test_that("check_model() works for linear models with zero weights", {
+  w <- rep(1, 32)
+  w[3] <- 0
+  m <- lm(mpg ~ wt + hp, data = mtcars, weights = w)
+  out <- check_model(m)
+  expect_equal(out$HOMOGENEITY$x, unname(fitted(m)[-3]), ignore_attr = TRUE)
+  expect_equal(out$HOMOGENEITY$y, unname(sqrt(abs(rstandard(m)))), ignore_attr = TRUE)
+  expect_equal(out$QQ$x, unname(sort(fitted(m)[-3])))
+  expect_equal(out$QQ$y, unname(sort(rstudent(m))))
+  expect_equal(out$INFLUENTIAL$Cooks_Distance, unname(cooks.distance(m)))
 })

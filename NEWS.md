@@ -217,6 +217,8 @@
   (#981). The returned vector follows the order of the data, and `print()`
   reports the row numbers of the data.
 
+* `check_model()` no longer fails for `lm` models with zero weights.
+
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 

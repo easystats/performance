@@ -75,6 +75,7 @@
     fitted_ <- stats::qnorm((stats::ppoints(length(res_)) + 1) / 2)
   } else {
     fitted_ <- stats::fitted(model)
+    fitted_ <- fitted_[.influence_cases(model, res_)]
   }
 
   # validation check, sometimes either residuals or fitted can contain NA, see #488
@@ -245,6 +246,18 @@
 
 # prepare data for influential obs plot ----------------------------------
 
+# `influence()`, `rstandard()` and `rstudent()` drop the cases with zero weight,
+# `fitted()` and `residuals()` keep them. This function finds the cases of `x`,
+# which is the result of one of the first three functions.
+.influence_cases <- function(model, x) {
+  cases <- names(stats::fitted(model))
+  if (is.null(names(x)) || length(x) >= length(cases)) {
+    return(TRUE)
+  }
+  cases %in% names(x)
+}
+
+
 .model_diagnostic_outlier <- function(model, threshold = NULL) {
   # use the threshold from `check_outliers()`, so that the contour lines
   # match the flagged outliers
@@ -304,6 +317,12 @@
         )
       }
     )
+
+    used <- .influence_cases(model, hat_values)
+    if (!all(used)) {
+      model_resid <- model_resid[used]
+      predicted <- data.frame(Predicted = as.numeric(predicted)[used])
+    }
   }
 
   plot_data <- data.frame(
@@ -628,7 +647,7 @@
   }
 
   data.frame(
-    x = fitted_values,
+    x = fitted_values[.influence_cases(model, r)],
     y = sqrt(abs(r))
   )
 }
