@@ -543,3 +543,29 @@ test_that("check_outliers() for models supports `aggregate`", {
     score == 1
   )
 })
+
+test_that("check_outliers() words the note according to `aggregate`", {
+  rules <- list(
+    "more than half of the selected" = "mean",
+    "at least one of the selected" = "any",
+    "all of the selected" = "all",
+    "at least 30% of the selected" = 0.3
+  )
+  m <- lm(mpg ~ wt + hp, data = mtcars)
+  grouped <- datawizard::data_group(iris, "Species")
+  for (i in seq_along(rules)) {
+    inputs <- list(mtcars, m, grouped)
+    for (x in inputs) {
+      out <- check_outliers(
+        x,
+        method = c("zscore", "iqr"),
+        threshold = list(zscore = 1.5, iqr = 0.5),
+        aggregate = rules[[i]]
+      )
+      if (any(out)) {
+        text <- paste(capture.output(print(out)), collapse = " ")
+        expect_match(gsub(" +", " ", text), names(rules)[i], fixed = TRUE)
+      }
+    }
+  }
+})

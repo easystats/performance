@@ -8,8 +8,8 @@
 #'   method. It represents the probability of each observation of being
 #'   classified as an outlier by at least one method. The decision rule used by
 #'   default is to classify as outliers observations which composite outlier
-#'   score is superior or equal to 0.5 (i.e., that were classified as outliers
-#'   by at least half of the methods). Use `aggregate` to change this rule
+#'   score is above 0.5 (i.e., that were classified as outliers
+#'   by more than half of the methods). Use `aggregate` to change this rule
 #'   (e.g., to flag observations detected by any or all methods). See the
 #'   **Details** section below for a description of the methods.
 #'
@@ -741,6 +741,7 @@ check_outliers.default <- function(
 
   # Out
   outlier <- .check_outliers_flag(my_df$Outlier, aggregate)
+  attr(outlier, "aggregate") <- aggregate
 
   # Attributes
   class(outlier) <- c("check_outliers", "see_check_outliers", class(outlier))
@@ -893,7 +894,7 @@ print.check_outliers <- function(x, ...) {
       insight::print_color(
         c(
           "\nNote: Outliers were classified as such by",
-          "at least half of the selected methods. \n"
+          paste0(.check_outliers_rule(attr(x, "aggregate")), " of the selected methods. \n")
         ),
         "yellow"
       )
@@ -1314,6 +1315,7 @@ check_outliers.data.frame <- function(
 
   # Out
   outlier <- .check_outliers_flag(my_df$Outlier, aggregate)
+  attr(outlier, "aggregate") <- aggregate
 
   # Combine outlier frequency table
   if (length(outlier_count) > 1 && !is.null(ID)) {
@@ -1797,6 +1799,7 @@ check_outliers.grouped_df <- function(
   class(out) <- c("check_outliers", "see_check_outliers", class(out))
   attr(out, "data") <- my_data
   attr(out, "method") <- method
+  attr(out, "aggregate") <- attr(outliers_subset, "aggregate")
   attr(out, "threshold") <- thresholds[[1]]
   attr(out, "text_size") <- 3
   attr(out, "variables") <- names(x[, vapply(x, is.numeric, logical(1)), drop = FALSE])
@@ -2025,6 +2028,20 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     )
   }
   invisible(TRUE)
+}
+
+
+# Words the rule for the note of the print method
+.check_outliers_rule <- function(aggregate) {
+  if (is.numeric(aggregate)) {
+    return(sprintf("at least %s%%", format(100 * aggregate)))
+  }
+  switch(
+    aggregate,
+    any = "at least one",
+    all = "all",
+    "more than half"
+  )
 }
 
 

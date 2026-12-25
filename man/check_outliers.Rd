@@ -110,8 +110,8 @@ outlier score, made of the average of the binary (0 or 1) results of each
 method. It represents the probability of each observation of being
 classified as an outlier by at least one method. The decision rule used by
 default is to classify as outliers observations which composite outlier
-score is superior or equal to 0.5 (i.e., that were classified as outliers
-by at least half of the methods). Use \code{aggregate} to change this rule
+score is above 0.5 (i.e., that were classified as outliers
+by more than half of the methods). Use \code{aggregate} to change this rule
 (e.g., to flag observations detected by any or all methods). See the
 \strong{Details} section below for a description of the methods.
 }
