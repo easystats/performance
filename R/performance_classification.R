@@ -98,7 +98,7 @@ performance_classification.default <- function(
   # the model frame has the response as modeled (e.g., `cbind()`) and the
   # weights as given by the user
   mf <- .safe(stats::model.frame(model))
-  observed <- if (!is.null(mf)) stats::model.response(mf)
+  observed <- if (!is.null(mf)) .safe(stats::model.response(mf))
   if (is.null(observed)) {
     observed <- insight::get_response(model, verbose = FALSE)
   }
@@ -134,7 +134,8 @@ performance_classification.default <- function(
   counts <- c(failures, successes)
   if (any(abs(counts - round(counts)) > 1e-6)) {
     insight::format_error(
-      "The numbers of successes and failures (response times weights) must be whole numbers."
+      "The numbers of successes and failures (response times weights) must be whole numbers.",
+      "For other weights, pass the predicted and the observed classes to `performance_classification()`."
     )
   }
   counts <- round(counts)
