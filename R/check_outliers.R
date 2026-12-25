@@ -495,6 +495,7 @@ check_outliers.default <- function(
   # Get data
   my_data <- insight::get_data(x, verbose = FALSE)
   data_rownames <- rownames(my_data)
+  model_rows <- NULL
 
   # sanity check for date, POSIXt and difftime variables
   if (
@@ -586,6 +587,12 @@ check_outliers.default <- function(
       data_rownames = data_rownames,
       verbose = verbose
     )$data_cook
+
+    # the model can reorder rows (e.g. `subset = 32:1`), the returned vector
+    # follows the order of the data
+    model_rows <- data_cook$Row
+    data_cook <- data_cook[order(data_cook$Row), , drop = FALSE]
+    row.names(data_cook) <- NULL
 
     if (is.null(my_df)) {
       my_df <- data_cook
@@ -752,6 +759,12 @@ check_outliers.default <- function(
       threshold = thresholds$cook
     )) # nolint
   }
+  # label the points of the diagnostic plot with data rows, not model positions
+  influential_obs <- attr(outlier, "influential_obs")
+  if (!is.null(influential_obs) && NROW(influential_obs) == length(model_rows)) {
+    influential_obs$Index <- model_rows
+    attr(outlier, "influential_obs") <- influential_obs
+  }
   attr(outlier, "variables") <- "(Whole model)"
   attr(outlier, "raw_data") <- my_data
   attr(outlier, "outlier_var") <- outlier_var
@@ -857,7 +870,9 @@ print.check_outliers <- function(x, ...) {
   if (length(outliers) >= 1) {
     outlier.count <- attr(x, "outlier_count")
     if (is.null(group)) {
-      o <- toString(outliers)
+      # positions differ from data rows if the model skips rows
+      rows <- attr(x, "data")$Row
+      o <- toString(if (is.null(rows)) outliers else rows[outliers])
     } else {
       o <- toString(attr(x, "data")$Group[outliers])
     }
