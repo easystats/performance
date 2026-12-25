@@ -36,7 +36,11 @@ random effects covariance matrix \eqn{\mathbf{T}} and random effects design
 matrix \eqn{\mathbf{Z}} (including the intercept column), \code{v} is
 \eqn{\mathrm{tr}(\mathbf{T}\,\mathrm{Var}(\mathbf{Z}))} and \code{m} is
 \eqn{\bar{\mathbf{z}}^\top \mathbf{T}\,\bar{\mathbf{z}}}, where
-\eqn{\bar{\mathbf{z}}} contains the column means of \eqn{\mathbf{Z}}. These
+\eqn{\bar{\mathbf{z}}} contains the column means of \eqn{\mathbf{Z}}. Rights
+and Sterba define \code{m} as the variation of the cluster means, so \code{m} is not
+zero in a model without a random intercept if a random slope variable has a
+non-zero mean. With prior weights, the residual variance is the mean of
+\eqn{\sigma^2 / w_i}. These
 are the measures that the \emph{r2mlm} package returns for models without
 cluster-mean centered predictors. The split of \code{f} into within-cluster and
 between-cluster parts and the level-specific R2 measures need to know which

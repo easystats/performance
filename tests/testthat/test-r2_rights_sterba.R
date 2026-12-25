@@ -32,3 +32,16 @@ test_that("r2_rights_sterba, errors", {
   expect_error(r2_rights_sterba(m))
   expect_error(r2_rights_sterba(lm(mpg ~ wt, data = mtcars)))
 })
+
+test_that("r2_rights_sterba uses the prior weights in the residual variance", {
+  d <- lme4::sleepstudy
+  d$w <- rep(1:6, 30)
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = d, weights = w)
+  out <- r2_rights_sterba(m)
+  vc <- as.data.frame(lme4::VarCorr(m))
+  expect_equal(
+    out$Decomposition$Variance[4],
+    vc$vcov[vc$grp == "Residual"] * mean(1 / d$w),
+    tolerance = 1e-8
+  )
+})
