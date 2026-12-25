@@ -294,3 +294,24 @@ test_that("simulated data keep constraints on unstandardized parameters", {
   # the correctly specified model fits the simulated data
   expect_lt(performance:::.dfi_refit(m, sim)[2], 0.01)
 })
+
+
+test_that(".dfi_refit() takes exogenous (co)variances from the new data", {
+  skip_if_not_installed("lavaan")
+  d <- stats::na.omit(lavaan::HolzingerSwineford1939)
+  models <- c(
+    "x1 ~ ageyr + grade\n x4 ~ x1 + ageyr",
+    "f =~ x1 + x2 + x3\n f ~ ageyr + grade"
+  )
+  set.seed(1)
+  new_data <- d[sample(nrow(d), replace = TRUE), ]
+  new_data$ageyr <- 2 * new_data$ageyr
+  for (syntax in models) {
+    m <- lavaan::sem(syntax, data = d)
+    ref <- lavaan::fitMeasures(
+      lavaan::sem(syntax, data = new_data),
+      c("cfi", "rmsea", "rmsea.ci.upper", "srmr")
+    )
+    expect_equal(performance:::.dfi_refit(m, new_data), as.numeric(ref), tolerance = 1e-5)
+  }
+})

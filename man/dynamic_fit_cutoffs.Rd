@@ -73,7 +73,9 @@ only data on the scale of the model are consistent with the model.
 misspecified correlation matrices (see below).
 \item It refits the model to every simulated data set, with the same options
 as the original fit (estimator, missing data handling, constraints), and
-stores the fit indices.
+stores the fit indices. (Co)variances of exogenous covariates that
+\strong{lavaan} fixes to the sample values are taken from each simulated data
+set.
 \item For each index and MAD level, it compares the indices from the
 misspecified and the correctly specified models.
 }
@@ -88,11 +90,16 @@ discrepancy. The function derives \code{eta} from the target MAD in closed form,
 because each off-diagonal element \code{r} of an LKJ matrix with \code{p} variables
 has \code{(r + 1) / 2 ~ Beta(a, a)} with \code{a = eta - 1 + p / 2}. McNeish and Wolf
 (2024) use a simulated look-up table instead.
+
+The target MAD applies to the random correlation matrix. The achieved MAD
+of the discrepancy matrix (\code{MAD_simulated}) can be smaller than the target,
+in particular for highly correlated indicators. Report it next to the target
+MAD.
 }
 
 \section{Interpretation}{
 
-A cutoff rejects 95\% of the models with a misspecification of the given MAD
+A cutoff rejects 95\% of the simulated models at the given target MAD
 (sensitivity) and at most 5\% of the correctly specified models
 (specificity). A fit index that passes the cutoff does not indicate a
 misspecification at this MAD level. For some models, no value achieves both
