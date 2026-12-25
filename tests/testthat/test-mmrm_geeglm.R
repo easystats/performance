@@ -6,13 +6,20 @@ test_that("mmrm models are supported", {
     data = mmrm::fev_data
   )
 
-  # AICc, n = number of observations, k = number of covariance parameters
   out <- model_performance(fit)
   expect_true("AICc" %in% colnames(out))
+  expect_equal(performance_aicc(fit), AIC(fit, corrected = TRUE), tolerance = 1e-8)
+
+  # ML: 10 covariance parameters and 11 fixed effects, 537 observations
+  fit_ml <- mmrm::mmrm(
+    FEV1 ~ RACE + SEX + ARMCD * AVISIT + us(AVISIT | USUBJID),
+    data = mmrm::fev_data,
+    reml = FALSE
+  )
   expect_equal(
-    performance_aicc(fit),
-    AIC(fit) + 2 * 10 * 11 / (537 - 10 - 1),
-    tolerance = 1e-4
+    performance_aicc(fit_ml),
+    -2 * as.numeric(logLik(fit_ml)) + 2 * 21 * 537 / (537 - 21 - 1),
+    tolerance = 1e-8
   )
 
   expect_true(check_convergence(fit))
@@ -52,12 +59,9 @@ test_that("geeglm models are supported", {
     corstr = "ar1"
   )
 
-  out <- check_normality(m)
-  expect_s3_class(out, "check_normality")
-  expect_equal(
-    as.vector(out),
-    shapiro.test(residuals(m, type = "pearson") / sqrt(m$geese$gamma[[1]]))$p.value,
-    ignore_attr = TRUE
+  expect_message(
+    expect_null(check_normality(m)),
+    "Generalized estimating equations"
   )
 
   out <- check_outliers(m)

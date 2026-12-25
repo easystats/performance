@@ -262,6 +262,11 @@ performance_aicc.mmrm <- function(x, ...) {
   n <- length(stats::residuals(x))
   ll <- insight::get_loglikelihood(x, check_response = TRUE)
   k <- attr(ll, "df")
+  # For REML fits, `k` is the number of covariance parameters, and the fixed
+  # effects reduce the sample size, like in `AIC(x, corrected = TRUE)`
+  if (isTRUE(mmrm::component(x, "reml"))) {
+    n <- n - length(mmrm::component(x, "beta_est"))
+  }
 
   -2 * as.vector(ll) + 2 * k * (n / (n - k - 1))
 }

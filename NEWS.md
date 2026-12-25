@@ -118,10 +118,10 @@
   `performance_aicc()` report the corrected AIC, `check_normality()` and the
   Q-Q, normality and homogeneity panels of `check_model()` use normalized
   residuals, `check_convergence()` reads the optimizer exit code, and
-  `check_outliers()` defaults to `"zscore_robust"`. For Gaussian `geeglm`
-  models, `check_normality()` tests Pearson residuals, `check_model()` adds the
-  homogeneity of variance panel, and `check_outliers()` defaults to
-  `"zscore_robust"`.
+  `check_outliers()` defaults to `"zscore_robust"`. For `geeglm` models,
+  `check_model()` adds the homogeneity of variance panel, `check_outliers()`
+  defaults to `"zscore_robust"`, and `check_normality()` explains that these
+  models make no assumption about the distribution of the residuals.
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).

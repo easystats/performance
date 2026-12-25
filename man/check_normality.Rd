@@ -36,6 +36,11 @@ statistical test is carried out. Rather, there's only a \code{plot()} method for
 GLMs. This plot shows a half-normal Q-Q plot of the absolute value of the
 standardized deviance residuals is shown (in line with changes in
 \code{plot.lm()} for R 4.3+).
+
+For \code{mmrm} models, normalized residuals are tested, which are uncorrelated and
+have unit variance. For \code{geeglm} models, no test is carried out, because
+generalized estimating equations make no assumption about the distribution of
+the residuals (\emph{Liang and Zeger, 1986}).
 }
 \note{
 For mixed-effects models, studentized residuals, and \emph{not}
@@ -60,6 +65,11 @@ plot(check_normality(m), type = "qq")
 plot(check_normality(m), type = "pp")
 }
 \dontshow{\}) # examplesIf}
+}
+\references{
+Liang, K.-Y., and Zeger, S. L. (1986). Longitudinal data analysis using
+generalized linear models. Biometrika, 73(1), 13-22.
+\doi{10.1093/biomet/73.1.13}
 }
 \seealso{
 \code{\link[see:plot.see_check_normality]{see::plot.see_check_normality()}} for options to customize the plot.
