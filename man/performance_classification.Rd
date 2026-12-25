@@ -54,7 +54,12 @@ balanced accuracy, and F1. The definitions follow
 Predicted and observed values are aligned to the union of their values, so
 that the confusion matrix is square. This avoids releveling the inputs
 manually. Observations with missing predicted or observed values are
-dropped.
+dropped. The levels of a factor \code{observed} keep their order. Other values are
+sorted, numbers as numbers.
+
+For binomial models, each case counts as often as its prior weight says. A
+proportion or \code{cbind(successes, failures)} response is expanded into the
+single successes and failures. These counts must be whole numbers.
 
 For binary outcomes, the returned data frame has one row for the positive
 class. For outcomes with more than two classes, it has one row per class.

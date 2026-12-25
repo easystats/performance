@@ -61,3 +61,44 @@ test_that("performance_classification works for binary glm", {
   expect_identical(performance_classification(m2)$Sensitivity, out$Sensitivity)
   expect_error(performance_classification(lm(mpg ~ wt, data = mtcars)), "binary")
 })
+
+test_that("performance_classification expands weighted binomial models", {
+  d <- data.frame(x = 1:10, n = 20, s = c(1, 2, 4, 6, 9, 11, 14, 16, 18, 19))
+  long <- data.frame(
+    x = rep(rep(d$x, 2), c(d$s, d$n - d$s)),
+    y = rep(1:0, c(sum(d$s), sum(d$n - d$s)))
+  )
+  ref <- glm(y ~ x, binomial, long)
+  expected <- table(as.integer(fitted(ref) > 0.5), long$y)
+
+  m1 <- glm(s / n ~ x, binomial, d, weights = n)
+  m2 <- glm(cbind(s, n - s) ~ x, binomial, d)
+  w <- as.data.frame(table(x = long$x, y = long$y), stringsAsFactors = FALSE)
+  w$x <- as.numeric(w$x)
+  w$y <- as.numeric(w$y)
+  m3 <- glm(y ~ x, binomial, w, weights = Freq)
+  for (m in list(m1, m2, m3)) {
+    tab <- attr(performance_classification(m), "confusion_matrix")
+    expect_equal(as.vector(tab), as.vector(expected))
+  }
+
+  m4 <- suppressWarnings(glm(s / n ~ x, binomial, d))
+  expect_error(performance_classification(m4), "whole numbers")
+})
+
+test_that("performance_classification takes the last factor level as positive", {
+  o <- factor(c("yes", "yes", "no", "no", "no"), levels = c("yes", "no"))
+  p <- factor(c("yes", "no", "no", "no", "no"), levels = levels(o))
+  expect_identical(performance_classification(p, o)$Class, "no")
+  expect_identical(performance_classification(c(2, 10, 10), c(2, 10, 2))$Class, "10")
+})
+
+test_that("performance_classification works with na.exclude", {
+  d <- mtcars
+  d$wt[2] <- NA
+  m <- glm(vs ~ wt, binomial, d, na.action = na.exclude)
+  out <- performance_classification(m)
+  keep <- !is.na(d$wt)
+  pred <- as.integer(fitted(m)[keep] > 0.5)
+  expect_identical(attr(out, "overall")$Accuracy, mean(pred == d$vs[keep]))
+})

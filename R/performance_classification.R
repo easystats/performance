@@ -28,7 +28,12 @@
 #' Predicted and observed values are aligned to the union of their values, so
 #' that the confusion matrix is square. This avoids releveling the inputs
 #' manually. Observations with missing predicted or observed values are
-#' dropped.
+#' dropped. The levels of a factor `observed` keep their order. Other values are
+#' sorted, numbers as numbers.
+#'
+#' For binomial models, each case counts as often as its prior weight says. A
+#' proportion or `cbind(successes, failures)` response is expanded into the
+#' single successes and failures. These counts must be whole numbers.
 #'
 #' For binary outcomes, the returned data frame has one row for the positive
 #' class. For outcomes with more than two classes, it has one row per class.
@@ -87,26 +92,65 @@ performance_classification.default <- function(
 # helpers --------------------------------------
 
 .performance_classification_model <- function(model, positive, threshold, ci) {
-  observed <- insight::get_response(model, verbose = FALSE)
-  if (!insight::model_info(model, verbose = FALSE)$is_binomial || is.data.frame(observed)) {
+  if (!insight::model_info(model, verbose = FALSE)$is_binomial) {
     insight::format_error("`x` must be a model with a binary outcome.")
   }
-  if (is.factor(observed) || is.character(observed)) {
+  # the model frame has the response as modeled (e.g., `cbind()`) and the
+  # weights as given by the user
+  mf <- .safe(stats::model.frame(model))
+  observed <- if (!is.null(mf)) stats::model.response(mf)
+  if (is.null(observed)) {
+    observed <- insight::get_response(model, verbose = FALSE)
+  }
+  if (is.data.frame(observed)) {
+    insight::format_error("`x` must be a model with a binary outcome.")
+  }
+  prob <- stats::predict(model, type = "response")
+  # `na.action = na.exclude` pads predictions, but not the response
+  omitted <- attr(mf, "na.action")
+  if (inherits(omitted, "exclude")) {
+    prob <- prob[-omitted]
+  }
+  w <- if (!is.null(mf)) stats::model.weights(mf)
+  if (is.null(w)) {
+    w <- rep(1, length(prob))
+  }
+  if (is.matrix(observed)) {
+    lev <- c("0", "1")
+    successes <- observed[, 1] * w
+    failures <- observed[, 2] * w
+  } else if (is.factor(observed) || is.character(observed)) {
     lev <- levels(factor(observed))
+    successes <- (observed == lev[2]) * w
+    failures <- (observed == lev[1]) * w
   } else {
     lev <- c("0", "1")
-    observed <- as.integer(observed)
+    successes <- as.numeric(observed) * w
+    failures <- (1 - as.numeric(observed)) * w
   }
   if (length(lev) != 2) {
     insight::format_error("`x` must be a model with a binary outcome.")
   }
-  prob <- stats::predict(model, type = "response")
+  counts <- c(failures, successes)
+  if (any(abs(counts - round(counts)) > 1e-6)) {
+    insight::format_error(
+      "The numbers of successes and failures (response times weights) must be whole numbers."
+    )
+  }
+  counts <- round(counts)
   # the second level is the modeled event
   predicted <- ifelse(prob > threshold, lev[2], lev[1])
   if (is.null(positive)) {
     positive <- lev[2]
   }
-  .performance_classification(predicted, as.character(observed), positive, ci, lev)
+  # one case per success and failure
+  .performance_classification(
+    rep(rep(predicted, 2), counts),
+    rep(rep(lev, each = length(predicted)), counts),
+    positive,
+    ci,
+    lev
+  )
 }
 
 
@@ -115,14 +159,16 @@ performance_classification.default <- function(
     insight::format_error("`x` and `observed` must have the same length.")
   }
   ok <- !is.na(predicted) & !is.na(observed)
-  predicted <- as.character(predicted[ok])
-  observed <- as.character(observed[ok])
+  predicted <- predicted[ok]
+  observed <- observed[ok]
   if (length(observed) == 0) {
     insight::format_error("No complete observations.")
   }
   if (is.null(lev)) {
-    lev <- sort(unique(c(observed, predicted)))
+    lev <- .classification_levels(predicted, observed)
   }
+  predicted <- as.character(predicted)
+  observed <- as.character(observed)
   tab <- table(
     Prediction = factor(predicted, levels = lev),
     Reference = factor(observed, levels = lev)
@@ -193,6 +239,24 @@ performance_classification.default <- function(
   attr(out, "ci") <- ci
   class(out) <- c("performance_classification", "data.frame")
   out
+}
+
+
+# levels of a factor `observed` keep their order, other values are sorted
+# (numbers as numbers)
+.classification_levels <- function(predicted, observed) {
+  declared <- if (is.factor(observed)) levels(observed)
+  values <- if (is.numeric(observed) && is.numeric(predicted)) {
+    as.character(sort(unique(c(observed, predicted))))
+  } else {
+    sort(unique(c(as.character(observed), as.character(predicted))))
+  }
+  lev <- c(declared, setdiff(values, declared))
+  # unused factor levels are only kept for binary outcomes
+  if (length(lev) > 2) {
+    lev <- lev[lev %in% values]
+  }
+  lev
 }
 
 
