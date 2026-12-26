@@ -30,6 +30,16 @@
 #' standardized deviance residuals is shown (in line with changes in
 #' `plot.lm()` for R 4.3+).
 #'
+#' For `mmrm` models, normalized residuals are tested, which are uncorrelated and
+#' have unit variance. For `geeglm` models, no test is carried out, because
+#' generalized estimating equations make no assumption about the distribution of
+#' the residuals (_Liang and Zeger, 1986_).
+#'
+#' @references
+#' Liang, K.-Y., and Zeger, S. L. (1986). Longitudinal data analysis using
+#' generalized linear models. Biometrika, 73(1), 13-22.
+#' \doi{10.1093/biomet/73.1.13}
+#'
 #' @examplesIf insight::check_if_installed("see", minimum_version = "0.9.1", quietly = TRUE)
 #' m <<- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
 #' check_normality(m)
@@ -74,6 +84,38 @@ check_normality.default <- function(x, ...) {
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   p.val
+}
+
+# mmrm and geeglm ---------------
+
+#' @export
+check_normality.mmrm <- function(x, ...) {
+  .is_model_valid(x)
+
+  # use normalized residuals, which are uncorrelated and have unit variance
+  p.val <- .check_normality(.standardized_residuals(x), x)
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
+#' @export
+check_normality.geeglm <- function(x, ...) {
+  if (!insight::model_info(x)$is_linear) {
+    return(check_normality.glm(x, ...))
+  }
+
+  # The residuals are correlated within clusters, so the Shapiro-Wilk test, which
+  # requires independent observations, rejects normality too often
+  insight::format_alert(
+    "Generalized estimating equations make no assumption about the distribution of the residuals.",
+    "Thus, no test for normality is available for models of class `geeglm`."
+  )
+  NULL
 }
 
 # PCA / FA ---------------

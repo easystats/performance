@@ -156,6 +156,16 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* Improved support for `mmrm` models from package *mmrm* and `geeglm` models
+  from package *geepack* (#650). For `mmrm` models, `model_performance()` and
+  `performance_aicc()` report the corrected AIC, `check_normality()` and the
+  Q-Q, normality and homogeneity panels of `check_model()` use normalized
+  residuals, `check_convergence()` reads the optimizer exit code, and
+  `check_outliers()` defaults to `"zscore_robust"`. For `geeglm` models,
+  `check_model()` adds the homogeneity of variance panel, `check_outliers()`
+  defaults to `"zscore_robust"`, and `check_normality()` explains that these
+  models make no assumption about the distribution of the residuals.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
