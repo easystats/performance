@@ -333,12 +333,15 @@ for further details.
 
 ## Residuals for (Generalized) Linear Models
 
-Plots that check the homogeneity of variance use standardized Pearson's
-residuals for generalized linear models, and standardized residuals for
-linear models. The plots for the normality of residuals (with overlayed
-normal curve) and for the linearity assumption use the default residuals
-for `lm` and `glm` (which are deviance residuals for `glm`). The Q-Q
-plots use simulated quantile residuals (see
+Plots that check the homogeneity of variance use the square root of the
+absolute simulated quantile residuals, transformed to the normal scale,
+for non-Gaussian models when `residual_type = "simulated"`. They use
+standardized Pearson's residuals for generalized linear models when
+`residual_type = "normal"`, and standardized residuals for linear
+models. The plots for the normality of residuals (with overlayed normal
+curve) and for the linearity assumption use the default residuals for
+`lm` and `glm` (which are deviance residuals for `glm`). The Q-Q plots
+use simulated quantile residuals (see
 [`simulate_residuals()`](https://easystats.github.io/performance/reference/simulate_residuals.md))
 for non-Gaussian models and standardized residuals for linear models.
 

@@ -129,79 +129,86 @@ meta-reliability - depends on the number of groups).
 ``` r
 url <- "https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv"
 df <- read.csv(url)
+#> Warning: cannot open URL 'https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv': HTTP status was '503 Service Unavailable'
+#> Error in file(file, "rt"): cannot open the connection to 'https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv'
 
 m <- lme4::lmer(RT ~ (1 | Participant), data = df)
+#> Error in list2env(data): first argument must be a named list
 performance_reliability(m)
-#>         Group   Parameter Reliability
-#> 1 Participant (Intercept)   0.9781019
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#> Consider setting `ci_method = "satterthwaite"` for better coverage and
-#>   type-1 error control.
-#>   This message will only show once per session.
-#>         Group   Parameter    D_vour
-#> 1 Participant (Intercept) 0.9781019
+#> Error: Model must be a mixed model with random effects.
 
 m <- glmmTMB::glmmTMB(RT ~ (1 | Participant), data = df)
+#> Error in eval(offsub, data, enclos = environment(formula)): invalid 'envir' argument of type 'closure'
 performance_reliability(m)
-#>         Group   Parameter Reliability
-#> 1 Participant (Intercept)   0.9776726
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#>         Group   Parameter    D_vour
-#> 1 Participant (Intercept) 0.9603575
+#> Error: Model must be a mixed model with random effects.
 
 m <- lme4::lmer(RT ~ (1 | Participant) + (1 | Trial), data = df)
+#> Error in list2env(data): first argument must be a named list
 performance_reliability(m)
-#>         Group   Parameter Reliability
-#> 1       Trial (Intercept)   0.5294690
-#> 2 Participant (Intercept)   0.9782564
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#>         Group   Parameter    D_vour
-#> 1 Participant (Intercept) 0.9777044
-#> 2       Trial (Intercept) 0.5664226
+#> Error: Model must be a mixed model with random effects.
 
 m <- glmmTMB::glmmTMB(RT ~ (1 | Participant) + (1 | Trial), data = df)
+#> Error in eval(offsub, data, enclos = environment(formula)): invalid 'envir' argument of type 'closure'
 performance_reliability(m)
-#>         Group   Parameter Reliability
-#> 1 Participant (Intercept)   0.9778423
-#> 2       Trial (Intercept)   0.5290723
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#> Cannot extract confidence intervals for random variance parameters from
-#>   models with more than one grouping factor.
-#>         Group   Parameter    D_vour
-#> 1 Participant (Intercept) 0.9604671
-#> 2       Trial (Intercept) 0.5602238
+#> Error: Model must be a mixed model with random effects.
 
 # \donttest{
 m <- lme4::lmer(
   RT ~ Illusion_Difference + (Illusion_Difference | Participant) + (1 | Trial),
   data = df
 )
+#> Error in list2env(data): first argument must be a named list
 performance_reliability(m)
-#>         Group           Parameter Reliability
-#> 1       Trial         (Intercept)   0.5283133
-#> 3 Participant         (Intercept)   0.9857684
-#> 4 Participant Illusion_Difference   0.9803506
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#>         Group           Parameter    D_vour
-#> 1 Participant         (Intercept) 0.9673864
-#> 2 Participant Illusion_Difference 0.7655608
-#> 3       Trial         (Intercept) 0.5648555
+#> Error: Model must be a mixed model with random effects.
 
 m <- glmmTMB::glmmTMB(
   RT ~ Illusion_Difference + (Illusion_Difference | Participant) + (1 | Trial),
   data = df
 )
+#> Error in eval(offsub, data, enclos = environment(formula)): invalid 'envir' argument of type 'closure'
 performance_reliability(m)
-#>         Group           Parameter Reliability
-#> 1 Participant         (Intercept)   0.9854873
-#> 2 Participant Illusion_Difference   0.9798235
-#> 3       Trial         (Intercept)   0.5277450
+#> Warning: No random effects found in model.
+#> Warning: Objects of class `lm` are not supported.
+#> Error: Sorry, ‘model_parameters()’ failed with the following error (possible
+#>   class ‘lm’ not supported):
+#> 
+#>   'arg' should be one of “fixed”, “random”, “all”
 performance_dvour(m)
-#> Cannot extract confidence intervals for random variance parameters from
-#>   models with more than one grouping factor.
-#>         Group           Parameter    D_vour
-#> 1 Participant         (Intercept) 0.9500691
-#> 2 Participant Illusion_Difference 0.7484011
-#> 3       Trial         (Intercept) 0.5584429
+#> Error: Model must be a mixed model with random effects.
 # }
 ```

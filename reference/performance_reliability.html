@@ -33,7 +33,7 @@ help addressing this."><meta property="og:image" content="https://easystats.gith
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.47</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.48</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -197,80 +197,87 @@ error variance in hierarchical models.</p></li>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">url</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv"</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">url</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>cannot open URL 'https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv': HTTP status was '503 Service Unavailable'</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in file(file, "rt"):</span> cannot open the connection to 'https://raw.githubusercontent.com/easystats/circus/refs/heads/main/data/illusiongame.csv'</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">RT</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in list2env(data):</span> first argument must be a named list</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept)   0.9781019</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Consider setting `ci_method = "satterthwaite"` for better coverage and</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   type-1 error control.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   This message will only show once per session.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept) 0.9781019</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span><span class="va">RT</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in eval(offsub, data, enclos = environment(formula)):</span> invalid 'envir' argument of type 'closure'</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept)   0.9776726</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept) 0.9603575</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">RT</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Trial</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in list2env(data):</span> first argument must be a named list</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       Trial (Intercept)   0.5294690</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Participant (Intercept)   0.9782564</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept) 0.9777044</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       Trial (Intercept) 0.5664226</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span><span class="va">RT</span> <span class="op">~</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Trial</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">df</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in eval(offsub, data, enclos = environment(formula)):</span> invalid 'envir' argument of type 'closure'</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept)   0.9778423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       Trial (Intercept)   0.5290723</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Cannot extract confidence intervals for random variance parameters from</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   models with more than one grouping factor.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group   Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant (Intercept) 0.9604671</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       Trial (Intercept) 0.5602238</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">RT</span> <span class="op">~</span> <span class="va">Illusion_Difference</span> <span class="op">+</span> <span class="op">(</span><span class="va">Illusion_Difference</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Trial</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">df</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in list2env(data):</span> first argument must be a named list</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group           Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       Trial         (Intercept)   0.5283133</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Participant         (Intercept)   0.9857684</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 Participant Illusion_Difference   0.9803506</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group           Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant         (Intercept) 0.9673864</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Participant Illusion_Difference 0.7655608</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       Trial         (Intercept) 0.5648555</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">RT</span> <span class="op">~</span> <span class="va">Illusion_Difference</span> <span class="op">+</span> <span class="op">(</span><span class="va">Illusion_Difference</span> <span class="op">|</span> <span class="va">Participant</span><span class="op">)</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Trial</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  data <span class="op">=</span> <span class="va">df</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in eval(offsub, data, enclos = environment(formula)):</span> invalid 'envir' argument of type 'closure'</span>
 <span class="r-in"><span><span class="fu">performance_reliability</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group           Parameter Reliability</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant         (Intercept)   0.9854873</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Participant Illusion_Difference   0.9798235</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       Trial         (Intercept)   0.5277450</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>No random effects found in model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Objects of class `lm` are not supported.</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Sorry, ‘model_parameters()’ failed with the following error (possible</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   class ‘lm’ not supported):</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-err co"><span class="r-pr">#&gt;</span>   'arg' should be one of “fixed”, “random”, “all”</span>
 <span class="r-in"><span><span class="fu">performance_dvour</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Cannot extract confidence intervals for random variance parameters from</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   models with more than one grouping factor.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         Group           Parameter    D_vour</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 Participant         (Intercept) 0.9500691</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Participant Illusion_Difference 0.7484011</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3       Trial         (Intercept) 0.5584429</span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Model must be a mixed model with random effects.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

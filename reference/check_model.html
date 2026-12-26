@@ -15,7 +15,7 @@ get hints about possible problems."><meta property="og:image" content="https://e
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.47</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.48</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -385,9 +385,12 @@ inside the error bounds. See <code><a href="binned_residuals.html">binned_residu
     <h2 id="residuals-for-generalized-linear-models">Residuals for (Generalized) Linear Models<a class="anchor" aria-label="anchor" href="#residuals-for-generalized-linear-models"></a></h2>
 
 
-<p>Plots that check the homogeneity of variance use standardized Pearson's
-residuals for generalized linear models, and standardized residuals for
-linear models. The plots for the normality of residuals (with overlayed
+<p>Plots that check the homogeneity of variance use the square root of the
+absolute simulated quantile residuals, transformed to the normal scale, for
+non-Gaussian models when <code>residual_type = "simulated"</code>. They use
+standardized Pearson's residuals for generalized linear models when
+<code>residual_type = "normal"</code>, and standardized residuals for linear models.
+The plots for the normality of residuals (with overlayed
 normal curve) and for the linearity assumption use the default residuals
 for <code>lm</code> and <code>glm</code> (which are deviance residuals for <code>glm</code>). The Q-Q plots
 use simulated quantile residuals (see <code><a href="simulate_residuals.html">simulate_residuals()</a></code>) for
