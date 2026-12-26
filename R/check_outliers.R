@@ -2050,6 +2050,17 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 
 # utilities --------------------
 
+# row-wise maximum of a data frame, ignoring NA; NA if a row is all NA
+.row_max <- function(x) {
+  x <- as.data.frame(x)
+  if (!ncol(x)) {
+    return(rep(NA_real_, nrow(x)))
+  }
+  out <- as.numeric(do.call(pmax, c(unname(as.list(x)), na.rm = TRUE)))
+  out[is.nan(out)] <- NA_real_
+  out
+}
+
 .check_outliers_zscore <- function(
   x,
   threshold = stats::qnorm(p = 1 - 0.001 / 2),
@@ -2084,9 +2095,12 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     out <- cbind(out, ID.names)
   }
 
-  out$Distance_Zscore <- apply(d, 1, function(x) {
-    ifelse(all(is.na(x)), NA, max(x, na.rm = TRUE))
-  })
+  max_distance <- .row_max(d)
+  # Keep the logical NA vector used when no row has a defined distance.
+  if (length(max_distance) > 0L && all(is.na(max_distance))) {
+    max_distance <- as.logical(max_distance)
+  }
+  out$Distance_Zscore <- max_distance
 
   # Filter
   out$Outlier_Zscore <- as.numeric(out$Distance_Zscore > threshold)
@@ -2144,21 +2158,8 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 
   # out$Distance_IQR <- Distance_IQR
 
-  out$Distance_IQR <- vapply(
-    as.data.frame(t(Distance_IQR)),
-    function(x) {
-      ifelse(all(is.na(x)), NA_real_, max(x, na.rm = TRUE))
-    },
-    numeric(1)
-  )
-
-  out$Outlier_IQR <- vapply(
-    as.data.frame(t(d)),
-    function(x) {
-      ifelse(all(is.na(x)), NA_real_, max(x, na.rm = TRUE))
-    },
-    numeric(1)
-  )
+  out$Distance_IQR <- .row_max(Distance_IQR)
+  out$Outlier_IQR <- .row_max(d)
 
   list(
     data_iqr = out,
@@ -2197,11 +2198,7 @@ check_outliers.DHARMa <- check_outliers.performance_simres
   names(out) <- paste0("Distance_", method)
 
   # Filter
-  out[paste0("Outlier_", method)] <- vapply(
-    as.data.frame(t(d)),
-    function(x) ifelse(all(is.na(x)), NA_real_, max(x, na.rm = TRUE)),
-    numeric(1)
-  )
+  out[paste0("Outlier_", method)] <- .row_max(d)
 
   out <- cbind(out.0, out)
 
