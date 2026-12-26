@@ -185,6 +185,9 @@
   It gives the same value for models with and without an intercept term in
   the formula (#491).
 
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Bug fixes
 
 * `binned_residuals()` now handles missing values when selecting bin indices.
