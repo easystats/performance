@@ -88,19 +88,22 @@ format.test_likelihoodratio <- function(
   ...
 ) {
   # Footer
+  footer <- NULL
   if ("LogLik" %in% names(x)) {
     best <- which.max(x$LogLik)
-    footer <- c(
+    footer <- list(c(
       sprintf("\nModel '%s' seems to have the best model fit.\n", x$Model[best]),
       "yellow"
-    )
-  } else if (isTRUE(attributes(x)$ml_at_reml_estimates)) {
+    ))
+  }
+  if (isTRUE(attributes(x)$ml_at_reml_estimates)) {
     footer <- c(
-      "\nThe ML log-likelihood was computed at the REML estimates. The models were not refitted by ML.\n",
-      "blue"
+      footer,
+      list(c(
+        "\nThe ML log-likelihood was computed at the REML estimates. The models were not refitted by ML.\n",
+        "blue"
+      ))
     )
-  } else {
-    footer <- NULL
   }
 
   # value formatting

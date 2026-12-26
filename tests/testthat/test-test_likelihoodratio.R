@@ -127,6 +127,27 @@ test_that("test_likelihoodratio - glmmTMB and lme fitted by REML", {
   expect_no_match(capture.output(print(out)), "REML estimates")
 })
 
+test_that("test_likelihoodratio - footer keeps the note on REML estimates", {
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("nlme")
+  data(Orthodont, package = "nlme")
+  d <- as.data.frame(Orthodont)
+  g1 <- glmmTMB::glmmTMB(distance ~ age + (1 | Subject), data = d, REML = TRUE)
+  g2 <- glmmTMB::glmmTMB(distance ~ age * Sex + (1 | Subject), data = d, REML = TRUE)
+  out <- test_likelihoodratio(g1, g2)
+
+  # only the note
+  printed <- capture.output(print(out))
+  expect_match(printed, "computed at the REML estimates", fixed = TRUE, all = FALSE)
+  expect_no_match(printed, "best model fit", fixed = TRUE)
+
+  # both lines
+  out$LogLik <- c(-2, -1)
+  printed <- capture.output(print(out))
+  expect_match(printed, "seems to have the best model fit", fixed = TRUE, all = FALSE)
+  expect_match(printed, "computed at the REML estimates", fixed = TRUE, all = FALSE)
+})
+
 m1 <- glm(am ~ mpg, data = mtcars, family = binomial())
 m2 <- glm(am ~ mpg + hp, data = mtcars, family = binomial())
 m3 <- glm(am ~ mpg + hp + vs, data = mtcars, family = binomial())
