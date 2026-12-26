@@ -156,6 +156,9 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* `model_performance()` supports regression models from package *randomForest*
+  and reports out-of-bag R2, RMSE, MSE and MAE (#403).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
