@@ -41,8 +41,13 @@ test_wald.ListNestedRegressions <- function(
   verbose = TRUE,
   ...
 ) {
-  # for binomial models, only chisq-test
-  if (all(attributes(objects)$is_binomial)) {
+  # for binomial models, only chisq-test (except quasi-binomial)
+  is_quasibinomial <- any(vapply(
+    objects,
+    function(x) identical(insight::model_info(x)$family, "quasibinomial"),
+    logical(1)
+  ))
+  if (all(attributes(objects)$is_binomial) && !is_quasibinomial) {
     if (verbose) {
       insight::format_alert(
         "Using Wald's F-Test is inappropriate for models with `binomial` family.",
@@ -103,7 +108,13 @@ test_wald.ListLavaan <- function(objects, verbose = TRUE, ...) {
 
   # Find reference-model related stuff
   refmodel <- order(dfs)[1]
-  my_scale <- dev[refmodel] / dfs[refmodel]
+  ref_obj <- objects[[refmodel]]
+  my_scale <- if (inherits(ref_obj, "glm")) {
+    summary(ref_obj)$dispersion
+  }
+  if (is.null(my_scale)) {
+    my_scale <- dev[refmodel] / dfs[refmodel]
+  }
 
   # test = "F"
   if (test == "F") {
