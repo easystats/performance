@@ -141,11 +141,6 @@ check_singularity.merMod <- function(x, tolerance = 1e-5, check = "model", ...) 
   result <- list()
   vv <- lme4::VarCorr(x)
 
-  re_names <- vapply(
-    reformulas::findbars(stats::formula(x)),
-    insight::safe_deparse,
-    FUN.VALUE = character(1)
-  )
   result <- vapply(
     vv,
     function(x) det(x) < tolerance,

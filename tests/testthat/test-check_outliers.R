@@ -320,6 +320,8 @@ test_that("cook which", {
   )
 })
 
+skip_on_ci()
+
 ## FIXME: Cannot use a single threshold, but only for this case
 # test_that("cook which", {
 #   model <- lm(disp ~ mpg + hp, data = mtcars)

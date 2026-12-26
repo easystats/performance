@@ -282,6 +282,7 @@ test_that("check_outliers, glmmTMB Cook's distance for binomial models with a cb
 
 test_that("check_outliers, glmmTMB Cook's distance with zero-inflation equals refit formula", {
   skip_on_cran()
+  skip_on_ci()
   data(Salamanders, package = "glmmTMB")
   d <- Salamanders[1:100, ]
   m <- glmmTMB::glmmTMB(

@@ -745,7 +745,7 @@
   }
 
   # data for zero-inflated negative binomial models
-  if (faminfo$is_negbin && faminfo$is_zero_inflated && !faminfo$is_dispersion) {
+  if (faminfo$is_negbin && faminfo$is_zero_inflated) {
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
@@ -755,16 +755,19 @@
     d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
   }
 
+  ## FIXME: this code is identical to the one above
+  # faminfo$is_dispersion and !faminfo$is_dispersion now use the code above
+
   # data for zero-inflated negative binomial models with dispersion
-  if (faminfo$is_negbin && faminfo$is_zero_inflated && faminfo$is_dispersion) {
-    d <- data.frame(
-      Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
-    )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
-    d$Res2 <- d$Residuals^2
-    d$V <- .expected_variance(model, faminfo, d)
-    d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
-  }
+  # if (faminfo$is_negbin && faminfo$is_zero_inflated && faminfo$is_dispersion) {
+  #   d <- data.frame(
+  #     Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
+  #   )
+  #   d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+  #   d$Res2 <- d$Residuals^2
+  #   d$V <- .expected_variance(model, faminfo, d)
+  #   d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
+  # }
 
   # fallback for remaining models
   if (is.null(d)) {

@@ -177,7 +177,7 @@ binned_residuals <- function(
   model.binned <- as.numeric(cut(pred, breaks))
 
   d <- suppressWarnings(lapply(1:n_bins, function(.x) {
-    items <- (seq_along(pred))[model.binned == .x]
+    items <- (seq_along(pred))[which(model.binned == .x)]
     model.range <- range(pred[items], na.rm = TRUE)
     xbar <- mean(pred[items], na.rm = TRUE)
     ybar <- mean(y[items], na.rm = TRUE)

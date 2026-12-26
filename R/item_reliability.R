@@ -100,7 +100,7 @@ item_reliability <- function(x, standardize = FALSE, digits = 3, verbose = TRUE)
     attr(out, "item_intercorrelation") <- item_intercor(x)
     attr(out, "cronbachs_alpha") <- cronbachs_alpha(x)
     class(out) <- c("item_reliability", "data.frame")
-  } else {
+  } else if (verbose) {
     insight::format_warning(
       "Data frame needs at least three columns for reliability-test."
     )

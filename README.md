@@ -56,13 +56,13 @@ To cite performance in publications use:
 ``` r
 citation("performance")
 #> To cite package 'performance' in publications use:
-#>
+#> 
 #>   Lüdecke et al., (2021). performance: An R Package for Assessment, Comparison and
 #>   Testing of Statistical Models. Journal of Open Source Software, 6(60), 3139.
 #>   https://doi.org/10.21105/joss.03139
-#>
+#> 
 #> A BibTeX entry for LaTeX users is
-#>
+#> 
 #>   @Article{,
 #>     title = {{performance}: An {R} Package for Assessment, Comparison and Testing of Statistical Models},
 #>     author = {Daniel Lüdecke and Mattan S. Ben-Shachar and Indrajeet Patil and Philip Waggoner and Dominique Makowski},
@@ -78,7 +78,6 @@ citation("performance")
 ## Documentation
 
 [![Documentation](https://img.shields.io/badge/documentation-performance-orange.svg?colorB=E91E63)](https://easystats.github.io/performance/)
-[![Blog](https://img.shields.io/badge/blog-easystats-orange.svg?colorB=FF9800)](https://easystats.github.io/blog/posts/)
 [![Features](https://img.shields.io/badge/features-performance-orange.svg?colorB=2196F3)](https://easystats.github.io/performance/reference/index.html)
 
 There is a nice introduction into the package on
@@ -86,7 +85,7 @@ There is a nice introduction into the package on
 
 ## The *performance* workflow
 
-<img src="man/figures/figure_workflow.png" alt="" width="75%" />
+<img src="man/figures/figure_workflow.png" alt="Workflow diagram titled Using the performance R package. Two models each pass through check_model() and model_performance(). Their results feed compare_performance(), a table of AIC, BIC and R2, and then test_performance()." width="75%" />
 
 ### Assessing model quality
 
@@ -146,18 +145,10 @@ model <- stan_glmer(
 )
 
 r2(model)
-#> # Bayesian R2 with Compatibility Interval
-#>
-#>   Conditional R2: 0.954 (95% CI [0.951, 0.957])
-#>      Marginal R2: 0.414 (95% CI [0.204, 0.644])
 
 library(lme4)
 model <- lmer(Reaction ~ Days + (1 + Days | Subject), data = sleepstudy)
 r2(model)
-#> # R2 for Mixed Models
-#>
-#>   Conditional R2: 0.799
-#>      Marginal R2: 0.279
 ```
 
 #### Intraclass Correlation Coefficient (ICC)
@@ -174,7 +165,7 @@ library(lme4)
 model <- lmer(Reaction ~ Days + (1 + Days | Subject), data = sleepstudy)
 icc(model)
 #> # Intraclass Correlation Coefficient
-#>
+#> 
 #>     Adjusted ICC: 0.722
 #>   Unadjusted ICC: 0.521
 ```
@@ -190,7 +181,7 @@ model <- brm(mpg ~ wt + (1 | cyl) + (1 + wt | gear), data = mtcars)
 ``` r
 icc(model)
 #> # Intraclass Correlation Coefficient
-#>
+#> 
 #>     Adjusted ICC: 0.930
 #>   Unadjusted ICC: 0.771
 ```
@@ -211,7 +202,7 @@ data(Salamanders)
 model <- glm(count ~ spp + mined, family = poisson, data = Salamanders)
 check_overdispersion(model)
 #> # Overdispersion test
-#>
+#> 
 #>        dispersion ratio =    2.946
 #>   Pearson's Chi-Squared = 1873.710
 #>                 p-value =  < 0.001
@@ -236,7 +227,7 @@ fitted model.
 model <- glm(count ~ spp + mined, family = poisson, data = Salamanders)
 check_zeroinflation(model)
 #> # Check for zero-inflation
-#>
+#> 
 #>    Observed zeros: 387
 #>   Predicted zeros: 298
 #>             Ratio: 0.77
@@ -310,7 +301,7 @@ model <- lm(mpg ~ wt + am + gear + vs * cyl, data = mtcars)
 check_model(model)
 ```
 
-<img src="man/figures/unnamed-chunk-14-1.png" alt="" width="80%" />
+<img src="man/figures/unnamed-chunk-14-1.png" alt="Grid of six diagnostic panels from check_model() for a linear model: posterior predictive check, linearity, homogeneity of variance, influential observations, collinearity and normality of residuals." width="80%" />
 
 ### Model performance summaries
 
@@ -324,7 +315,7 @@ be r-squared, AIC, BIC, RMSE, ICC or LOOIC.
 m1 <- lm(mpg ~ wt + cyl, data = mtcars)
 model_performance(m1)
 #> # Indices of model performance
-#>
+#> 
 #> AIC   |  AICc |   BIC |    R2 | R2 (adj.) |  RMSE | Sigma
 #> ---------------------------------------------------------
 #> 156.0 | 157.5 | 161.9 | 0.830 |     0.819 | 2.444 | 2.568
@@ -336,7 +327,7 @@ model_performance(m1)
 m2 <- glm(vs ~ wt + mpg, data = mtcars, family = "binomial")
 model_performance(m2)
 #> # Indices of model performance
-#>
+#> 
 #> AIC  | AICc |  BIC | Tjur's R2 |  RMSE | Sigma | Log_loss | Score_log | Score_spherical |   PCP
 #> -----------------------------------------------------------------------------------------------
 #> 31.3 | 32.2 | 35.7 |     0.478 | 0.359 |     1 |    0.395 |   -14.903 |           0.095 | 0.743
@@ -349,7 +340,7 @@ library(lme4)
 m3 <- lmer(Reaction ~ Days + (1 + Days | Subject), data = sleepstudy)
 model_performance(m3)
 #> # Indices of model performance
-#>
+#> 
 #> AIC    |   AICc |    BIC | R2 (cond.) | R2 (marg.) |   ICC |   RMSE |  Sigma
 #> ----------------------------------------------------------------------------
 #> 1755.6 | 1756.1 | 1774.8 |      0.799 |      0.279 | 0.722 | 23.438 | 25.592
@@ -369,27 +360,27 @@ m4 <- glm(counts ~ outcome + treatment, family = poisson())
 
 compare_performance(m1, m2, m3, m4, verbose = FALSE)
 #> # Comparison of Model Performance Indices
-#>
+#> 
 #> Name |   Model |  AIC (weights) | AICc (weights) |  BIC (weights) |   RMSE |  Sigma | Score_log
 #> -----------------------------------------------------------------------------------------------
-#> m1   |      lm |  156.0 (<.001) |  157.5 (<.001) |  161.9 (<.001) |  2.444 |  2.568 |
+#> m1   |      lm |  156.0 (<.001) |  157.5 (<.001) |  161.9 (<.001) |  2.444 |  2.568 |          
 #> m2   |     glm |   31.3 (>.999) |   32.2 (>.999) |   35.7 (>.999) |  0.359 |  1.000 |   -14.903
-#> m3   | lmerMod | 1764.0 (<.001) | 1764.5 (<.001) | 1783.1 (<.001) | 23.438 | 25.592 |
+#> m3   | lmerMod | 1764.0 (<.001) | 1764.5 (<.001) | 1783.1 (<.001) | 23.438 | 25.592 |          
 #> m4   |     glm |   56.8 (<.001) |   76.8 (<.001) |   57.7 (<.001) |  3.043 |  1.000 |    -2.598
-#>
+#> 
 #> Name | Score_spherical |    R2 | R2 (adj.) | Tjur's R2 | Log_loss |   PCP | R2 (cond.) | R2 (marg.)
 #> ---------------------------------------------------------------------------------------------------
-#> m1   |                 | 0.830 |     0.819 |           |          |       |            |
-#> m2   |           0.095 |       |           |     0.478 |    0.395 | 0.743 |            |
+#> m1   |                 | 0.830 |     0.819 |           |          |       |            |           
+#> m2   |           0.095 |       |           |     0.478 |    0.395 | 0.743 |            |           
 #> m3   |                 |       |           |           |          |       |      0.799 |      0.279
-#> m4   |           0.324 |       |           |           |          |       |            |
-#>
+#> m4   |           0.324 |       |           |           |          |       |            |           
+#> 
 #> Name |   ICC | Nagelkerke's R2
 #> ------------------------------
-#> m1   |       |
-#> m2   |       |
-#> m3   | 0.722 |
-#> m4   |       |           0.657
+#> m1   |       |                
+#> m2   |       |                
+#> m3   | 0.722 |                
+#> m4   |       |           0.456
 ```
 
 #### General index of model performance
@@ -401,13 +392,13 @@ of model performance and sort the models from the best one to the worse.
 ``` r
 compare_performance(m1, m2, m3, m4, rank = TRUE, verbose = FALSE)
 #> # Comparison of Model Performance Indices
-#>
+#> 
 #> Name |   Model |   RMSE |  Sigma | AIC weights | AICc weights | BIC weights | Performance-Score
 #> -----------------------------------------------------------------------------------------------
-#> m2   |     glm |  0.359 |  1.000 |       1.000 |        1.000 |       1.000 |           100.00%
-#> m4   |     glm |  3.043 |  1.000 |    2.96e-06 |     2.06e-10 |    1.63e-05 |            37.67%
-#> m1   |      lm |  2.444 |  2.568 |    8.30e-28 |     6.07e-28 |    3.99e-28 |            36.92%
-#> m3   | lmerMod | 23.438 | 25.592 |    0.00e+00 |     0.00e+00 |    0.00e+00 |             0.00%
+#> m2   |     glm |  0.359 |  1.000 |       >.999 |        >.999 |       >.999 |           100.00%
+#> m4   |     glm |  3.043 |  1.000 |       <.001 |        <.001 |       <.001 |            37.67%
+#> m1   |      lm |  2.444 |  2.568 |       <.001 |        <.001 |       <.001 |            36.92%
+#> m3   | lmerMod | 23.438 | 25.592 |       <.001 |        <.001 |       <.001 |             0.00%
 ```
 
 #### Visualisation of indices of models’ performance
@@ -419,7 +410,7 @@ installed).
 plot(compare_performance(m1, m2, m4, rank = TRUE, verbose = FALSE))
 ```
 
-<img src="man/figures/unnamed-chunk-20-1.png" alt="" width="100%" />
+<img src="man/figures/unnamed-chunk-20-1.png" alt="Radar plot comparing three models on the indices from compare_performance(), with one colored polygon per model and the rescaled indices on the axes." width="100%" />
 
 ### Testing models
 
@@ -439,7 +430,7 @@ lm4 <- lm(Sepal.Length ~ Species * Sepal.Width + Petal.Length + Petal.Width, dat
 test_performance(lm1, lm2, lm3, lm4)
 #> Name | Model |     BF | Omega2 | p (Omega2) |    LR | p (LR)
 #> ------------------------------------------------------------
-#> lm1  |    lm |        |        |            |       |
+#> lm1  |    lm |        |        |            |       |       
 #> lm2  |    lm | > 1000 |   0.69 |     < .001 | -6.25 | < .001
 #> lm3  |    lm | > 1000 |   0.36 |     < .001 | -3.44 | < .001
 #> lm4  |    lm | > 1000 |   0.73 |     < .001 | -7.77 | < .001
@@ -447,12 +438,12 @@ test_performance(lm1, lm2, lm3, lm4)
 
 test_bf(lm1, lm2, lm3, lm4)
 #> Bayes Factors for Model Comparison
-#>
+#> 
 #>     Model                                                    BF
 #> [2] Species + Petal.Length                             3.45e+26
 #> [3] Species * Sepal.Width                              4.69e+07
 #> [4] Species * Sepal.Width + Petal.Length + Petal.Width 7.58e+29
-#>
+#> 
 #> * Against Denominator: [1] Species
 #> *   Bayes Factor Type: BIC approximation
 ```

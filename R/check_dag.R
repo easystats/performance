@@ -442,7 +442,7 @@ check_dag <- function(
 #' @export
 as.dag <- function(x, ...) {
   if (!inherits(x, "check_dag")) {
-    insight::format_error("Input is not of class `check_dag.")
+    insight::format_error("Input is not of class `check_dag`.")
   }
   cat(as.character(x))
 }
