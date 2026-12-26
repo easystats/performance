@@ -248,6 +248,11 @@
   : R2 (Omega-squared) from Xu
 - [`r2_zeroinflated()`](https://easystats.github.io/performance/reference/r2_zeroinflated.md)
   : R2 for models with zero-inflation
+- [`sqrt(`*`<performance_model>`*`)`](https://easystats.github.io/performance/reference/sqrt.r2.md)
+  [`sqrt(`*`<r2_generic>`*`)`](https://easystats.github.io/performance/reference/sqrt.r2.md)
+  [`sqrt(`*`<r2_pseudo>`*`)`](https://easystats.github.io/performance/reference/sqrt.r2.md)
+  [`sqrt(`*`<r2_nakagawa>`*`)`](https://easystats.github.io/performance/reference/sqrt.r2.md)
+  : Multiple correlation R from R2 values
 
 ## Table Formatting
 
