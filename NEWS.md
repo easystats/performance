@@ -156,6 +156,15 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* `check_normality()` supports `stanreg` and `brmsfit` models (#354). For
+  `stanreg`, the residuals are based on the posterior medians of the
+  coefficients, and for `brmsfit`, on the posterior mean of the expected
+  response. Before, `check_normality()` failed for `brmsfit` objects.
+
+* `check_model()` no longer refits Bayesian models with `prior_PD = TRUE` and no
+  longer requires prior samples for `brmsfit` objects. The refit result was not
+  used by any plot (#354).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
