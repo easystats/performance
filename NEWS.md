@@ -156,6 +156,10 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* `check_collinearity()` has a `check_collinearity.glmgee()` method with a
+  `vcov` argument. The default (`"robust"`) keeps the previous results.
+  `vcov = "model"` gives VIFs that match those of an equivalent `glm` (#901).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
