@@ -54,6 +54,13 @@
 * `check_predictions()` and `check_model()` work for *sdmTMB* models, and
   `check_overdispersion()` supports them using simulated residuals (#800).
 
+* `simulate_residuals()`, `check_residuals()`, and `check_model()` support `gamlss`
+  models. Responses are simulated from the fitted distribution of the family
+  (#513).
+
+* `check_outliers()` supports `gamlss` models. It applies z-scores to the
+  quantile residuals, because Cook's distance is not available (#513).
+
 * `compare_performance()` orders columns with
   `insight::standardize_column_order()`. This needs a version of *insight* that
   has the method for `compare_performance` objects (#502).
