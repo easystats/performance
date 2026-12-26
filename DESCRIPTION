@@ -168,6 +168,7 @@ Suggests:
     sandwich,
     sdmTMB,
     see (>= 0.13.0),
+    semfindr,
     survey,
     survival,
     testthat (>= 3.2.1),

@@ -156,6 +156,10 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* `check_outliers()` supports Cook's distance for structural equation models from
+  package *lavaan*. It computes the generalized Cook's distance with
+  the *semfindr* package by refitting the model once per row (#675).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
