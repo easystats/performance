@@ -44,6 +44,10 @@
 * `r2()` for non-mixed *glmmTMB* models with a dispersion model warns that the
   effects of the dispersion model are ignored (#435).
 
+* `test_performance()` and the related test functions report one model class per
+  GAMM from `gamm4::gamm4()` and `mgcv::gamm()`. Previously, the table contained
+  one column per model component and mislabeled the models (#201).
+
 * `check_model()` supports `lavaan` models. It reports Mardia's tests of
   multivariate normality, multivariate outliers (Mahalanobis distance), and
   standardized residual covariances (#128).
