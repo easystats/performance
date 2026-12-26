@@ -46,7 +46,7 @@ performance_rmse <- function(
       if (!is.null(ci) && !is.na(ci)) {
         # analytical CI?
         if (identical(ci_method, "analytical")) {
-          out <- .analytical_rmse_ci(out, model, ci)
+          out <- .analytical_rmse_ci(out, model, ci, verbose = verbose)
         } else {
           # bootstrapped CI
           result <- .bootstrap_rmse(model, iterations, normalized, ci_method, ...)
@@ -119,10 +119,22 @@ print.performance_rmse <- function(x, ...) {
 
 # analytical CIs --------------------------------------------------------------
 
-.analytical_rmse_ci <- function(out, model, ci, ...) {
-  s <- insight::get_sigma(model, ci = ci, verbose = FALSE)
-  n <- insight::n_obs(model)
-  conf_ints <- c(attr(s, "CI_low"), attr(s, "CI_high")) * ((n - 1) / n)
+.analytical_rmse_ci <- function(out, model, ci, verbose = TRUE, ...) {
+  info <- insight::model_info(model, response = 1, verbose = FALSE)
+  if (isTRUE(info$is_linear) && !isTRUE(info$is_mixed)) {
+    # The residual sum of squares, divided by the residual variance, has a
+    # chi-squared distribution with the residual degrees of freedom
+    dof <- insight::get_df(model, type = "residual", verbose = FALSE)
+    conf_ints <- out * sqrt(dof / stats::qchisq(c(1 + ci, 1 - ci) / 2, dof))
+  } else {
+    if (verbose) {
+      insight::format_alert(
+        "Analytical confidence intervals for RMSE are only available for linear models without random effects.",
+        "Please use bootstrapped confidence intervals, e.g. `ci_method = \"boot\"`."
+      )
+    }
+    conf_ints <- c(NA_real_, NA_real_)
+  }
   out <- data.frame(
     RMSE = out,
     CI = ci,
