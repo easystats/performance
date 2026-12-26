@@ -86,6 +86,9 @@
   check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
   fitted with `log_lik = TRUE` (#412).
 
+* New function `check_smooth()` checks the basis dimension of the smooth terms
+  of `mgcv::gam()` models with `mgcv::k.check()` (#405).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_model()` for *brms* models that cannot be converted to frequentist
