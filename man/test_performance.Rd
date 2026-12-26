@@ -123,10 +123,13 @@ may be different (in particular for linear mixed models from \strong{lme4}, whic
 sets \code{REML = TRUE}). This default in \code{test_likelihoodratio()} intentional,
 because comparing information criteria based on REML fits requires the same
 fixed effects for all models, which is often not the case. Thus, while
-\code{anova.merMod()} automatically refits all models to REML when performing a
+\code{anova.merMod()} automatically refits all models with ML when performing a
 LRT, \code{test_likelihoodratio()} checks if a comparison based on REML fits is
 indeed valid, and if so, uses REML as default (else, ML is the default).
 Set the \code{estimator} argument explicitely to override the default behaviour.
+If models were fitted by REML and \code{estimator = "ML"}, the ML log-likelihood is
+computed at the REML estimates. The models are not refitted, so the test
+statistic can slightly differ from the one of \code{anova()}.
 }
 
 \subsection{Tests Description}{
