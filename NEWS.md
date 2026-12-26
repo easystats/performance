@@ -86,6 +86,9 @@
   check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
   fitted with `log_lik = TRUE` (#412).
 
+* `check_zeroinflation()` gets a `weighted` argument that weights observed and
+  predicted zero counts by the prior weights of the model (#475).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `check_model()` for *brms* models that cannot be converted to frequentist
