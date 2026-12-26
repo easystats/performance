@@ -1,5 +1,41 @@
 # performance (devel)
 
+## New functions
+
+* New function `r2_prediction()` calculates R2 from predicted and observed values.
+  It gives the same value for models with and without an intercept term in
+  the formula (#491).
+
+* New function `test_clusters()` uses the `matchednull` package to compare a
+  selected cluster count with the counts obtained from matched-null data that
+  keep the observed margins and approximately the observed correlations. It
+  reports one of three outcomes (no detected excess, departure from the
+  reference model, below the reference range) and validates the return values of
+  the clustering function.
+
+* New function `test_random()` tests each random effects term of `lmerMod`,
+  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
+  without the term, and reports p-values that account for the boundary of the
+  parameter space (#88).
+
+* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
+  model is below tolerance thresholds (equivalence test) (#614).
+
+* New function `r2_multilevel()`, which returns the proportional reduction in
+  variance at level 1 and level 2 of linear mixed models with one grouping
+  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
+  (#334).
+
+* New function `test_r2()`, which compares the R2 of nested linear models in
+  sequential order. It returns the change in R2, a bootstrap confidence interval
+  of the change, and the F-test (#28).
+
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Changes
 
 * The documentation of `r2()` explains when R2 values are comparable and
@@ -21,9 +57,6 @@
 * `compare_performance()` orders columns with
   `insight::standardize_column_order()`. This needs a version of *insight* that
   has the method for `compare_performance` objects (#502).
-
-* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
-  model is below tolerance thresholds (equivalence test) (#614).
 
 * The QQ data of `check_model()` have an `Index` column with the position of the
   observation of each residual in the model data, and the row names are the
@@ -54,15 +87,6 @@
   fitted with `log_lik = TRUE` (#412).
 
 * The package license changed from GPL-3 to MIT (#368).
-
-* New function `r2_multilevel()`, which returns the proportional reduction in
-  variance at level 1 and level 2 of linear mixed models with one grouping
-  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
-  (#334).
-
-* New function `test_r2()`, which compares the R2 of nested linear models in
-  sequential order. It returns the change in R2, a bootstrap confidence interval
-  of the change, and the F-test (#28).
 
 * `check_model()` for *brms* models that cannot be converted to frequentist
   models now also returns the outlier check, which uses Pareto k values from
@@ -113,11 +137,6 @@
   value is returned as `R2`, so that functions that use the `R2` column find it,
   and the printed output labels it R1.
 
-* New function `test_random()` tests each random effects term of `lmerMod`,
-  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
-  without the term, and reports p-values that account for the boundary of the
-  parameter space (#88).
-
 * `r2()` and `model_performance()` for `svyglm` models no longer report an
   adjusted R2, because the design degrees of freedom gave invalid values (e.g.,
   -3.3), and no adjusted R2 is defined for design-based fits. AICc and BIC are
@@ -127,9 +146,6 @@
 
 * `model_performance()` accepts a named list of functions in `metrics`. Each
   function is called with the model and adds columns to the result (#254).
-
-* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
-  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
 
 * `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
   its confidence interval for nested models, computed from the F-statistic with
@@ -149,13 +165,6 @@
 
 * `performance_accuracy()` can report held-out R2 for linear models with
   `metric = "r2"` (#364).
-
-* New function `test_clusters()` uses the `matchednull` package to compare a
-  selected cluster count with the counts obtained from matched-null data that
-  keep the observed margins and approximately the observed correlations. It
-  reports one of three outcomes (no detected excess, departure from the
-  reference model, below the reference range) and validates the return values of
-  the clustering function.
 
 * The `ci` argument in `binned_residuals()` is now recognized for `ci_method =
   "exact"`.
@@ -178,15 +187,6 @@
 
 * `performance_hosmer()` returns the observed and expected counts per group as
   attributes `observed` and `expected` (#578).
-
-## New functions
-
-* New function `r2_prediction()` calculates R2 from predicted and observed values.
-  It gives the same value for models with and without an intercept term in
-  the formula (#491).
-
-* New `sqrt()` methods for the output of `r2()` and `model_performance()`
-  transform R2 values into multiple correlations R (#371).
 
 ## Bug fixes
 
