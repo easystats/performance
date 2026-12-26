@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.45
+Version: 0.20.0.46
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
