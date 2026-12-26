@@ -137,20 +137,16 @@ for available arguments to change the plot appearance.</p></div>
 <span class="r-in"><span><span class="co"># on the prior distributions - the resulting pattern aligns with</span></span></span>
 <span class="r-in"><span><span class="co"># our real-world assumptions</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">insight</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/insight/reference/download_model.html" class="external-link">download_model</a></span><span class="op">(</span><span class="st">"stan_prior_checks_1"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Could not download model. Request failed with following error:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   HTTP 503 Service Unavailable.</span>
 <span class="r-in"><span><span class="fu">check_priors</span><span class="op">(</span><span class="va">model</span>, <span class="st">"mmse"</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Prior predictive checks are not implemented for this model.</span>
+<span class="r-plt img"><img src="check_priors-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># model with default (weakly informative) priors, which is poorly</span></span></span>
 <span class="r-in"><span><span class="co"># calibrated. It pushes probability mass almost exclusively to the</span></span></span>
 <span class="r-in"><span><span class="co"># extremes of 0 and 1, leaving the plausible middle range largely</span></span></span>
 <span class="r-in"><span><span class="co"># unsupported</span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu">insight</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/insight/reference/download_model.html" class="external-link">download_model</a></span><span class="op">(</span><span class="st">"stan_prior_checks_2"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Could not download model. Request failed with following error:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   HTTP 503 Service Unavailable.</span>
 <span class="r-in"><span><span class="fu">check_priors</span><span class="op">(</span><span class="va">model</span>, <span class="st">"mmse"</span><span class="op">)</span></span></span>
-<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> Prior predictive checks are not implemented for this model.</span>
+<span class="r-plt img"><img src="check_priors-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

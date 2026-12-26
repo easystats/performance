@@ -78,19 +78,15 @@ for available arguments to change the plot appearance.
 # on the prior distributions - the resulting pattern aligns with
 # our real-world assumptions
 model <- insight::download_model("stan_prior_checks_1")
-#> Could not download model. Request failed with following error:
-#>   HTTP 503 Service Unavailable.
 check_priors(model, "mmse")
-#> Error: Prior predictive checks are not implemented for this model.
+
 
 # model with default (weakly informative) priors, which is poorly
 # calibrated. It pushes probability mass almost exclusively to the
 # extremes of 0 and 1, leaving the plausible middle range largely
 # unsupported
 model <- insight::download_model("stan_prior_checks_2")
-#> Could not download model. Request failed with following error:
-#>   HTTP 503 Service Unavailable.
 check_priors(model, "mmse")
-#> Error: Prior predictive checks are not implemented for this model.
+
 # }
 ```
