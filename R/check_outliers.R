@@ -494,6 +494,8 @@ check_outliers.default <- function(
 
   # Get data
   my_data <- insight::get_data(x, verbose = FALSE)
+  data_rownames <- rownames(my_data)
+  model_rows <- NULL
 
   # sanity check for date, POSIXt and difftime variables
   if (
@@ -582,8 +584,15 @@ check_outliers.default <- function(
     data_cook <- .check_outliers_cook(
       x,
       threshold = thresholds$cook,
+      data_rownames = data_rownames,
       verbose = verbose
     )$data_cook
+
+    # the model can reorder rows (e.g. `subset = 32:1`), the returned vector
+    # follows the order of the data
+    model_rows <- data_cook$Row
+    data_cook <- data_cook[order(data_cook$Row), , drop = FALSE]
+    row.names(data_cook) <- NULL
 
     if (is.null(my_df)) {
       my_df <- data_cook
@@ -750,6 +759,12 @@ check_outliers.default <- function(
       threshold = thresholds$cook
     )) # nolint
   }
+  # label the points of the diagnostic plot with data rows, not model positions
+  influential_obs <- attr(outlier, "influential_obs")
+  if (!is.null(influential_obs) && NROW(influential_obs) == length(model_rows)) {
+    influential_obs$Index <- model_rows
+    attr(outlier, "influential_obs") <- influential_obs
+  }
   attr(outlier, "variables") <- "(Whole model)"
   attr(outlier, "raw_data") <- my_data
   attr(outlier, "outlier_var") <- outlier_var
@@ -855,7 +870,9 @@ print.check_outliers <- function(x, ...) {
   if (length(outliers) >= 1) {
     outlier.count <- attr(x, "outlier_count")
     if (is.null(group)) {
-      o <- toString(outliers)
+      # positions differ from data rows if the model skips rows
+      rows <- attr(x, "data")$Row
+      o <- toString(if (is.null(rows)) outliers else rows[outliers])
     } else {
       o <- toString(attr(x, "data")$Group[outliers])
     }
@@ -2360,7 +2377,7 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 }
 
 
-.check_outliers_cook <- function(x, threshold = NULL, ID.names = NULL, verbose = TRUE) {
+.check_outliers_cook <- function(x, threshold = NULL, ID.names = NULL, data_rownames = NULL, verbose = TRUE) {
   # Compute
   if (inherits(x, "glmmTMB")) {
     # glmmTMB has no hat values, so we compute case-deletion Cook's distance
@@ -2398,9 +2415,10 @@ check_outliers.DHARMa <- check_outliers.performance_simres
   } else if (inherits(x, "nls")) {
     d <- .cooks_distance_nls(x)
   } else {
-    d <- unname(stats::cooks.distance(x))
+    d <- stats::cooks.distance(x)
   }
-  out <- data.frame(Row = seq_along(d))
+  out <- data.frame(Row = .match_model_rows(d, data_rownames))
+  d <- unname(d)
   out$Distance_Cook <- d
 
   # Filter
@@ -3136,3 +3154,16 @@ check_outliers.rqs <- check_outliers.lmrob
 
 #' @export
 check_outliers.rqss <- check_outliers.lmrob
+
+
+# Row numbers in the data for the observations of a model. Models can skip
+# rows (`subset`, zero weights) or reorder them (`subset = 32:1`). The names of
+# the distances are the row names of the data, so we match by name. Without a
+# unique match for every observation, we use the position.
+.match_model_rows <- function(d, data_rownames) {
+  rows <- match(names(d), data_rownames)
+  if (is.null(names(d)) || is.null(data_rownames) || anyNA(rows) || anyDuplicated(rows)) {
+    return(seq_along(d))
+  }
+  rows
+}
