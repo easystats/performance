@@ -8,9 +8,10 @@
 #'   method. It represents the probability of each observation of being
 #'   classified as an outlier by at least one method. The decision rule used by
 #'   default is to classify as outliers observations which composite outlier
-#'   score is superior or equal to 0.5 (i.e., that were classified as outliers
-#'   by at least half of the methods). See the **Details** section below
-#'   for a description of the methods.
+#'   score is above 0.5 (i.e., that were classified as outliers
+#'   by more than half of the methods). Use `aggregate` to change this rule
+#'   (e.g., to flag observations detected by any or all methods). See the
+#'   **Details** section below for a description of the methods.
 #'
 #' @param x A model, a data.frame, a `performance_simres` [`simulate_residuals()`]
 #' or a `DHARMa` object, or an EFA/PCA/Omega object returned by the **psych**
@@ -26,6 +27,13 @@
 #' 'Details'). If a numeric value is given, it will be used as the threshold for
 #' any of the method run. For EFA/PCA/Omega, indicates the threshold for
 #' correlation of residuals (by default, 0.05).
+#' @param aggregate Rule that combines the results of several methods into the
+#' returned logical vector. The composite `Outlier` score (the proportion of
+#' methods that flag an observation) is not changed. Can be `"mean"` (default,
+#' outlier if the score is above 0.5), `"any"` (outlier if at least one method
+#' flags the observation), `"all"` (outlier if all methods flag the
+#' observation), or a number between 0 and 1 (outlier if the score is at least
+#' this value). With a single method, all rules give the same result.
 #' @param ID Optional, to report an ID column along with the row number.
 #' @param type Type of method to test for outliers. Can be one of `"default"`,
 #' `"binomial"` or `"bootstrap"`. Only applies when `x` is an object returned
@@ -418,8 +426,10 @@ check_outliers.default <- function(
   ID = NULL,
   verbose = TRUE,
   group = NULL,
+  aggregate = "mean",
   ...
 ) {
+  .check_outliers_aggregate(aggregate)
   if (!is.null(group)) {
     if (!inherits(x, c("glmmTMB", "lmerMod", "glmerMod"))) {
       insight::format_error(paste0(
@@ -730,7 +740,8 @@ check_outliers.default <- function(
   my_df <- my_df[c(names(my_df)[names(my_df) != "Outlier"], "Outlier")]
 
   # Out
-  outlier <- my_df$Outlier > 0.5
+  outlier <- .check_outliers_flag(my_df$Outlier, aggregate)
+  attr(outlier, "aggregate") <- aggregate
 
   # Attributes
   class(outlier) <- c("check_outliers", "see_check_outliers", class(outlier))
@@ -883,7 +894,7 @@ print.check_outliers <- function(x, ...) {
       insight::print_color(
         c(
           "\nNote: Outliers were classified as such by",
-          "at least half of the selected methods. \n"
+          paste0(.check_outliers_rule(attr(x, "aggregate")), " of the selected methods. \n")
         ),
         "yellow"
       )
@@ -1201,8 +1212,11 @@ check_outliers.data.frame <- function(
   method = "mahalanobis",
   threshold = NULL,
   ID = NULL,
+  aggregate = "mean",
   ...
 ) {
+  .check_outliers_aggregate(aggregate)
+
   # Preserve ID column if desired
   ID.names <- switch(!is.null(ID), x[ID])
 
@@ -1300,7 +1314,8 @@ check_outliers.data.frame <- function(
   my_df$Outlier <- rowMeans(my_df[grepl("Outlier_", names(my_df), fixed = TRUE)])
 
   # Out
-  outlier <- my_df$Outlier > 0.5
+  outlier <- .check_outliers_flag(my_df$Outlier, aggregate)
+  attr(outlier, "aggregate") <- aggregate
 
   # Combine outlier frequency table
   if (length(outlier_count) > 1 && !is.null(ID)) {
@@ -1784,6 +1799,7 @@ check_outliers.grouped_df <- function(
   class(out) <- c("check_outliers", "see_check_outliers", class(out))
   attr(out, "data") <- my_data
   attr(out, "method") <- method
+  attr(out, "aggregate") <- attr(outliers_subset, "aggregate")
   attr(out, "threshold") <- thresholds[[1]]
   attr(out, "text_size") <- 3
   attr(out, "variables") <- names(x[, vapply(x, is.numeric, logical(1)), drop = FALSE])
@@ -1998,6 +2014,47 @@ check_outliers.DHARMa <- check_outliers.performance_simres
     optics = 2 * ncol(x),
     optics_xi = 0.05,
     lof = 0.001
+  )
+}
+
+
+# Validate the rule that combines the results of several methods
+.check_outliers_aggregate <- function(aggregate) {
+  valid <- (is.character(aggregate) && length(aggregate) == 1 && aggregate %in% c("mean", "any", "all")) ||
+    (is.numeric(aggregate) && length(aggregate) == 1 && !is.na(aggregate) && aggregate >= 0 && aggregate <= 1)
+  if (!valid) {
+    insight::format_error(
+      "`aggregate` must be one of `\"mean\"`, `\"any\"`, `\"all\"`, or a number between 0 and 1."
+    )
+  }
+  invisible(TRUE)
+}
+
+
+# Words the rule for the note of the print method
+.check_outliers_rule <- function(aggregate) {
+  if (is.numeric(aggregate)) {
+    return(sprintf("at least %s%%", format(100 * aggregate)))
+  }
+  switch(
+    aggregate,
+    any = "at least one",
+    all = "all",
+    "more than half"
+  )
+}
+
+
+# Convert the composite outlier score into a logical vector
+.check_outliers_flag <- function(score, aggregate = "mean") {
+  if (is.numeric(aggregate)) {
+    return(score >= aggregate)
+  }
+  switch(
+    aggregate,
+    any = score > 0,
+    all = score > 1 - 1e-8,
+    score > 0.5
   )
 }
 
