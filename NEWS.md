@@ -190,6 +190,13 @@
 
 ## Bug fixes
 
+* `check_singularity()` for models from *lme4*, *robustlmm* and *glmmTMB* no
+  longer depends on the unit of the outcome. Models for outcomes with small
+  values, such as reaction times in seconds, were reported as singular, and
+  `r2()` and `icc()` then ignored their random effects. Models with many random
+  effects that have small variances are also no longer reported as singular
+  (#1138).
+
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
 * `check_autocorrelation()` now handles missing values (`na.rm = TRUE`) when
