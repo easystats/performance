@@ -212,8 +212,9 @@ print.check_normality_binom <- function(x, ...) {
     S <- cov(data)
   }
   dif <- scale(data, scale = FALSE)
-  Dj <- diag(dif %*% solve(S, tol = tol) %*% t(dif))
-  Y <- data %*% solve(S, tol = tol) %*% t(data)
+  solved_S <- solve(S, tol = tol)
+  Dj <- diag(dif %*% solved_S %*% t(dif))
+  Y <- data %*% solved_S %*% t(data)
   Djk <- -2 *
     t(Y) +
     matrix(diag(t(Y))) %*% matrix(rep(1, n), 1, n) +

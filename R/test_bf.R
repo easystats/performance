@@ -10,6 +10,15 @@ test_bf <- function(...) {
 test_bf.default <- function(..., reference = 1, text_length = NULL) {
   # Attribute class to list and get names from the global environment
   my_objects <- insight::ellipsis_info(..., only_models = TRUE)
+
+  # sanity check if only one model was provided, we have a list of
+  # model elements, no model
+  if (!all(vapply(my_objects, insight::is_model, FUN.VALUE = logical(1)))) {
+    insight::format_error(
+      "Not all objects provided were valid model objects, or only one model was provided."
+    )
+  }
+
   names(my_objects) <- match.call(expand.dots = FALSE)[["..."]]
 
   # validation checks (will throw error if non-valid objects)

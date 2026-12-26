@@ -100,12 +100,12 @@ item_discrimination <- function(
     function(i) {
       if (corrected) {
         # compute item discrimination (corrected item-total correlation)
-        score <- rowSums(x[, -i])
+        score <- rowSums(x[, -i, drop = FALSE])
       } else {
         # compute item-total correlation
         score <- rowSums(x)
       }
-      stats::cor(x[, i], score, use = "pairwise.complete.obs")
+      stats::cor(x[, i, drop = FALSE], score, use = "pairwise.complete.obs")
     },
     numeric(1)
   )
