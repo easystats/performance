@@ -1,12 +1,12 @@
 skip_if_not_installed("nlme")
+skip_if_not_installed("reformulas")
 
 test_that("check_predictions() works for lme models, #499", {
   m <- nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont)
   set.seed(123)
   out <- check_predictions(m, iterations = 20)
   expect_s3_class(out, "performance_pp_check")
-  expect_identical(ncol(out), 21L)
-  expect_identical(nrow(out), nrow(nlme::Orthodont))
+  expect_identical(dim(out)[1:2], c(nrow(nlme::Orthodont), 21L))
   expect_equal(out$y, nlme::Orthodont$distance, ignore_attr = TRUE)
   expect_false(anyNA(out))
 })
@@ -31,7 +31,7 @@ test_that("check_predictions() simulates from the lme variance components, #499"
   sims2 <- as.matrix(out2[, setdiff(names(out2), "y")])
   expect_equal(mean(apply(sims2 - fixed, 1, var)), m$sigma^2, tolerance = 0.1)
   out3 <- check_predictions(m, iterations = 5, re_formula = ~0)
-  expect_identical(ncol(out3), 6L)
+  expect_identical(dim(out3)[2L], 6L)
 })
 
 test_that("check_predictions() works for nested lme models and transformed responses, #499", {
