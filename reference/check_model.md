@@ -23,6 +23,7 @@ check_model(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -35,8 +36,6 @@ check_model(
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  x = NULL,
-  show_smooth = TRUE,
   ...
 )
 ```
@@ -125,6 +124,13 @@ check_model(
   shown by default, because in this case, these are usually on very
   large scales.
 
+- show_smooth:
+
+  Logical, if `FALSE`, the Linearity and Homogeneity of Variance panels
+  draw neither the LOESS smoother nor the cell means, and the
+  Influential Observations panel draws no LOESS smoother. This needs
+  **see** newer than 0.14.2. Older versions ignore the setting.
+
 - maximum_dots:
 
   Limits the number of data points for models with many observations, to
@@ -165,17 +171,6 @@ check_model(
 - verbose:
 
   If `FALSE` (default), suppress most warning messages.
-
-- x:
-
-  Deprecated, please use `model` instead.
-
-- show_smooth:
-
-  Logical, if `FALSE`, the Linearity and Homogeneity of Variance panels
-  draw neither the LOESS smoother nor the cell means, and the
-  Influential Observations panel draws no LOESS smoother. This needs
-  **see** newer than 0.14.2. Older versions ignore the setting.
 
 ## Value
 

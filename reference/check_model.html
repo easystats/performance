@@ -15,7 +15,7 @@ get hints about possible problems."><meta property="og:image" content="https://e
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.48</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.49</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ get hints about possible problems.</p>
 <span>  residual_type <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_dots <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_ci <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  maximum_dots <span class="op">=</span> <span class="fl">2000</span>,</span>
 <span>  size_dot <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  size_line <span class="op">=</span> <span class="fl">0.8</span>,</span>
@@ -97,8 +98,6 @@ get hints about possible problems.</p>
 <span>  colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#3aaf85"</span>, <span class="st">"#1b6ca8"</span>, <span class="st">"#cd201f"</span><span class="op">)</span>,</span>
 <span>  theme <span class="op">=</span> <span class="fu">see</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/see/reference/theme_lucid.html" class="external-link">theme_lucid</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  x <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  show_smooth <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -183,6 +182,13 @@ For models with only categorical predictors, confidence intervals are not shown
 by default, because in this case, these are usually on very large scales.</p></dd>
 
 
+<dt id="arg-show-smooth">show_smooth<a class="anchor" aria-label="anchor" href="#arg-show-smooth"></a></dt>
+<dd><p>Logical, if <code>FALSE</code>, the Linearity and Homogeneity of
+Variance panels draw neither the LOESS smoother nor the cell means, and the
+Influential Observations panel draws no LOESS smoother. This needs <strong>see</strong>
+newer than 0.14.2. Older versions ignore the setting.</p></dd>
+
+
 <dt id="arg-maximum-dots">maximum_dots<a class="anchor" aria-label="anchor" href="#arg-maximum-dots"></a></dt>
 <dd><p>Limits the number of data points for models with many
 observations, to reduce the time for rendering the plot. Defaults to a
@@ -221,17 +227,6 @@ for dots, and third color for outliers or extreme values.</p></dd>
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>If <code>FALSE</code> (default), suppress most warning messages.</p></dd>
-
-
-<dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Deprecated, please use <code>model</code> instead.</p></dd>
-
-
-<dt id="arg-show-smooth">show_smooth<a class="anchor" aria-label="anchor" href="#arg-show-smooth"></a></dt>
-<dd><p>Logical, if <code>FALSE</code>, the Linearity and Homogeneity of
-Variance panels draw neither the LOESS smoother nor the cell means, and the
-Influential Observations panel draws no LOESS smoother. This needs <strong>see</strong>
-newer than 0.14.2. Older versions ignore the setting.</p></dd>
 
 </dl></div>
     <div class="section level2">
