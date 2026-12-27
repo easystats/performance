@@ -99,9 +99,10 @@ overall model performance. See 'Details'.</p></dd>
 <dd><p>Only for linear models. Corresponds to the different
 estimators for the standard deviation of the errors. If <code>estimator = "ML"</code>
 (default, except for <code><a href="performance_aicc.html">performance_aic()</a></code> when the model object is of class
-<code>lmerMod</code>), the scaling is done by <code>n</code> (the biased ML estimator), which is
-then equivalent to using <code>AIC(logLik())</code>. Setting it to <code>"REML"</code> will give
-the same results as <code>AIC(logLik(..., REML = TRUE))</code>.</p></dd>
+<code>lmerMod</code>, or of class <code>glmmTMB</code> and fitted by REML), the scaling is done by
+<code>n</code> (the biased ML estimator), which is then equivalent to using
+<code>AIC(logLik())</code>. Setting it to <code>"REML"</code> will give the same results as
+<code>AIC(logLik(..., REML = TRUE))</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>

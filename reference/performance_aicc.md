@@ -38,10 +38,10 @@ performance_aic(x, estimator = "REML", verbose = TRUE, ...)
   Only for linear models. Corresponds to the different estimators for
   the standard deviation of the errors. If `estimator = "ML"` (default,
   except for `performance_aic()` when the model object is of class
-  `lmerMod`), the scaling is done by `n` (the biased ML estimator),
-  which is then equivalent to using `AIC(logLik())`. Setting it to
-  `"REML"` will give the same results as
-  `AIC(logLik(..., REML = TRUE))`.
+  `lmerMod`, or of class `glmmTMB` and fitted by REML), the scaling is
+  done by `n` (the biased ML estimator), which is then equivalent to
+  using `AIC(logLik())`. Setting it to `"REML"` will give the same
+  results as `AIC(logLik(..., REML = TRUE))`.
 
 - verbose:
 
