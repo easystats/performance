@@ -310,7 +310,7 @@ check_model.default <- function(
   if (default_residual_type) {
     residual_type <- ifelse(minfo$is_linear && !minfo$is_gam, "normal", "simulated")
   } else {
-    insight::validate_argument(residual_type, c("normal", "simulated"))
+    residual_type <- insight::validate_argument(residual_type, c("normal", "simulated"))
   }
 
   # catch models/families not supported by DHARMa - we need to add more
