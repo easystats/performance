@@ -28,7 +28,19 @@
 # prepare data for QQ plot ----------------------------------
 
 .model_diagnostic_qq <- function(model, model_info = NULL, verbose = TRUE) {
-  if (
+  is_halfnormal <- isFALSE(model_info$is_linear) &&
+    inherits(model, c("glm", "glmerMod", "glmmTMB"))
+
+  if (is_halfnormal) {
+    if (inherits(model, "glm")) {
+      res_ <- .safe(abs(stats::rstandard(model, type = "deviance")))
+      if (is.null(res_)) {
+        res_ <- .safe(abs(stats::residuals(model, type = "deviance")))
+      }
+    } else {
+      res_ <- .safe(abs(stats::residuals(model, type = "deviance")))
+    }
+  } else if (
     inherits(model, c("lme", "lmerMod", "merMod", "afex_aov", "BFBayesFactor", "gam"))
   ) {
     res_ <- stats::residuals(model)
@@ -36,8 +48,6 @@
     res_ <- stats::residuals(model, type = "pearson")
   } else if (inherits(model, "glmmTMB")) {
     res_ <- stats::residuals(model, type = "deviance")
-  } else if (inherits(model, "glm")) {
-    res_ <- .safe(abs(stats::rstandard(model, type = "deviance")))
   } else {
     res_ <- .safe(stats::rstudent(model))
     if (is.null(res_)) {
@@ -47,10 +57,10 @@
 
   if (is.null(res_) || all(is.na(res_))) {
     if (verbose) {
-      if (is.null(model_info$family)) {
-        fam <- "model"
+      fam <- if (is.null(model_info$family)) {
+        "model"
       } else {
-        fam <- paste0("`", model_info$family, "`")
+        paste0("`", model_info$family, "`")
       }
       insight::format_alert(
         paste(
@@ -68,37 +78,41 @@
     return(NULL)
   }
 
-  if (
-    inherits(model, c("glm", "glmerMod")) ||
-      (inherits(model, "glmmTMB") && isFALSE(model_info$is_linear))
-  ) {
-    fitted_ <- stats::qnorm((stats::ppoints(length(res_)) + 1) / 2)
+  # Keep original observation indices and names before dropping NAs
+  orig_index <- seq_along(res_)
+  orig_names <- names(res_)
+
+  keep <- !is.na(res_) & is.finite(res_)
+  res_ <- res_[keep]
+  orig_index <- orig_index[keep]
+  if (!is.null(orig_names)) {
+    orig_names <- orig_names[keep]
+  }
+
+  if (!length(res_)) {
+    return(NULL)
+  }
+
+  ord <- order(res_)
+  y <- as.vector(res_[ord])
+  obs_index <- orig_index[ord]
+
+  # Theoretical quantiles on the filtered length
+  n <- length(y)
+  x <- if (is_halfnormal) {
+    stats::qnorm((stats::ppoints(n) + 1) / 2)
   } else {
-    fitted_ <- stats::fitted(model)
+    stats::qnorm(stats::ppoints(n))
   }
 
-  # validation check, sometimes either residuals or fitted can contain NA, see #488
-  if (anyNA(res_) || anyNA(fitted_)) {
-    # drop NA and make sure both fitted and residuals match
-    non_na <- !is.na(fitted_) & !is.na(res_)
-    fitted_ <- fitted_[non_na]
-    res_ <- res_[non_na]
-  }
-
-  # `x` and `y` are sorted separately. `Index` is the position of the
-  # observation of each residual in the model data (like the `Index` column of
-  # the influential observations data), and the row names are the observation
-  # names of the residuals, if available
-  obs_index <- order(res_)
-  res_ <- res_[obs_index]
-  fitted_ <- sort(fitted_, na.last = NA)
-
-  data.frame(
-    x = as.vector(fitted_),
-    y = as.vector(res_),
+  out <- data.frame(
+    x = x,
+    y = y,
     Index = obs_index,
-    row.names = if (!is.null(names(res_)) && !anyDuplicated(names(res_))) names(res_)
+    row.names = if (!is.null(orig_names) && !anyDuplicated(orig_names)) orig_names[ord]
   )
+  attr(out, "qq_type") <- if (is_halfnormal) "halfnormal" else "normal"
+  out
 }
 
 
@@ -857,56 +871,46 @@
   # handle models without zero-inflation component
   if (!faminfo$is_zero_inflated) {
     if (faminfo$is_poisson) {
-      # Poisson: V = mu; quasipoisson glm: V = phi * mu (prior weights are
-      # not included)
       expected_var <- d$Predicted * .quasipoisson_dispersion(model, faminfo)
     } else if (isTRUE(faminfo$family == "nbinom1")) {
-      # nbinom1: V = mu(1 + phi)  [phi=0 is Poisson limit; larger phi = more OD]
       expected_var <- d$Predicted * (1 + .get_disp())
     } else if (isTRUE(faminfo$family == "nbinom2")) {
-      # nbinom2: V = mu(1 + mu/phi)  [phi->inf is Poisson limit]
       expected_var <- d$Predicted * (1 + d$Predicted / .get_disp())
     } else if (faminfo$is_negbin) {
-      # General negbin (e.g., MASS::glm.nb): parameterized as nbinom2
       expected_var <- d$Predicted * (1 + d$Predicted / insight::get_sigma(model))
     } else if (faminfo$is_tweedie) {
-      # Tweedie distribution: phi*mu^power
+      # Tweedie variance: phi * mu^p (not mu^(p - 2))
       if (inherits(model, "cpglmm")) {
-        p <- model@p - 2
+        p <- model@p
       } else {
         insight::check_if_installed("glmmTMB")
         p <- unname(unlist(glmmTMB::family_params(model)))
       }
       expected_var <- .get_disp() * d$Predicted^p
     }
-  } else if (faminfo$is_poisson) {
-    # Zero-inflated Poisson: V = mu(1-p)(1 + mu*p)
-    d$Prob <- .get_zprob()
-    expected_var <- d$Predicted * (1 - d$Prob) * (1 + d$Predicted * d$Prob)
-  } else if (isTRUE(faminfo$family == "nbinom1")) {
-    # Zero-inflated nbinom1
-    disp <- .get_disp()
-    d$Prob <- .get_zprob()
-    expected_var <- d$Predicted *
-      (1 + disp) *
-      (1 - d$Prob) *
-      (1 + d$Predicted * (1 + disp) * d$Prob)
-  } else if (isTRUE(faminfo$family == "nbinom2")) {
-    # Zero-inflated nbinom2
-    disp <- .get_disp()
-    d$Prob <- .get_zprob()
-    expected_var <- d$Predicted *
-      (1 + d$Predicted / disp) *
-      (1 - d$Prob) *
-      (1 + d$Predicted * (1 + d$Predicted / disp) * d$Prob)
-  } else if (faminfo$is_negbin) {
-    # General zero-inflated negbin
-    disp <- insight::get_sigma(model)
-    d$Prob <- .get_zprob()
-    expected_var <- d$Predicted *
-      (1 + d$Predicted / disp) *
-      (1 - d$Prob) *
-      (1 + d$Predicted * (1 + d$Predicted / disp) * d$Prob)
+  } else if (
+    faminfo$is_poisson ||
+      isTRUE(faminfo$family %in% c("nbinom1", "nbinom2")) ||
+      faminfo$is_negbin
+  ) {
+    # d$Predicted is the marginal mean m = (1 - p) * mu_c; recover conditional
+    # mean mu_c safely (avoid 0 / 0 if p == 1)
+    p <- .get_zprob()
+    mu_c <- ifelse(p < 1, d$Predicted / (1 - p), 0)
+
+    cond_var <- if (faminfo$is_poisson) {
+      mu_c
+    } else if (isTRUE(faminfo$family == "nbinom1")) {
+      mu_c * (1 + .get_disp())
+    } else if (isTRUE(faminfo$family == "nbinom2")) {
+      mu_c * (1 + mu_c / .get_disp())
+    } else {
+      mu_c * (1 + mu_c / insight::get_sigma(model))
+    }
+
+    # Law of total variance for zero-inflated mixtures:
+    # Var(Y) = (1 - p) * Var(C) + p * (1 - p) * E[C]^2
+    expected_var <- (1 - p) * cond_var + p * (1 - p) * mu_c^2
   }
 
   # fallback for all other families
