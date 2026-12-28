@@ -17,6 +17,7 @@ check_model(model = NULL, ...)
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -29,8 +30,6 @@ check_model(model = NULL, ...)
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  x = NULL,
-  show_smooth = TRUE,
   ...
 )
 }
@@ -91,6 +90,11 @@ and thus automatically shows or hides dots.}
 For models with only categorical predictors, confidence intervals are not shown
 by default, because in this case, these are usually on very large scales.}
 
+\item{show_smooth}{Logical, if \code{FALSE}, the Linearity and Homogeneity of
+Variance panels draw neither the LOESS smoother nor the cell means, and the
+Influential Observations panel draws no LOESS smoother. This needs \strong{see}
+newer than 0.14.2. Older versions ignore the setting.}
+
 \item{maximum_dots}{Limits the number of data points for models with many
 observations, to reduce the time for rendering the plot. Defaults to a
 maximum of 2000 data points to render}
@@ -114,13 +118,6 @@ for dots, and third color for outliers or extreme values.}
 \code{theme = ggplot2::theme_dark()}.}
 
 \item{verbose}{If \code{FALSE} (default), suppress most warning messages.}
-
-\item{x}{Deprecated, please use \code{model} instead.}
-
-\item{show_smooth}{Logical, if \code{FALSE}, the Linearity and Homogeneity of
-Variance panels draw neither the LOESS smoother nor the cell means, and the
-Influential Observations panel draws no LOESS smoother. This needs \strong{see}
-newer than 0.14.2. Older versions ignore the setting.}
 }
 \value{
 The data frame that is used for plotting.
@@ -270,9 +267,12 @@ inside the error bounds. See \code{\link[=binned_residuals]{binned_residuals()}}
 
 \section{Residuals for (Generalized) Linear Models}{
 
-Plots that check the homogeneity of variance use standardized Pearson's
-residuals for generalized linear models, and standardized residuals for
-linear models. The plots for the normality of residuals (with overlayed
+Plots that check the homogeneity of variance use the square root of the
+absolute simulated quantile residuals, transformed to the normal scale, for
+non-Gaussian models when \code{residual_type = "simulated"}. They use
+standardized Pearson's residuals for generalized linear models when
+\code{residual_type = "normal"}, and standardized residuals for linear models.
+The plots for the normality of residuals (with overlayed
 normal curve) and for the linearity assumption use the default residuals
 for \code{lm} and \code{glm} (which are deviance residuals for \code{glm}). The Q-Q plots
 use simulated quantile residuals (see \code{\link[=simulate_residuals]{simulate_residuals()}}) for

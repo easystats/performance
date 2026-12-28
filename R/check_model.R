@@ -66,7 +66,6 @@
 #' @param verbose If `FALSE` (default), suppress most warning messages.
 #' @param ... Arguments passed down to the individual check functions, especially
 #' to `check_predictions()` and `binned_residuals()`.
-#' @param x Deprecated, please use `model` instead.
 #'
 #' @inheritParams check_predictions
 #'
@@ -191,9 +190,12 @@
 #' inside the error bounds. See [`binned_residuals()`] for further details.
 #'
 #' @section Residuals for (Generalized) Linear Models:
-#' Plots that check the homogeneity of variance use standardized Pearson's
-#' residuals for generalized linear models, and standardized residuals for
-#' linear models. The plots for the normality of residuals (with overlayed
+#' Plots that check the homogeneity of variance use the square root of the
+#' absolute simulated quantile residuals, transformed to the normal scale, for
+#' non-Gaussian models when `residual_type = "simulated"`. They use
+#' standardized Pearson's residuals for generalized linear models when
+#' `residual_type = "normal"`, and standardized residuals for linear models.
+#' The plots for the normality of residuals (with overlayed
 #' normal curve) and for the linearity assumption use the default residuals
 #' for `lm` and `glm` (which are deviance residuals for `glm`). The Q-Q plots
 #' use simulated quantile residuals (see [`simulate_residuals()`]) for
@@ -280,6 +282,7 @@ check_model.default <- function(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -292,18 +295,8 @@ check_model.default <- function(
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  x = NULL,
-  show_smooth = TRUE,
   ...
 ) {
-  ## TODO remove deprecation warning later
-  if (!is.null(x) && is.null(model)) {
-    insight::format_warning(
-      "Argument `x` is deprecated; please use `model` instead."
-    )
-    model <- x
-  }
-
   .check_show_smooth(show_smooth)
 
   # check model formula
@@ -317,7 +310,7 @@ check_model.default <- function(
   if (default_residual_type) {
     residual_type <- ifelse(minfo$is_linear && !minfo$is_gam, "normal", "simulated")
   } else {
-    insight::validate_argument(residual_type, c("normal", "simulated"))
+    residual_type <- insight::validate_argument(residual_type, c("normal", "simulated"))
   }
 
   # catch models/families not supported by DHARMa - we need to add more
@@ -443,13 +436,24 @@ check_model.default <- function(
 
 
 .check_model_qq_fallback <- function(model, model_info, default_residual_type, verbose) {
-  alert <- paste0("Cannot simulate residuals for models of class `", class(model)[1], "`.")
+  alert <- paste0(
+    "Cannot simulate residuals for models of class `",
+    class(model)[1],
+    "`."
+  )
   if (!default_residual_type) {
-    insight::format_alert(paste(alert, "Please try `check_model(..., residual_type = \"normal\")` instead."))
+    insight::format_alert(paste(
+      alert,
+      "Please try `check_model(..., residual_type = \"normal\")` instead."
+    ))
     return(NULL)
   }
 
-  qq <- .safe(suppressWarnings(.model_diagnostic_qq(model, model_info = model_info, verbose = verbose)))
+  qq <- .safe(suppressWarnings(.model_diagnostic_qq(
+    model,
+    model_info = model_info,
+    verbose = verbose
+  )))
   if (!is.null(qq)) {
     alert <- paste(alert, "Showing a Q-Q plot of the model residuals.")
   }
@@ -585,6 +589,7 @@ check_model.stanreg <- function(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -596,20 +601,10 @@ check_model.stanreg <- function(
   ppc_range = NULL,
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
-  verbose = FALSE,
-  x = NULL,
   response = NULL,
-  show_smooth = TRUE,
+  verbose = FALSE,
   ...
 ) {
-  ## TODO remove deprecation warning later
-  if (!is.null(x) && is.null(model)) {
-    insight::format_warning(
-      "Argument `x` is deprecated; please use `model` instead."
-    )
-    model <- x
-  }
-
   .check_show_smooth(show_smooth)
 
   # multivariate brms models need one response, see https://github.com/easystats/performance/issues/908
@@ -721,6 +716,7 @@ check_model.ulam <- function(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -733,7 +729,6 @@ check_model.ulam <- function(
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  show_smooth = TRUE,
   ...
 ) {
   .check_show_smooth(show_smooth)
@@ -963,6 +958,7 @@ check_model.model_fit <- function(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -975,18 +971,8 @@ check_model.model_fit <- function(
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  x = NULL,
-  show_smooth = TRUE,
   ...
 ) {
-  ## TODO remove deprecation warning later
-  if (!is.null(x) && is.null(model)) {
-    insight::format_warning(
-      "Argument `x` is deprecated; please use `model` instead."
-    )
-    model <- x
-  }
-
   check_model(
     model$fit,
     size_dot = size_dot,
@@ -1028,6 +1014,7 @@ check_model.performance_simres <- function(
   residual_type = NULL,
   show_dots = NULL,
   show_ci = NULL,
+  show_smooth = TRUE,
   maximum_dots = 2000,
   size_dot = 2,
   size_line = 0.8,
@@ -1040,18 +1027,8 @@ check_model.performance_simres <- function(
   colors = c("#3aaf85", "#1b6ca8", "#cd201f"),
   theme = see::theme_lucid(),
   verbose = FALSE,
-  x = NULL,
-  show_smooth = TRUE,
   ...
 ) {
-  ## TODO remove deprecation warning later
-  if (!is.null(x) && is.null(model)) {
-    insight::format_warning(
-      "Argument `x` is deprecated; please use `model` instead."
-    )
-    model <- x
-  }
-
   check_model(
     model$fittedModel,
     size_dot = size_dot,
@@ -1203,7 +1180,13 @@ check_model.DHARMa <- check_model.performance_simres
       ))
     }
   } else if (any(c("all", "homogeneity") %in% check)) {
-    dat$HOMOGENEITY <- .model_diagnostic_homogeneity(model, verbose = verbose)
+    dat$HOMOGENEITY <- .check_model_homogeneity_glm(
+      model,
+      residual_type,
+      dat$QQ,
+      verbose,
+      ...
+    )
   }
 
   # Random Effects Q-Q plot (normality of BLUPs) --------------
