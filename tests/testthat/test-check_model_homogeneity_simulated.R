@@ -160,3 +160,46 @@ test_that("homogeneity with simulated residuals works with na.action = na.exclud
   )
   expect_equal(out_glm, out)
 })
+
+
+test_that("check_homogeneity.afex_aov errors if all between variables are covariates", {
+  skip_if_not_installed("afex")
+  skip_if_not_installed("car")
+
+  set.seed(123)
+  d <- data.frame(
+    id = factor(rep(1:10, each = 2)),
+    w = factor(rep(c("a", "b"), times = 10)),
+    cov = rep(rnorm(10), each = 2),
+    y = rnorm(20)
+  )
+
+  m <- suppressWarnings(afex::aov_ez(
+    id = "id",
+    dv = "y",
+    data = d,
+    within = "w",
+    between = "cov",
+    factorize = FALSE
+  ))
+
+  expect_error(
+    check_homogeneity(m),
+    regex = "Levene's test is not appropriate",
+    fixed = TRUE
+  )
+})
+
+
+test_that("print.check_homogeneity returns input invisibly when value is NA", {
+  x <- NA_real_
+  attr(x, "method") <- "Bartlett Test"
+  class(x) <- c("check_homogeneity", "see_check_homogeneity", class(x))
+
+  expect_warning(
+    res <- withVisible(print(x)),
+    "Could not perform Bartlett Test"
+  )
+  expect_false(res$visible)
+  expect_identical(res$value, x)
+})
