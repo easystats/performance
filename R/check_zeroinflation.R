@@ -117,13 +117,13 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, ...) {
   } else {
     p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
   }
-  pred.zero <- round(sum(p_zero, na.rm = TRUE))
+  pred.zero <- sum(p_zero, na.rm = TRUE)
 
   # proportion
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = pred.zero,
+      predicted.zeros = round(pred.zero),
       observed.zeros = obs.zero,
       ratio = pred.zero / obs.zero,
       tolerance = tolerance
