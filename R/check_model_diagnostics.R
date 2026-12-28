@@ -120,18 +120,23 @@
   ## TODO: check if we can simplify code by using following:
   ## as.data.frame(lme4::ranef(model, condVar = TRUE), stringsAsFactors = FALSE)
 
-  tryCatch(
+  re <- tryCatch(
     if (inherits(model, "glmmTMB")) {
-      var_attr <- "condVar"
-      re <- .collapse_cond(lme4::ranef(model, condVar = TRUE))
+      .collapse_cond(lme4::ranef(model, condVar = TRUE))
     } else {
-      var_attr <- "postVar"
-      re <- lme4::ranef(model, condVar = TRUE)
+      lme4::ranef(model, condVar = TRUE)
     },
     error = function(e) {
       NULL
     }
   )
+
+  # get attribute name
+  if (inherits(model, "glmmTMB")) {
+    var_attr <- "condVar"
+  } else {
+    var_attr <- "postVar"
+  }
 
   se <- tryCatch(
     suppressWarnings(lapply(re, function(.x) {
