@@ -115,3 +115,48 @@ test_that("the Bernoulli homogeneity panel stays omitted", {
   checks <- suppressMessages(check_model(m, verbose = FALSE))
   expect_false("HOMOGENEITY" %in% names(checks))
 })
+
+test_that("homogeneity with simulated residuals works with na.action = na.exclude", {
+  skip_if_not_installed("DHARMa", minimum_version = "0.6.0")
+
+  d <- mtcars
+  d$cyl[c(1, 5)] <- NA
+  d$count <- round(d$mpg)
+
+  m_exclude <- glm(
+    count ~ cyl + wt,
+    data = d,
+    family = poisson(),
+    na.action = stats::na.exclude
+  )
+
+  set.seed(123)
+  simres <- simulate_residuals(m_exclude)
+
+  out <- .model_diagnostic_homogeneity_simres(m_exclude, simres)
+
+  # Ohne Fix wird hier NULL zurückgegeben, da stats::fitted(m_exclude) NAs enthält
+  expect_s3_class(out, "data.frame")
+  expect_identical(nrow(out), as.integer(stats::nobs(m_exclude)))
+  expect_false(anyNA(out$x))
+  expect_false(anyNA(out$y))
+
+  expected_z <- stats::residuals(
+    simres,
+    quantile_function = stats::qnorm,
+    outlier_values = c(-7, 7)
+  )
+  expected_fitted <- stats::na.omit(as.numeric(stats::fitted(m_exclude)))
+
+  expect_equal(out$x, as.numeric(expected_fitted))
+  expect_equal(out$y, sqrt(abs(as.numeric(expected_z))))
+
+  # Sicherstellen, dass .check_model_homogeneity_glm() nicht auf
+  # Pearson-Residuen zurückfällt
+  out_glm <- .check_model_homogeneity_glm(
+    m_exclude,
+    residual_type = "simulated",
+    qq = simres
+  )
+  expect_equal(out_glm, out)
+})
