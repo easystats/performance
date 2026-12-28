@@ -25,7 +25,11 @@
     quantile_function = stats::qnorm,
     outlier_values = c(-7, 7)
   ))
+
+  # make sure to handle padded NA rows when na.action = na.exclude
+  fitted_values <- .fitted_rows(fitted_values, model)
   z <- .fitted_rows(z, model)
+
   if (is.null(z) || length(z) != length(fitted_values)) {
     return(NULL)
   }
