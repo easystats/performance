@@ -666,4 +666,9 @@ test_that("`check_model()` alerts about large n of data points", {
     regex = "Not enough model",
     fixed = TRUE
   )
+  expect_no_message(expect_message(
+    check_model(m, maximum_dots = 2500, verbose = TRUE),
+    regex = "Not enough model",
+    fixed = TRUE
+  ))
 })
