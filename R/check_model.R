@@ -1305,16 +1305,22 @@ check_model.DHARMa <- check_model.performance_simres
 
     # get samples from posterior and prior
 
-    d1 <- d1[, grepl(
-      pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
-      colnames(d1),
-      perl = TRUE
-    )]
-    d2 <- d2[, grepl(
-      pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
-      colnames(d2),
-      perl = TRUE
-    )]
+    d1 <- d1[,
+      grepl(
+        pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
+        colnames(d1),
+        perl = TRUE
+      ),
+      drop = FALSE
+    ]
+    d2 <- d2[,
+      grepl(
+        pattern = "(b_|bs_|bsp_|bcs_)(?!(Intercept|zi_Intercept))(.*)",
+        colnames(d2),
+        perl = TRUE
+      ),
+      drop = FALSE
+    ]
   } else if (inherits(model, c("stanreg", "stanfit"))) {
     # check if rstanarm can be loaded
     if (!requireNamespace("rstanarm", quietly = TRUE)) {
@@ -1355,16 +1361,22 @@ check_model.DHARMa <- check_model.performance_simres
       d2 <- datawizard::data_remove(d2, "sigma")
     }
 
-    d1 <- d1[, grepl(
-      pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
-      colnames(d1),
-      perl = TRUE
-    )]
-    d2 <- d2[, grepl(
-      pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
-      colnames(d2),
-      perl = TRUE
-    )]
+    d1 <- d1[,
+      grepl(
+        pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
+        colnames(d1),
+        perl = TRUE
+      ),
+      drop = FALSE
+    ]
+    d2 <- d2[,
+      grepl(
+        pattern = "^(?!(b\\[\\(Intercept\\)|Sigma\\[))(.*)",
+        colnames(d2),
+        perl = TRUE
+      ),
+      drop = FALSE
+    ]
   }
 
   # grouping variable
