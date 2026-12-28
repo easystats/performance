@@ -143,7 +143,6 @@ print.check_homogeneity <- function(x, ...) {
   method.string <- attributes(x)$method
   if (is.na(x)) {
     insight::format_warning(paste0("Could not perform ", method.string, "."))
-    invisible(NULL)
   } else if (x < 0.05) {
     insight::print_color(
       sprintf(
@@ -161,7 +160,7 @@ print.check_homogeneity <- function(x, ...) {
         x
       ),
       "green"
-    ) # nolint
+    )
   }
   invisible(x)
 }
@@ -203,14 +202,20 @@ check_homogeneity.afex_aov <- function(x, method = "levene", ...) {
   colnames(ag_data)[length(c(between, id)) + 1] <- dv
 
   if (any(is_covar)) {
+    between <- between[!is_covar]
+    if (!length(between)) {
+      insight::format_error(
+        "Levene's test is not appropriate when all between-subjects variables are quantitative covariates."
+      )
+    }
     insight::format_alert(
       "Levene's test is not appropriate with quantitative explanatory variables. Testing assumption of homogeneity among factor groups only." # nolint
     )
-    # ## TODO maybe add as option?
-    # warning("Testing assumption of homogeneity on residualzied data among factor groups only.", call. = FALSE)
-    # ag_data[dv] <- stats::residuals(stats::lm(ag_data[,dv] ~ as.matrix(ag_data[between[is_covar]])))
-    between <- between[!is_covar]
   }
+
+  # ## TODO maybe add as option?
+  # warning("Testing assumption of homogeneity on residualzied data among factor groups only.", call. = FALSE)
+  # ag_data[dv] <- stats::residuals(stats::lm(ag_data[,dv] ~ as.matrix(ag_data[between[is_covar]])))
 
   form <- stats::formula(paste0(dv, "~", paste(between, collapse = "*")))
   test <- .levene_test_result(car::leveneTest(form, ag_data, center = mean, ...))
