@@ -298,7 +298,7 @@ test_random.glmmTMB <- function(x, ...) {
     model_call[[1]] <- quote(lme4::glmer.nb)
     model_call$family <- NULL
   }
-  out <- .safe(eval(model_call, envir = environment(stats::formula(x))))
+  out <- .safe(suppressWarnings(eval(model_call, envir = environment(stats::formula(x)))))
   if (is.null(out)) {
     x_new <- x
     if (isS4(x_new)) {
@@ -306,7 +306,7 @@ test_random.glmmTMB <- function(x, ...) {
     } else {
       x_new$call <- model_call
     }
-    out <- .safe(stats::update(x_new, evaluate = TRUE))
+    out <- .safe(suppressWarnings(stats::update(x_new, evaluate = TRUE)))
   }
   out
 }

@@ -1,3 +1,5 @@
+skip_on_cran()
+
 test_that("test_random, lme4 linear model", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
