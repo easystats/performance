@@ -11,7 +11,9 @@ test_that("rmse", {
   m2.3 <- glm(Reaction ~ Days, data = sleepstudy, family = inverse.gaussian("inverse"))
 
   expect_message(
-    cp <- compare_performance(m1.1, m1.2, m1.3, m2.1, m2.2, m2.3),
+    {
+      cp <- compare_performance(m1.1, m1.2, m1.3, m2.1, m2.2, m2.3)
+    },
     "seem to be identical"
   )
   expect_equal(
