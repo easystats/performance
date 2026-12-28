@@ -115,7 +115,7 @@ print.performance_simres <- function(x, ...) {
     x$nSim,
     " simulations. Use `check_residuals()` to check",
     " uniformity of residuals or `residuals()` to extract simulated residuals.",
-    " It is recommended to refer to `?DHARMa::simulateResiudals` and",
+    " It is recommended to refer to `?DHARMa::simulateResiduals` and",
     " `vignette(\"DHARMa\")` for more information about different settings",
     " in particular situations or for particular models.\n"
   )
