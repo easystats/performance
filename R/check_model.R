@@ -263,7 +263,7 @@
 #' check_model(m, panel = FALSE)
 #' }
 #' @export
-check_model <- function(model = NULL, ...) {
+check_model <- function(model, ...) {
   UseMethod("check_model")
 }
 
@@ -273,7 +273,7 @@ check_model <- function(model = NULL, ...) {
 #' @rdname check_model
 #' @export
 check_model.default <- function(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
@@ -308,7 +308,11 @@ check_model.default <- function(
 
   default_residual_type <- is.null(residual_type)
   if (default_residual_type) {
-    residual_type <- ifelse(minfo$is_linear && !minfo$is_gam, "normal", "simulated")
+    if (!is.null(minfo) && minfo$is_linear && !minfo$is_gam) {
+      residual_type <- "normal"
+    } else {
+      residual_type <- "simulated"
+    }
   } else {
     residual_type <- insight::validate_argument(residual_type, c("normal", "simulated"))
   }
@@ -318,8 +322,8 @@ check_model.default <- function(
   # automatically falls back to normal Q-Q plot for all models not supported
   # by DHARMa
   if (
-    minfo$family %in%
-      c("quasipoisson", "quasibinomial") ||
+    !is.null(minfo) &&
+      minfo$family %in% c("quasipoisson", "quasibinomial") ||
       !requireNamespace("DHARMa", quietly = TRUE)
   ) {
     residual_type <- "normal"
@@ -333,9 +337,9 @@ check_model.default <- function(
   }
 
   assumptions_data <- tryCatch(
-    if (minfo$is_bayesian) {
+    if (!is.null(minfo) && minfo$is_bayesian) {
       suppressWarnings(.check_assumptions_stan(model, ...))
-    } else if (minfo$is_linear) {
+    } else if (!is.null(minfo) && minfo$is_linear) {
       suppressWarnings(.check_assumptions_linear(
         model,
         minfo,
@@ -580,7 +584,7 @@ plot.check_model <- function(x, ...) {
 
 #' @export
 check_model.stanreg <- function(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
@@ -707,7 +711,7 @@ check_model.brmsfit <- check_model.stanreg
 
 #' @export
 check_model.ulam <- function(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
@@ -949,7 +953,7 @@ check_model.ulam <- function(
 
 #' @export
 check_model.model_fit <- function(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
@@ -974,7 +978,7 @@ check_model.model_fit <- function(
   ...
 ) {
   check_model(
-    model$fit,
+    model = model$fit,
     size_dot = size_dot,
     size_line = size_line,
     size_title = size_title,
@@ -1005,7 +1009,7 @@ check_model.model_fit <- function(
 
 #' @export
 check_model.performance_simres <- function(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
@@ -1030,7 +1034,7 @@ check_model.performance_simres <- function(
   ...
 ) {
   check_model(
-    model$fittedModel,
+    model = model$fittedModel,
     size_dot = size_dot,
     size_line = size_line,
     size_title = size_title,

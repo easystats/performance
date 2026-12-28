@@ -5,10 +5,10 @@
 \alias{check_model.default}
 \title{Visual check of model assumptions}
 \usage{
-check_model(model = NULL, ...)
+check_model(model, ...)
 
 \method{check_model}{default}(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
