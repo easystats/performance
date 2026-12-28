@@ -10,11 +10,11 @@ If `check_model()` doesn't work as expected, try setting
 ## Usage
 
 ``` r
-check_model(model = NULL, ...)
+check_model(model, ...)
 
 # Default S3 method
 check_model(
-  model = NULL,
+  model,
   panel = TRUE,
   check = "all",
   detrend = TRUE,
