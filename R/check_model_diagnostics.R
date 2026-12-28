@@ -269,7 +269,7 @@
     }
     # one row per fitted observation, also with `na.action = na.exclude`. A
     # data frame keeps the column name `Predicted` of the other models.
-    predicted <- data.frame(Predicted = influence_glmmTMB$fitted)
+    predicted <- influence_glmmTMB$fitted
     model_resid <- influence_glmmTMB$residuals
     n_params <- influence_glmmTMB$n_params
     hat_values <- influence_glmmTMB$hat
@@ -282,7 +282,7 @@
       return(NULL)
     }
     model_resid <- as.numeric(stats::residuals(model))
-    predicted <- data.frame(Predicted = as.numeric(stats::fitted(model)))
+    predicted <- as.numeric(stats::fitted(model))
     n_params <- length(stats::coef(model))
     cooks_distance <- .cooks_distance_nls(model, hat_values)
     std_resid <- .rstandard_nls(model, hat_values)
