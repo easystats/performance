@@ -206,9 +206,9 @@
 
   dat <- as.data.frame(bayestestR::estimate_density(r))
   dat$curve <- stats::dnorm(
-    seq(min(dat$x), max(dat$x), length.out = nrow(dat)),
-    mean(r),
-    stats::sd(r)
+    seq(min(dat$x, na.rm = TRUE), max(dat$x, na.rm = TRUE), length.out = nrow(dat)),
+    mean(r, na.rm = TRUE),
+    stats::sd(r, na.rm = TRUE)
   )
   dat
 }
