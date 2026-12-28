@@ -37,9 +37,10 @@ model <- suppressWarnings(rstanarm::stan_glm(
   refresh = 0
 ))
 looic(model)
+#> Warning: Found 1 observation(s) with a pareto_k > 0.7. We recommend calling 'loo' again with argument 'k_threshold = 0.7' in order to calculate the ELPD without the assumption that these observations are negligible. This will refit the model 1 times to compute the ELPDs for the problematic observations directly.
 #> # LOOIC and ELPD with Standard Error
 #> 
-#>   LOOIC: 156.01 [9.11]
-#>    ELPD: -78.01 [4.56]
+#>   LOOIC: 156.82 [9.16]
+#>    ELPD: -78.41 [4.58]
 # }
 ```

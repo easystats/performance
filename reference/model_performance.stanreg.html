@@ -154,7 +154,7 @@ American Statistician, 1-6.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ELPD    | ELPD_SE | LOOIC | LOOIC_SE |  WAIC |    R2 | R2 (adj.) |  RMSE | Sigma</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -78.765 |   4.575 | 157.5 |    9.150 | 157.6 | 0.811 |     0.796 | 2.457 | 2.640</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -78.563 |   4.451 | 157.1 |    8.903 | 157.1 | 0.808 |     0.799 | 2.460 | 2.676</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu">rstanarm</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span> <span class="op">+</span> <span class="va">cyl</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">gear</span><span class="op">)</span>,</span></span>
@@ -168,11 +168,11 @@ American Statistician, 1-6.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ELPD    | ELPD_SE | LOOIC | LOOIC_SE |  WAIC |    R2 | R2 (marg.) | R2 (adj.)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -79.007 |   4.510 | 158.0 |    9.020 | 157.9 | 0.823 |      0.823 |     0.796</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -78.760 |   4.369 | 157.5 |    8.738 | 157.4 | 0.824 |      0.826 |     0.797</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ELPD    | R2_adjusted_marginal |   ICC |  RMSE | Sigma</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -79.007 |                0.796 | 0.221 | 2.436 | 2.584</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -78.760 |                0.797 | 0.239 | 2.438 | 2.625</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

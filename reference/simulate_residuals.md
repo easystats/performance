@@ -111,7 +111,7 @@ simulate_residuals(m)
 #> Simulated residuals from a model of class `lm` based on 250 simulations.
 #>   Use `check_residuals()` to check uniformity of residuals or
 #>   `residuals()` to extract simulated residuals. It is recommended to refer
-#>   to `?DHARMa::simulateResiudals` and `vignette("DHARMa")` for more
+#>   to `?DHARMa::simulateResiduals` and `vignette("DHARMa")` for more
 #>   information about different settings in particular situations or for
 #>   particular models.
 

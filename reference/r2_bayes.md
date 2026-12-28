@@ -118,7 +118,7 @@ model <- suppressWarnings(rstanarm::stan_glm(
 r2_bayes(model)
 #> # Bayesian R2 with Compatibility Interval
 #> 
-#>   Conditional R2: 0.811 (95% CI [0.681, 0.884])
+#>   Conditional R2: 0.813 (95% CI [0.701, 0.893])
 
 model <- suppressWarnings(rstanarm::stan_lmer(
   Petal.Length ~ Petal.Width + (1 | Species),
@@ -130,8 +130,8 @@ model <- suppressWarnings(rstanarm::stan_lmer(
 r2_bayes(model)
 #> # Bayesian R2 with Compatibility Interval
 #> 
-#>   Conditional R2: 0.954 (95% CI [0.951, 0.957])
-#>      Marginal R2: 0.387 (95% CI [0.174, 0.611])
+#>   Conditional R2: 0.954 (95% CI [0.950, 0.957])
+#>      Marginal R2: 0.410 (95% CI [0.188, 0.619])
 # }
 
 # \donttest{
