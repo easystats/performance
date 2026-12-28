@@ -656,3 +656,19 @@ test_that("`check_model()` falls back to Bayesian checks for one response of a m
   expect_equal(out$PP_CHECK$y, insight::get_data(m)$gear, ignore_attr = TRUE)
   expect_true(attr(out, "model_info")$is_linear)
 })
+
+test_that("`check_model()` alerts about large n of data points", {
+  set.seed(1243)
+  d <- data.frame(y = rnorm(3000), x = runif(3000))
+  m <- lm(y ~ x, data = d)
+  expect_message(
+    expect_message(check_model(m, verbose = TRUE), regex = "large number", fixed = TRUE),
+    regex = "Not enough model",
+    fixed = TRUE
+  )
+  expect_no_message(expect_message(
+    check_model(m, maximum_dots = 2500, verbose = TRUE),
+    regex = "Not enough model",
+    fixed = TRUE
+  ))
+})
