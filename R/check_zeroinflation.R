@@ -94,7 +94,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   } else {
     w <- 1
   }
-  obs.zero <- if (weighted) sum(w * is_zero) else sum(is_zero)
+  obs.zero <- if (weighted) sum(w * is_zero, na.rm = TRUE) else sum(is_zero, na.rm = TRUE)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -127,13 +127,13 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   } else {
     p_zero <- stats::dnbinom(x = 0, size = theta, mu = mu)
   }
-  pred.zero <- round(sum(w * p_zero))
+  pred.zero <- sum(w * p_zero, na.rm = TRUE)
 
   # proportion
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = pred.zero,
+      predicted.zeros = round(pred.zero),
       observed.zeros = obs.zero,
       ratio = pred.zero / obs.zero,
       tolerance = tolerance
@@ -153,7 +153,9 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
     return(NULL)
   }
   if (!is.numeric(theta) || length(theta) != 1L || !is.finite(theta) || theta <= 0) {
-    insight::format_error("The dispersion parameter `theta` must be a finite positive number.")
+    insight::format_error(
+      "The dispersion parameter `theta` must be a finite positive number."
+    )
   }
   as.vector(theta)
 }
@@ -169,7 +171,7 @@ check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, .
   } else {
     1
   }
-  obs.zero <- if (weighted) sum(w * is_zero) else sum(is_zero)
+  obs.zero <- if (weighted) sum(w * is_zero, na.rm = TRUE) else sum(is_zero, na.rm = TRUE)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -180,12 +182,12 @@ check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, .
   # number of zeros is the sum of the predicted probabilities of a zero count.
   # `at = 0:1` avoids a matrix with one column for each count up to `max(y)`
   p_zero <- stats::na.omit(stats::predict(x, type = "prob", at = 0:1)[, 1])
-  pred.zero <- round(sum(w * p_zero))
+  pred.zero <- sum(w * p_zero)
 
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = pred.zero,
+      predicted.zeros = round(pred.zero),
       observed.zeros = obs.zero,
       ratio = pred.zero / obs.zero,
       tolerance = tolerance
@@ -213,16 +215,16 @@ check_zeroinflation.performance_simres <- function(
   # compute test results
   result <- .simres_statistics(
     x,
-    statistic_fun = function(i) sum(i == 0),
+    statistic_fun = function(i) sum(i == 0, na.rm = TRUE),
     alternative = alternative
   )
 
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = round(mean(result$simulated)),
+      predicted.zeros = round(mean(result$simulated, na.rm = TRUE)),
       observed.zeros = result$observed,
-      ratio = mean(result$simulated) / result$observed,
+      ratio = mean(result$simulated, na.rm = TRUE) / result$observed,
       tolerance = tolerance,
       p.value = result$p
     )

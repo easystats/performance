@@ -13,6 +13,15 @@
 #' @param multivariate Logical. Should multiple R2 values be reported as
 #' separated by response (FALSE) or should a single R2 be reported as
 #' combined across responses computed by [`r2_mlm`] (TRUE).
+#' @param adjust Type of adjusted R2 for linear models (`lm`). One of
+#' `"traditional"` (default, also `"fisher"`, `"ezekiel"`; the adjusted R2 of
+#' [`summary.lm()`][stats::summary.lm]), `"olkin-pratt"` (exact Olkin-Pratt
+#' estimator of the population R2), `"pratt"` (Pratt approximation of the
+#' Olkin-Pratt estimator), `"population"` (positive-part Pratt estimator of the
+#' population R2, also `"pratt-positive"`), or `"cross-validity"` (Browne
+#' estimator of the cross-validity R2 based on the positive-part Pratt
+#' estimator, also `"browne"`). See 'Details'. Other models ignore this
+#' argument.
 #' @param ... Arguments passed down to the related r2-methods.
 #' @inheritParams r2_nakagawa
 #'
@@ -84,6 +93,34 @@
 #' or [`performance_logloss()`] for binary outcomes. Evaluate each model on
 #' the same held-out observations or use the same cross-validation splits.
 #'
+#' @details
+#' For linear models, `adjust` selects the estimator of the adjusted R2. The
+#' traditional adjusted R2 (Fisher, Ezekiel) is a biased estimator of
+#' the population R2. With \eqn{n} observations, \eqn{p} predictors, and the
+#' observed \eqn{R^2}, the Olkin-Pratt estimator is
+#' \deqn{1 - \frac{n - 3}{n - p - 1}(1 - R^2)\,
+#' {}_2F_1\left(1, 1; \frac{n - p + 1}{2}; 1 - R^2\right)}
+#' The Pratt approximation replaces the hypergeometric function with
+#' \eqn{1 + 2(1 - R^2) / (n - p - 2.3)} (Shieh, 2008). The positive-part
+#' estimators are truncated at zero. The cross-validity estimator (Browne,
+#' 1975) estimates the R2 of the model when applied to new data. These
+#' alternative formulas assume a model with an intercept and \eqn{n - p - 1}
+#' residual degrees of freedom. They return `NA` for intercept-only models or
+#' when `n - p - 1` is not positive. Information criteria are more suitable for
+#' model selection than any R2 estimator.
+#'
+#' @references
+#' - Browne, M. W. (1975). Predictive validity of a linear regression equation.
+#'   British Journal of Mathematical and Statistical Psychology, 28(1), 79-87.
+#'   \doi{10.1111/j.2044-8317.1975.tb00550.x}
+#' - Olkin, I., and Pratt, J. W. (1958). Unbiased estimation of certain
+#'   correlation coefficients. The Annals of Mathematical Statistics, 29(1),
+#'   201-211. \doi{10.1214/aoms/1177706717}
+#' - Shieh, G. (2008). Improved shrinkage estimation of squared multiple
+#'   correlation coefficient and squared cross-validity coefficient.
+#'   Organizational Research Methods, 11(2), 387-407.
+#'   \doi{10.1177/1094428106292901}
+#'
 #' @note
 #' If there is no `r2()`-method defined for the given model class, `r2()` tries
 #' to return a "generic" r-quared value, calculated as following:
@@ -103,6 +140,10 @@
 #' # r-squared including confidence intervals
 #' model <- lm(mpg ~ wt + hp, data = mtcars)
 #' r2(model, ci = 0.95)
+#'
+#' # other estimators of the adjusted r-squared
+#' r2(model, adjust = "olkin-pratt")
+#' r2(model, adjust = "cross-validity")
 #'
 #' model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 #' r2(model)
@@ -167,12 +208,14 @@ r2.default <- function(model, ci = NULL, verbose = TRUE, ...) {
 }
 
 
+#' @rdname r2
 #' @export
-r2.lm <- function(model, ci = NULL, ...) {
+r2.lm <- function(model, ci = NULL, adjust = "traditional", ...) {
+  adjust <- .check_r2_adjust(adjust)
   if (!is.null(ci) && !is.na(ci)) {
-    return(.r2_ci(model, ci = ci, ...))
+    return(.r2_ci(model, ci = ci, adjust = adjust, ...))
   }
-  .r2_lm(summary(model))
+  .r2_lm(summary(model), adjust = adjust)
 }
 
 #' @export
@@ -180,11 +223,18 @@ r2.phylolm <- r2.lm
 
 # helper -------------
 
-.r2_lm <- function(model_summary, ci = NULL) {
+.r2_lm <- function(model_summary, ci = NULL, adjust = "traditional") {
   out <- list(
     R2 = model_summary$r.squared,
     R2_adjusted = model_summary$adj.r.squared
   )
+
+  if (adjust != "traditional") {
+    # number of predictors (without intercept) and number of observations
+    p <- unname(model_summary$fstatistic[2])
+    n <- unname(sum(model_summary$df[1:2]))
+    out$R2_adjusted <- .r2_adjust(out$R2, n = n, p = p, type = adjust)
+  }
 
   names(out$R2) <- "R2"
   names(out$R2_adjusted) <- "adjusted R2"
@@ -206,11 +256,12 @@ r2.phylolm <- r2.lm
 
 
 #' @export
-r2.summary.lm <- function(model, ci = NULL, ...) {
+r2.summary.lm <- function(model, ci = NULL, adjust = "traditional", ...) {
+  adjust <- .check_r2_adjust(adjust)
   if (!is.null(ci) && !is.na(ci)) {
-    return(.r2_ci(model, ci = ci, ...))
+    return(.r2_ci(model, ci = ci, adjust = adjust, ...))
   }
-  .r2_lm(model)
+  .r2_lm(model, adjust = adjust)
 }
 
 
@@ -986,13 +1037,11 @@ r2.selection <- function(model, ...) {
 
 #' @export
 r2.svyglm <- function(model, ...) {
+  # `model$df.residual` is the design degrees of freedom, not n - p, and no
+  # adjusted R2 is defined for design-based fits, so only R2 is returned
   rsq <- (model$null.deviance - model$deviance) / model$null.deviance
-  rsq.adjust <- 1 - ((1 - rsq) * (model$df.null / model$df.residual))
 
-  out <- list(
-    R2 = c(R2 = rsq),
-    R2_adjusted = c(`adjusted R2` = rsq.adjust)
-  )
+  out <- list(R2 = c(R2 = rsq))
 
   attr(out, "model_type") <- "Survey"
   structure(class = "r2_generic", out)
@@ -1099,4 +1148,71 @@ r2.DirichletRegModel <- function(model, method = c("spearman", "pearson"), ...) 
   names(out$R2_adjusted) <- "adjusted R2"
   attr(out, "model_type") <- "Linear"
   structure(class = "r2_generic", out)
+}
+
+
+# adjusted R2 estimators -------------
+
+.r2_adjust_types <- c(
+  "traditional", "fisher", "ezekiel", "olkin-pratt", "pratt", "population",
+  "pratt-positive", "cross-validity", "browne"
+)
+
+.check_r2_adjust <- function(adjust) {
+  adjust <- tolower(adjust[1])
+  if (!adjust %in% .r2_adjust_types) {
+    insight::format_error(paste0(
+      "`adjust` must be one of ",
+      toString(paste0("\"", .r2_adjust_types, "\"")), "."
+    ))
+  }
+  switch(adjust,
+    fisher = ,
+    ezekiel = "traditional",
+    `pratt-positive` = "population",
+    browne = "cross-validity",
+    adjust
+  )
+}
+
+
+# Gauss hypergeometric function 2F1(1, 1; c; z) for 0 <= z < 1 and c > 1
+.hyper2f1_11 <- function(c, z, tol = 1e-12, max_iter = 1e6) {
+  term <- 1
+  total <- 1
+  k <- 0
+  while (abs(term) > tol * abs(total) && k < max_iter) {
+    k <- k + 1
+    # ratio of consecutive terms: k! / (c)_k * z^k
+    term <- term * k * z / (c + k - 1)
+    total <- total + term
+  }
+  total
+}
+
+
+# adjusted R2 following Shieh (2008). `n` observations, `p` predictors.
+.r2_adjust <- function(rsq, n, p, type = "traditional") {
+  if (type == "traditional") {
+    return(1 - (1 - rsq) * (n - 1) / (n - p - 1))
+  }
+  if (is.null(p) || n - p - 1 <= 0) {
+    return(NA_real_)
+  }
+  if (type == "olkin-pratt") {
+    hyper <- .hyper2f1_11((n - p + 1) / 2, 1 - rsq)
+    return(1 - (n - 3) / (n - p - 1) * (1 - rsq) * hyper)
+  }
+  pratt <- 1 - (n - 3) / (n - p - 1) * (1 - rsq) *
+    (1 + 2 * (1 - rsq) / (n - p - 2.3))
+  if (type == "pratt") {
+    return(pratt)
+  }
+  r2_pop <- max(pratt, 0)
+  if (type == "population") {
+    return(r2_pop)
+  }
+  # cross-validity (Browne), based on the positive-part Pratt estimator
+  r4_browne <- r2_pop^2 - 2 * p * (1 - r2_pop)^2 / ((n - 1) * (n - p - 1))
+  max(((n - p - 3) * r4_browne + r2_pop) / ((n - 2 * p - 2) * r2_pop + p), 0)
 }

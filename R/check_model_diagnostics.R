@@ -120,18 +120,23 @@
   ## TODO: check if we can simplify code by using following:
   ## as.data.frame(lme4::ranef(model, condVar = TRUE), stringsAsFactors = FALSE)
 
-  tryCatch(
+  re <- tryCatch(
     if (inherits(model, "glmmTMB")) {
-      var_attr <- "condVar"
-      re <- .collapse_cond(lme4::ranef(model, condVar = TRUE))
+      .collapse_cond(lme4::ranef(model, condVar = TRUE))
     } else {
-      var_attr <- "postVar"
-      re <- lme4::ranef(model, condVar = TRUE)
+      lme4::ranef(model, condVar = TRUE)
     },
     error = function(e) {
       NULL
     }
   )
+
+  # get attribute name
+  if (inherits(model, "glmmTMB")) {
+    var_attr <- "condVar"
+  } else {
+    var_attr <- "postVar"
+  }
 
   se <- tryCatch(
     suppressWarnings(lapply(re, function(.x) {
@@ -201,9 +206,9 @@
 
   dat <- as.data.frame(bayestestR::estimate_density(r))
   dat$curve <- stats::dnorm(
-    seq(min(dat$x), max(dat$x), length.out = nrow(dat)),
-    mean(r),
-    stats::sd(r)
+    seq(min(dat$x, na.rm = TRUE), max(dat$x, na.rm = TRUE), length.out = nrow(dat)),
+    mean(r, na.rm = TRUE),
+    stats::sd(r, na.rm = TRUE)
   )
   dat
 }
@@ -264,7 +269,7 @@
     }
     # one row per fitted observation, also with `na.action = na.exclude`. A
     # data frame keeps the column name `Predicted` of the other models.
-    predicted <- data.frame(Predicted = influence_glmmTMB$fitted)
+    predicted <- influence_glmmTMB$fitted
     model_resid <- influence_glmmTMB$residuals
     n_params <- influence_glmmTMB$n_params
     hat_values <- influence_glmmTMB$hat
@@ -277,7 +282,7 @@
       return(NULL)
     }
     model_resid <- as.numeric(stats::residuals(model))
-    predicted <- data.frame(Predicted = as.numeric(stats::fitted(model)))
+    predicted <- as.numeric(stats::fitted(model))
     n_params <- length(stats::coef(model))
     cooks_distance <- .cooks_distance_nls(model, hat_values)
     std_resid <- .rstandard_nls(model, hat_values)
@@ -522,7 +527,7 @@
   }
 
   fitted_values <- fitted_values[!is.na(fitted_values)]
-  if (!length(fitted_values) || any(!is.finite(fitted_values))) {
+  if (!length(fitted_values) || !all(is.finite(fitted_values))) {
     return(FALSE)
   }
 
@@ -654,14 +659,14 @@
         } else {
           1
         }
-        weights <- stats::model.weights(model_frame)
-        if (!is.null(weights)) {
+        model_weights <- stats::model.weights(model_frame)
+        if (!is.null(model_weights)) {
           # simulated responses are not on the scaled response used below
           simulated_reference <- FALSE
           if (matrix_response) {
-            response_scale <- weights
+            response_scale <- model_weights
           } else {
-            trials <- weights
+            trials <- model_weights
           }
         }
         # DHARMa versions differ on whether fittedPredictedResponse is a
