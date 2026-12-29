@@ -11,7 +11,8 @@ test_that("check_zeroinflation", {
         predicted.zeros = 298,
         observed.zeros = 387L,
         ratio = 0.770025839793282,
-        tolerance = 0.05
+        tolerance = 0.05,
+        weighted = FALSE
       ),
       class = "check_zi"
     ),
@@ -36,7 +37,8 @@ test_that("check_zeroinflation, glmmTMB with and without zero-inflation componen
         predicted.zeros = 298,
         observed.zeros = 387L,
         ratio = 0.770025839793282,
-        tolerance = 0.05
+        tolerance = 0.05,
+        weighted = FALSE
       ),
       class = "check_zi"
     ),
@@ -71,7 +73,6 @@ test_that("check_zeroinflation, glmmTMB with and without zero-inflation componen
 
 test_that("check_zeroinflation, glmer.nb", {
   skip_on_cran()
-  skip_on_os("linux")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
   skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
@@ -202,24 +203,25 @@ test_that("check_zeroinflation, pscl zeroinfl and hurdle", {
   # expected zeros of zero-inflated models: sum of p + (1 - p) * f(0)
   out <- check_zeroinflation(m1)
   expect_s3_class(out, "check_zi")
-  expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
+  expect_equal(out$observed.zeros, sum(bioChemists$art == 0))
   p_zero <- stats::predict(m1, type = "zero")
   mu <- stats::predict(m1, type = "count")
-  expect_identical(
+  expect_equal(
     out$predicted.zeros,
-    round(sum(p_zero + (1 - p_zero) * stats::dpois(0, mu)))
+    sum(p_zero + (1 - p_zero) * stats::dpois(0, mu)),
+    tolerance = 1e-4
   )
 
   out <- check_zeroinflation(m2)
   p_zero <- stats::predict(m2, type = "zero")
   mu <- stats::predict(m2, type = "count")
   f_zero <- stats::dnbinom(0, size = m2$theta, mu = mu)
-  expect_identical(out$predicted.zeros, round(sum(p_zero + (1 - p_zero) * f_zero)))
+  expect_equal(out$predicted.zeros, sum(p_zero + (1 - p_zero) * f_zero), tolerance = 1e-4)
 
   # a binomial zero part with an intercept reproduces the observed zeros
   out <- check_zeroinflation(m3)
   expect_s3_class(out, "check_zi")
-  expect_identical(out$observed.zeros, sum(bioChemists$art == 0))
+  expect_equal(out$observed.zeros, sum(bioChemists$art == 0))
   expect_equal(out$ratio, 1, tolerance = 1e-2)
 })
 
@@ -245,21 +247,26 @@ test_that("check_zeroinflation, negative binomial models from fixest and glmx", 
   for (m in models) {
     out <- check_zeroinflation(m)
     expect_s3_class(out, "check_zi")
-    expect_identical(out$observed.zeros, sum(Salamanders$count == 0))
+    expect_equal(out$observed.zeros, sum(Salamanders$count == 0), tolerance = 1e-4)
     mu <- stats::fitted(m)
     theta <- if (inherits(m, "fixest")) m$theta else exp(stats::coef(m, model = "extra"))
-    expect_identical(
+    expect_equal(
       out$predicted.zeros,
-      round(sum(stats::dnbinom(0, size = theta, mu = mu)))
+      sum(stats::dnbinom(0, size = theta, mu = mu)),
+      tolerance = 1e-4
     )
     # the Poisson distribution predicts fewer zeros
-    expect_gt(out$predicted.zeros, round(sum(stats::dpois(0, mu))))
+    expect_gt(out$predicted.zeros, sum(stats::dpois(0, mu)))
   }
 
   # Poisson models keep the Poisson distribution
   m <- fixest::fepois(count ~ mined + spp, data = Salamanders)
   out <- check_zeroinflation(m)
-  expect_identical(out$predicted.zeros, round(sum(stats::dpois(0, stats::fitted(m)))))
+  expect_equal(
+    out$predicted.zeros,
+    sum(stats::dpois(0, stats::fitted(m))),
+    tolerance = 1e-4
+  )
 })
 
 
@@ -281,12 +288,20 @@ test_that("check_zeroinflation() can weight zero counts, #475", {
   m <- glm(y ~ x, family = poisson, data = d, weights = w)
   unweighted <- check_zeroinflation(m)
   weighted <- check_zeroinflation(m, weighted = TRUE)
-  expect_identical(unweighted$observed.zeros, sum(d$y == 0))
-  expect_identical(weighted$observed.zeros, sum(d$w * (d$y == 0)))
-  expect_identical(weighted$predicted.zeros, round(sum(d$w * dpois(0, fitted(m)))))
+  expect_equal(unweighted$observed.zeros, sum(d$y == 0), tolerance = 1e-4)
+  expect_equal(weighted$observed.zeros, sum(d$w * (d$y == 0)), tolerance = 1e-4)
+  expect_equal(weighted$predicted.zeros, sum(d$w * dpois(0, fitted(m))), tolerance = 1e-4)
   # printing: non-integer weighted counts use two decimals, integer counts none
-  expect_output(print(weighted), sprintf("Observed zeros: %.2f", weighted$observed.zeros), fixed = TRUE)
-  expect_output(print(unweighted), sprintf("Observed zeros: %i", unweighted$observed.zeros), fixed = TRUE)
+  expect_output(
+    print(weighted),
+    sprintf("Observed zeros: %.2f", weighted$observed.zeros),
+    fixed = TRUE
+  )
+  expect_output(
+    print(unweighted),
+    sprintf("Observed zeros: %i", unweighted$observed.zeros),
+    fixed = TRUE
+  )
 })
 
 test_that("check_zeroinflation() weights zeroinfl and hurdle models", {
@@ -310,10 +325,15 @@ test_that("check_zeroinflation() works with na.exclude", {
   d$x[3] <- NA
   m <- glm(y ~ x, poisson, d, weights = w, na.action = na.exclude)
   mu <- stats::na.omit(fitted(m))
-  expect_identical(check_zeroinflation(m)$predicted.zeros, round(sum(dpois(0, mu))))
-  expect_identical(
+  expect_equal(
+    check_zeroinflation(m)$predicted.zeros,
+    sum(dpois(0, mu)),
+    tolerance = 1e-4
+  )
+  expect_equal(
     check_zeroinflation(m, weighted = TRUE)$predicted.zeros,
-    round(sum(d$w[-3] * dpois(0, mu)))
+    sum(d$w[-3] * dpois(0, mu)),
+    tolerance = 1e-4
   )
   skip_if_not_installed("pscl")
   m <- pscl::zeroinfl(y ~ x | 1, data = d, na.action = na.exclude)

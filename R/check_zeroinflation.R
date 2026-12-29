@@ -94,7 +94,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   } else {
     w <- 1
   }
-  obs.zero <- if (weighted) sum(w * is_zero, na.rm = TRUE) else sum(is_zero, na.rm = TRUE)
+  obs.zero <- sum(w * is_zero, na.rm = TRUE)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -133,10 +133,11 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = round(pred.zero),
+      predicted.zeros = pred.zero,
       observed.zeros = obs.zero,
       ratio = pred.zero / obs.zero,
-      tolerance = tolerance
+      tolerance = tolerance,
+      weighted = weighted
     )
   )
 }
@@ -166,12 +167,12 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
 check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, ...) {
   # observed zeros
   is_zero <- insight::get_response(x, verbose = FALSE) == 0L
-  w <- if (weighted) {
-    insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
+  if (weighted) {
+    w <- insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
   } else {
-    1
+    w <- 1
   }
-  obs.zero <- if (weighted) sum(w * is_zero, na.rm = TRUE) else sum(is_zero, na.rm = TRUE)
+  obs.zero <- sum(w * is_zero, na.rm = TRUE)
 
   if (obs.zero == 0) {
     insight::print_color("Model has no observed zeros in the response variable.\n", "red")
@@ -182,15 +183,16 @@ check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, .
   # number of zeros is the sum of the predicted probabilities of a zero count.
   # `at = 0:1` avoids a matrix with one column for each count up to `max(y)`
   p_zero <- stats::na.omit(stats::predict(x, type = "prob", at = 0:1)[, 1])
-  pred.zero <- sum(w * p_zero)
+  pred.zero <- sum(w * p_zero, na.rm = TRUE)
 
   structure(
     class = "check_zi",
     list(
-      predicted.zeros = round(pred.zero),
+      predicted.zeros = pred.zero,
       observed.zeros = obs.zero,
       ratio = pred.zero / obs.zero,
-      tolerance = tolerance
+      tolerance = tolerance,
+      weighted = weighted
     )
   )
 }
@@ -242,7 +244,11 @@ print.check_zi <- function(x, ...) {
   insight::print_color("# Check for zero-inflation\n\n", "blue")
   # weighted counts can be non-integer
   fmt_count <- function(i) {
-    if (isTRUE(all.equal(i, round(i)))) sprintf("%i", as.integer(round(i))) else sprintf("%.2f", i)
+    if (isTRUE(x$weighted)) {
+      sprintf("%.2f", i)
+    } else {
+      sprintf("%i", as.integer(round(i)))
+    }
   }
   cat(sprintf("   Observed zeros: %s\n", fmt_count(x$observed.zeros)))
   cat(sprintf("  Predicted zeros: %s\n", fmt_count(x$predicted.zeros)))
