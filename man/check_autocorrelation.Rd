@@ -3,12 +3,15 @@
 \name{check_autocorrelation}
 \alias{check_autocorrelation}
 \alias{check_autocorrelation.default}
+\alias{check_autocorrelation.Arima}
 \alias{check_autocorrelation.performance_simres}
 \title{Check model for independence of residuals.}
 \usage{
 check_autocorrelation(x, ...)
 
 \method{check_autocorrelation}{default}(x, nsim = 1000, maximum_lag = NULL, ...)
+
+\method{check_autocorrelation}{Arima}(x, lag = NULL, maximum_lag = NULL, ...)
 
 \method{check_autocorrelation}{performance_simres}(x, time = NULL, maximum_lag = NULL, ...)
 }
@@ -22,6 +25,10 @@ passed to \code{DHARMa::testTemporalAutocorrelation()}.}
 
 \item{maximum_lag}{Maximum lag of the residual autocorrelation function. Defaults
 to the default selected by \code{stats::acf()}.}
+
+\item{lag}{Number of lags for the Ljung-Box test of \code{Arima} models. If \code{NULL}
+(default), the lag is \code{2 * frequency} for seasonal series and \code{10} otherwise,
+limited to \code{n / 5}, following \code{forecast::checkresiduals()}.}
 
 \item{time}{A vector with time values to specify the temporal order of the data.
 Only used if \code{x} is an object returned by \code{simulate_residuals()} or by \code{DHARMa}.}
@@ -42,6 +49,10 @@ of error terms.
 }
 \details{
 Performs a Durbin-Watson-Test to check for autocorrelated residuals.
+For models of class \code{Arima} (from package \emph{forecast} or \code{stats::arima()}), a
+Ljung-Box test of the residuals is performed instead, with the degrees of
+freedom adjusted for the number of estimated ARMA coefficients.
+
 In case of autocorrelation, robust standard errors return more accurate
 results for the estimates, or maybe a mixed model with error term for the
 cluster groups should be used.
