@@ -9,10 +9,10 @@ underfitting zeros in the outcome.
 check_zeroinflation(x, ...)
 
 # Default S3 method
-check_zeroinflation(x, tolerance = 0.05, ...)
+check_zeroinflation(x, tolerance = 0.05, weighted = FALSE, ...)
 
 # S3 method for class 'zeroinfl'
-check_zeroinflation(x, tolerance = 0.1, ...)
+check_zeroinflation(x, tolerance = 0.1, weighted = FALSE, ...)
 
 # S3 method for class 'performance_simres'
 check_zeroinflation(x, tolerance = 0.1, alternative = "two.sided", ...)
@@ -38,6 +38,14 @@ check_zeroinflation(x, tolerance = 0.1, alternative = "two.sided", ...)
   considered as over- or underfitting zeros. A ratio between 1 +/-
   `tolerance` is considered as OK, while a ratio beyond or below this
   threshold would indicate over- or underfitting.
+
+- weighted:
+
+  Logical. If `TRUE`, observed and predicted zero counts are weighted by
+  the prior weights of the model (e.g., the `weights` argument of
+  [`glm()`](https://rdrr.io/r/stats/glm.html)). Only used for models
+  that are not checked with simulated residuals. Defaults to `FALSE`,
+  which ignores weights.
 
 - alternative:
 

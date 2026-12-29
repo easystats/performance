@@ -9,7 +9,7 @@ over- or underfitting zeros in the outcome."><meta property="og:image" content="
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.54</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.55</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,10 +66,10 @@ over- or underfitting zeros in the outcome.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Default S3 method</span></span>
-<span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.05</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.05</span>, weighted <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'zeroinfl'</span></span>
-<span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.1</span>, weighted <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'performance_simres'</span></span>
 <span><span class="fu">check_zeroinflation</span><span class="op">(</span><span class="va">x</span>, tolerance <span class="op">=</span> <span class="fl">0.1</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -95,6 +95,13 @@ from <code>nbinom1</code> or <code>nbinom2</code> family.</p></dd>
 zeros to considered as over- or underfitting zeros. A ratio
 between 1 +/- <code>tolerance</code> is considered as OK, while a ratio
 beyond or below this threshold would indicate over- or underfitting.</p></dd>
+
+
+<dt id="arg-weighted">weighted<a class="anchor" aria-label="anchor" href="#arg-weighted"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, observed and predicted zero counts are
+weighted by the prior weights of the model (e.g., the <code>weights</code> argument
+of <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>). Only used for models that are not checked with simulated
+residuals. Defaults to <code>FALSE</code>, which ignores weights.</p></dd>
 
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
