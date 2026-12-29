@@ -527,7 +527,7 @@
   }
 
   fitted_values <- fitted_values[!is.na(fitted_values)]
-  if (!length(fitted_values) || any(!is.finite(fitted_values))) {
+  if (!length(fitted_values) || !all(is.finite(fitted_values))) {
     return(FALSE)
   }
 
@@ -659,14 +659,14 @@
         } else {
           1
         }
-        weights <- stats::model.weights(model_frame)
-        if (!is.null(weights)) {
+        model_weights <- stats::model.weights(model_frame)
+        if (!is.null(model_weights)) {
           # simulated responses are not on the scaled response used below
           simulated_reference <- FALSE
           if (matrix_response) {
-            response_scale <- weights
+            response_scale <- model_weights
           } else {
-            trials <- weights
+            trials <- model_weights
           }
         }
         # DHARMa versions differ on whether fittedPredictedResponse is a
