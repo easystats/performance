@@ -197,6 +197,11 @@
   fixed effects. In all other cases, the output says that the ML log-likelihood
   was computed at the REML estimates (#1134).
 
+* `performance_rmse()` with `ci_method = "analytical"` uses the residual degrees
+  of freedom, not the number of observations. The intervals were too narrow, and
+  they did not contain the RMSE for mixed models or with `normalized = TRUE`. For
+  mixed and non-linear models, no analytical intervals are returned anymore.
+
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
 * `check_autocorrelation()` now handles missing values (`na.rm = TRUE`) when
