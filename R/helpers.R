@@ -102,6 +102,48 @@
 }
 
 
+# The response as the model uses it. `insight::get_response()` returns the
+# variables, for example `status` if the response is `status == 2`, while
+# predictions and residuals refer to the computed response. With `data`, the
+# response is computed for new data.
+.model_response <- function(model, data = NULL, verbose = FALSE) {
+  # not `.safe()`, which lets errors through with `easystats_errors = TRUE`
+  try_or_null <- function(code) tryCatch(code, error = function(e) NULL)
+  out <- NULL
+
+  model_formula <- try_or_null(insight::find_formula(model, verbose = FALSE)$conditional)
+  if (is.call(try_or_null(model_formula[[2]]))) {
+    out <- try_or_null(stats::model.response(
+      if (is.null(data)) {
+        stats::model.frame(model)
+      } else {
+        # the terms of the model include, for example, the mean for `scale(y)`
+        stats::model.frame(stats::terms(model), data, na.action = stats::na.pass)
+      }
+    ))
+    # classes without `model.frame()`, such as models from nlme and fixest
+    if (is.null(out) && is.null(data)) {
+      out <- try_or_null(stats::model.response(stats::model.frame(
+        stats::update(model_formula, . ~ 1),
+        insight::get_data(model, verbose = FALSE),
+        na.action = stats::na.pass
+      )))
+    }
+  }
+
+  # plain variables, and responses with several columns, such as `cbind()`
+  if (is.null(out) || !is.null(dim(out))) {
+    if (is.null(data)) {
+      return(insight::get_response(model, verbose = verbose))
+    }
+    return(as.data.frame(data)[[insight::find_response(model)[1]]])
+  }
+
+  # drop names and classes such as "pseries", but keep the levels of factors
+  if (is.factor(out)) unname(out) else as.vector(out)
+}
+
+
 .recode_to_zero <- function(x) {
   # check if factor
   if (is.factor(x) || is.character(x)) {

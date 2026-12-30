@@ -193,6 +193,18 @@
 
 ## Bug fixes
 
+* Functions that compare the response with predictions now use the response as
+  the model does (easystats/insight#1437). For a response that is computed in the
+  formula, such as `status == 2`, `factor(status)`, `I(count + 1)` or `log(y)`,
+  they used the values of the variable. The results were wrong without a message,
+  or the function stopped with an error. This affected `r2()` for Gaussian GLMs,
+  `r2_efron()`, `r2_ferrari()`, `r2_mlm()`, `r2_prediction()`, `r2_somers()`,
+  `r2_tjur()`, `r2_xu()`, `r2_zeroinflated()`, `performance_rmse()` with
+  `normalized = TRUE`, `performance_cv()`, `performance_accuracy()`,
+  `performance_logloss()`, `performance_pcp()`, `performance_score()`,
+  `binned_residuals()`, `check_distribution()`, `check_predictions()`,
+  `check_zeroinflation()`, and the overdispersion plot of `check_model()`.
+
 * `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
   likelihood that was used to fit the model by default, like `AIC()`.
   `test_likelihoodratio()` now detects *glmmTMB* and *nlme* models that were
