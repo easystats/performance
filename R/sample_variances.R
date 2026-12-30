@@ -78,7 +78,7 @@
 # equal-tailed interval of the samples, `NA` if there are no valid samples
 .samples_ci <- function(x, ci) {
   x <- x[!is.na(x)]
-  if (!length(x)) {
+  if (length(x) == 0L) {
     return(data.frame(CI_low = NA_real_, CI_high = NA_real_))
   }
   as.data.frame(bayestestR::eti(x, ci = ci))[c("CI_low", "CI_high")]
