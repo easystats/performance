@@ -38,6 +38,10 @@
 
 ## Changes
 
+* `r2_nakagawa(by_group = TRUE)` is faster for generalized linear mixed models,
+  because it fits the null model once. Before, it fitted the null model three
+  times.
+
 * The documentation of `r2()` explains when R2 values are comparable and
   suggests prediction metrics for comparisons across families (#332).
 
