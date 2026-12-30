@@ -31,7 +31,7 @@ test_likelihoodratio.default <- function(..., estimator = "OLS", verbose = TRUE)
     mixed_models <- sapply(my_objects, insight::is_mixed_model)
     if (
       all(mixed_models) &&
-        all(sapply(my_objects, .is_lmer_reml)) &&
+        all(sapply(my_objects, .is_reml_fit)) &&
         isTRUE(attributes(my_objects)$same_fixef)
     ) {
       estimator <- "REML"
@@ -88,14 +88,22 @@ format.test_likelihoodratio <- function(
   ...
 ) {
   # Footer
+  footer <- NULL
   if ("LogLik" %in% names(x)) {
     best <- which.max(x$LogLik)
-    footer <- c(
+    footer <- list(c(
       sprintf("\nModel '%s' seems to have the best model fit.\n", x$Model[best]),
       "yellow"
+    ))
+  }
+  if (isTRUE(attributes(x)$ml_at_reml_estimates)) {
+    footer <- c(
+      footer,
+      list(c(
+        "\nThe ML log-likelihood was computed at the REML estimates. The models were not refitted by ML.\n",
+        "blue"
+      ))
     )
-  } else {
-    footer <- NULL
   }
 
   # value formatting
@@ -225,6 +233,9 @@ test_likelihoodratio.ListNestedRegressions <- function(
   attr(out, "is_nested_increasing") <- attributes(objects)$is_nested_increasing
   attr(out, "is_nested_decreasing") <- attributes(objects)$is_nested_decreasing
   attr(out, "estimator") <- tolower(estimator)
+  # ML log-likelihoods of models that were fitted by REML
+  attr(out, "ml_at_reml_estimates") <- tolower(estimator) == "ml" &&
+    any(sapply(objects, .is_reml_fit))
   class(out) <- c("test_likelihoodratio", "see_test_likelihoodratio", "data.frame")
   out
 }
@@ -267,9 +278,17 @@ test_likelihoodratio_ListLavaan <- function(..., objects = NULL) {
 
 # helper ----------------------
 
-.is_lmer_reml <- function(x) {
-  tryCatch(
-    inherits(x, "lmerMod") && as.logical(x@devcomp$dims[["REML"]]),
+# TRUE for mixed models that were fitted by REML
+.is_reml_fit <- function(x) {
+  out <- tryCatch(
+    if (inherits(x, "lmerMod")) {
+      as.logical(x@devcomp$dims[["REML"]])
+    } else if (inherits(x, "glmmTMB")) {
+      x$modelInfo$REML
+    } else if (inherits(x, "lme")) {
+      identical(x$method, "REML")
+    },
     error = function(e) FALSE
   )
+  isTRUE(out)
 }

@@ -112,3 +112,15 @@ test_that("check_normality | simulated residuals", {
     "OK: residuals appear as normally distributed (p = 0.230)."
   )
 })
+
+test_that("check_normality | use ks-test for large n", {
+  skip_on_cran()
+  set.seed(1234)
+  d <- data.frame(y = rnorm(50000), x = rnorm(50000, mean = 10, 3))
+  m <- lm(y ~ x, data = d)
+  out <- check_normality(m)
+  expect_identical(
+    substr(capture.output(print(out)), 1, 10),
+    "OK: residu"
+  )
+})
