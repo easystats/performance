@@ -36,6 +36,7 @@ reference:
   - title: "R2 Functions"
     contents:
       - starts_with("r2")
+      - sqrt.r2
 
   - title: "Table Formatting"
     contents:

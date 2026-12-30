@@ -8,6 +8,40 @@
   and Wolf (2024). The cutoffs depend on the model, sample size, missing data
   and ordered indicators (#627).
 
+* New function `r2_prediction()` calculates R2 from predicted and observed values.
+  It gives the same value for models with and without an intercept term in
+  the formula (#491).
+
+* New function `test_clusters()` uses the `matchednull` package to compare a
+  selected cluster count with the counts obtained from matched-null data that
+  keep the observed margins and approximately the observed correlations. It
+  reports one of three outcomes (no detected excess, departure from the
+  reference model, below the reference range) and validates the return values of
+  the clustering function.
+
+* New function `test_random()` tests each random effects term of `lmerMod`,
+  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
+  without the term, and reports p-values that account for the boundary of the
+  parameter space (#88).
+
+* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
+  model is below tolerance thresholds (equivalence test) (#614).
+
+* New function `r2_multilevel()`, which returns the proportional reduction in
+  variance at level 1 and level 2 of linear mixed models with one grouping
+  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
+  (#334).
+
+* New function `test_r2()`, which compares the R2 of nested linear models in
+  sequential order. It returns the change in R2, a bootstrap confidence interval
+  of the change, and the F-test (#28).
+
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Changes
 
 * The documentation of `r2()` explains when R2 values are comparable and
@@ -29,9 +63,6 @@
 * `compare_performance()` orders columns with
   `insight::standardize_column_order()`. This needs a version of *insight* that
   has the method for `compare_performance` objects (#502).
-
-* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
-  model is below tolerance thresholds (equivalence test) (#614).
 
 * The QQ data of `check_model()` have an `Index` column with the position of the
   observation of each residual in the model data, and the row names are the
@@ -61,16 +92,10 @@
   check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
   fitted with `log_lik = TRUE` (#412).
 
+* `check_zeroinflation()` gets a `weighted` argument that weights observed and
+  predicted zero counts by the prior weights of the model (#475).
+
 * The package license changed from GPL-3 to MIT (#368).
-
-* New function `r2_multilevel()`, which returns the proportional reduction in
-  variance at level 1 and level 2 of linear mixed models with one grouping
-  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
-  (#334).
-
-* New function `test_r2()`, which compares the R2 of nested linear models in
-  sequential order. It returns the change in R2, a bootstrap confidence interval
-  of the change, and the F-test (#28).
 
 * `check_model()` for *brms* models that cannot be converted to frequentist
   models now also returns the outlier check, which uses Pareto k values from
@@ -121,10 +146,24 @@
   value is returned as `R2`, so that functions that use the `R2` column find it,
   and the printed output labels it R1.
 
-* New function `test_random()` tests each random effects term of `lmerMod`,
-  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
-  without the term, and reports p-values that account for the boundary of the
-  parameter space (#88).
+* `r2()` and `model_performance()` for `svyglm` models no longer report an
+  adjusted R2, because the design degrees of freedom gave invalid values (e.g.,
+  -3.3), and no adjusted R2 is defined for design-based fits. AICc and BIC are
+  omitted, because they have no design-based definition without a maximal model.
+  `Sigma` is the square root of the dispersion once *insight* returns that
+  value for `svyglm` models.
+
+* `model_performance()` accepts a named list of functions in `metrics`. Each
+  function is called with the model and adds columns to the result (#254).
+
+* `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
+  its confidence interval for nested models, computed from the F-statistic with
+  *effectsize* (#197).
+
+* `r2()` for linear models gets an `adjust` argument that selects the estimator
+  of the adjusted R2: `"traditional"` (default, unchanged), `"olkin-pratt"`,
+  `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
+  (Browne) (#349).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
@@ -135,13 +174,6 @@
 
 * `performance_accuracy()` can report held-out R2 for linear models with
   `metric = "r2"` (#364).
-
-* New function `test_clusters()` uses the `matchednull` package to compare a
-  selected cluster count with the counts obtained from matched-null data that
-  keep the observed margins and approximately the observed correlations. It
-  reports one of three outcomes (no detected excess, departure from the
-  reference model, below the reference range) and validates the return values of
-  the clustering function.
 
 * The `ci` argument in `binned_residuals()` is now recognized for `ci_method =
   "exact"`.
@@ -166,6 +198,18 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
+  likelihood that was used to fit the model by default, like `AIC()`.
+  `test_likelihoodratio()` now detects *glmmTMB* and *nlme* models that were
+  fitted by REML. It compares their REML likelihoods if the models have the same
+  fixed effects. In all other cases, the output says that the ML log-likelihood
+  was computed at the REML estimates (#1134).
+
+* `performance_rmse()` with `ci_method = "analytical"` uses the residual degrees
+  of freedom, not the number of observations. The intervals were too narrow, and
+  they did not contain the RMSE for mixed models or with `normalized = TRUE`. For
+  mixed and non-linear models, no analytical intervals are returned anymore.
 
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
@@ -243,6 +287,12 @@
 
 * `binned_residuals()` now uses the fitted observations for models fitted with
   `na.action = na.exclude` (#1038).
+
+* `check_model()` builds the Homogeneity of Variance panel of non-Gaussian
+  models from simulated quantile residuals when `residual_type = "simulated"`.
+  The reference line is flat for a correctly specified model, also for
+  binomial models with few trials and for Poisson and negative binomial models
+  with small counts (#1003).
 
 * `check_model()` no longer shows the Homogeneity of Variance panel for binomial
   models with a binary outcome. For these models, the panel's reference line is

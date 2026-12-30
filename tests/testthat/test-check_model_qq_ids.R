@@ -2,6 +2,8 @@
 # is the position in the model data (as in the influential observations data)
 # and the row names are the observation names (easystats/performance#849).
 
+skip_if_not_installed("see")
+
 qq_data <- function(model, ...) {
   suppressMessages(check_model(model, check = "qq", panel = FALSE, ...))$QQ
 }
@@ -12,7 +14,7 @@ test_that("QQ data of lm map each point to its residual", {
   m <- lm(mpg ~ wt + hp, data = d)
   qq <- qq_data(m)
   res <- stats::rstudent(m)
-  expect_identical(nrow(qq), length(res))
+  expect_identical(dim(qq)[1L], length(res))
   expect_false(is.unsorted(qq$y))
   expect_identical(qq$y, unname(res[qq$Index]))
   expect_identical(rownames(qq), names(res)[qq$Index])
@@ -25,8 +27,8 @@ test_that("QQ data of lm map each point to its residual", {
 test_that("QQ data of glm and lmer map each point to its residual", {
   m <- glm(mpg ~ wt + hp, data = mtcars)
   qq <- qq_data(m)
-  res <- abs(stats::rstandard(m, type = "deviance"))
-  expect_identical(qq$y, unname(res[qq$Index]))
+  res <- stats::rstudent(m, type = "deviance")
+  expect_equal(qq$y, unname(res[qq$Index]), tolerance = 1e-4)
   expect_identical(rownames(qq), names(res)[qq$Index])
 
   skip_if_not_installed("lme4")

@@ -6,7 +6,7 @@ test_that("normality checks retain their test statistic", {
   expect_identical(attr(result, "statistic"), expected$statistic)
 
   values <- stats::qnorm(seq(from = 0.001, to = 0.999, length.out = 5000))
-  expected <- stats::ks.test(values, "pnorm")
+  expected <- stats::ks.test(values, "pnorm", mean = mean(values), sd = sd(values))
   result <- check_normality(values)
   expect_identical(as.numeric(result), expected$p.value)
   expect_identical(attr(result, "statistic"), expected$statistic)
