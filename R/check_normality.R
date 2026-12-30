@@ -356,7 +356,14 @@ check_normality.BFBayesFactor <- check_normality.afex_aov
 .check_normality <- function(x, model, type = "residuals") {
   ts_result <- .safe({
     if (length(x) >= 5000) {
-      suppressWarnings(stats::ks.test(x, y = "pnorm", alternative = "two.sided"))
+      # we compare two normal distributions with same center and scale
+      suppressWarnings(stats::ks.test(
+        x,
+        y = "pnorm",
+        alternative = "two.sided",
+        mean = mean(x, na.rm = TRUE),
+        sd = stats::sd(x, na.rm = TRUE)
+      ))
     } else {
       stats::shapiro.test(x)
     }

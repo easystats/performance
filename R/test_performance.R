@@ -21,6 +21,11 @@
 #'   `test_bf()` describes models by their formulas, which can lead to
 #'   overly long lines in the output. `text_length` fixes the length of
 #'   lines to a specified limit.
+#' @param f2 Logical, for `test_wald()`. If `TRUE`, adds partial Cohen's f2 and
+#'   its confidence interval (columns `Cohens_f2`, `CI_low_f2`, `CI_high_f2`)
+#'   for each model compared to the preceding one. Requires package
+#'   **effectsize**.
+#' @param ci Confidence level of the interval for Cohen's f2 when `f2 = TRUE`.
 #' @param verbose Toggle warning and messages.
 #'
 #' @return A data frame containing the relevant indices.
@@ -78,10 +83,13 @@
 #' sets `REML = TRUE`). This default in `test_likelihoodratio()` intentional,
 #' because comparing information criteria based on REML fits requires the same
 #' fixed effects for all models, which is often not the case. Thus, while
-#' `anova.merMod()` automatically refits all models to REML when performing a
+#' `anova.merMod()` automatically refits all models with ML when performing a
 #' LRT, `test_likelihoodratio()` checks if a comparison based on REML fits is
 #' indeed valid, and if so, uses REML as default (else, ML is the default).
 #' Set the `estimator` argument explicitely to override the default behaviour.
+#' If models were fitted by REML and `estimator = "ML"`, the ML log-likelihood is
+#' computed at the REML estimates. The models are not refitted, so the test
+#' statistic can slightly differ from the one of `anova()`.
 #'
 #' ## Tests Description
 #'
@@ -152,6 +160,11 @@
 #'
 #' test_bf(m1, m2, m3)
 #' test_wald(m1, m2, m3) # Equivalent to anova(m1, m2, m3)
+#'
+#' # Add partial Cohen's f2 (see `effectsize::cohens_f_squared()`)
+#' if (requireNamespace("effectsize", quietly = TRUE)) {
+#'   test_wald(m1, m2, m3, f2 = TRUE)
+#' }
 #'
 #' # Equivalent to lmtest::lrtest(m1, m2, m3)
 #' test_likelihoodratio(m1, m2, m3, estimator = "ML")

@@ -50,3 +50,22 @@ test_that("performance_aicc works for Arima models", {
 
   expect_equal(performance_aicc(m_diff), expected_aicc_diff, tolerance = 1e-6)
 })
+
+test_that("performance_aic is equal to AIC for glmmTMB models fitted by REML", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("nlme")
+  data(Orthodont, package = "nlme")
+  d <- as.data.frame(Orthodont)
+
+  reml <- glmmTMB::glmmTMB(distance ~ age * Sex + (1 | Subject), data = d, REML = TRUE)
+  expect_equal(performance_aic(reml), AIC(reml), tolerance = 1e-6)
+  expect_equal(performance_aic(reml, estimator = "REML"), AIC(reml), tolerance = 1e-6)
+  k <- attr(logLik(reml), "df")
+  aicc <- AIC(reml) + 2 * k * (k + 1) / (nrow(d) - k - 1)
+  expect_equal(performance_aicc(reml), aicc, tolerance = 1e-6)
+  expect_equal(model_performance(reml, metrics = "AIC")$AIC, AIC(reml), tolerance = 1e-6)
+
+  ml <- update(reml, REML = FALSE)
+  expect_equal(performance_aic(ml), AIC(ml), tolerance = 1e-6)
+})
