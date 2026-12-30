@@ -45,28 +45,28 @@
     } else if (is.null(null_model)) {
       null_model <- insight::null_model(model, verbose = FALSE)
     }
-    statistic <- function(fit) {
+    simulated_components <- function(fit) {
       # the null model also needs the simulated response of the bootstrap sample
       null_fit <- if (!is.null(null_model)) {
         .safe(lme4::refit(null_model, stats::model.frame(fit)[[1]]))
       }
       components(fit, tolerance = 1e-10, null_model = null_fit)
     }
-    result <- .do_lme4_bootmer(model, statistic, iterations, dots = list(...))
+    result <- .do_lme4_bootmer(model, simulated_components, iterations, dots = list(...))
   } else {
     insight::check_if_installed("boot")
     # the call is `lme.formula()`, which is only found if nlme is attached
     if (identical(class(model), "lme")) {
       model$call[[1]] <- quote(nlme::lme)
     }
-    statistic <- function(data, indices) {
+    resampled_components <- function(data, indices) {
       data <- data[indices, ] # allows boot to select sample
       fit <- suppressWarnings(suppressMessages(stats::update(model, data = data)))
       components(fit, tolerance = tolerance)
     }
     result <- boot::boot(
       data = insight::get_data(model, verbose = FALSE),
-      statistic = statistic,
+      statistic = resampled_components,
       R = iterations,
       sim = "ordinary"
     )
