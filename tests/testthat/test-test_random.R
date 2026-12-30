@@ -1,3 +1,5 @@
+skip_on_cran()
+
 test_that("test_random, lme4 linear model", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("reformulas")
@@ -287,10 +289,10 @@ test_that("test_random, glmmTMB smooth terms are not tested", {
     Reaction ~ s(Days, k = 4) + (1 | Subject:half),
     data = ss
   )
-  no_half <- glmmTMB::glmmTMB(
+  no_half <- suppressWarnings(glmmTMB::glmmTMB(
     Reaction ~ s(Days, k = 4) + (1 | Subject),
     data = ss
-  )
+  ))
   ll <- vapply(
     list(m, no_subject, no_half),
     function(i) as.numeric(stats::logLik(i)),

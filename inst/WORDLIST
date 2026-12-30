@@ -314,6 +314,8 @@ analyse
 aov
 arXiv
 autocorrelated
+autocorrelogram
+backtick
 bartlett
 bayesplot
 bayestestR
@@ -389,6 +391,7 @@ multivariable
 nbinom
 nd
 noncentral
+nonmissing
 nonnest
 nonnormality
 overfitted
