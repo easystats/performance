@@ -85,6 +85,14 @@ test_that("models without a method for model.frame() use the computed response",
   expect_equal(rmse(m1), rmse(m2), tolerance = 1e-6)
 })
 
+test_that("residuals of models from estimatr use the computed response", {
+  skip_if_not_installed("estimatr")
+  m <- estimatr::iv_robust(log(mpg) ~ wt | hp, data = mtcars)
+  expected <- log(mtcars$mpg) - m$fitted.values
+  expect_equal(stats::residuals(m), expected, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(performance_rmse(m), sqrt(mean(expected^2)), tolerance = 1e-6)
+})
+
 test_that("r2_somers() uses the computed response of the model", {
   skip_if_not_installed("correlation")
   models <- computed_response_models()
