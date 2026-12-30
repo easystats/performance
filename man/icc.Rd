@@ -34,7 +34,8 @@ stricter the test will be. See \code{\link[performance:check_singularity]{perfor
 
 \item{ci}{Confidence resp. credible interval level. For \code{icc()}, \code{r2()}, and
 \code{rmse()}, confidence intervals are based on bootstrapped samples from the
-ICC, R2 or RMSE value. See \code{iterations}.}
+ICC, R2 or RMSE value. See \code{iterations}. For Bayesian models, \code{icc()} and
+\code{r2_nakagawa()} return credible intervals, see 'Details'.}
 
 \item{iterations}{Number of bootstrap-replicates when computing confidence
 intervals for the ICC, R2, RMSE etc.}
@@ -182,6 +183,20 @@ variance of the model. For mixed models with a simple random intercept,
 this is identical to the classical (adjusted) ICC.
 }
 
+\subsection{Intervals for Bayesian models}{
+
+For models from \strong{brms} and \strong{rstanarm}, the variance components are computed
+for each posterior draw. The result is the equal-tailed interval of the
+posterior draws of the ICC (\emph{Ionan et al. 2014}). \code{iterations} and \code{ci_method}
+have no effect, except for \code{ci_method = "analytical"}. For models with Poisson,
+negative binomial or beta family, the residual variance also depends on the
+mean of the null model (see \code{?insight::get_variance}). The draws of this mean
+come from the posterior distribution of the null model, which takes some time
+to fit. Credible intervals are not available for beta-binomial, zero-inflated
+and hurdle models, nor for binomial models with
+\code{approximation = "observation_level"}.
+}
+
 \subsection{Variance decomposition for brms-models}{
 
 If \code{model} is of class \code{brmsfit}, \code{icc()} might fail due to the large
@@ -274,6 +289,10 @@ icc(model, by_group = TRUE)
 \itemize{
 \item Hox, J. J. (2010). Multilevel analysis: techniques and applications
 (2nd ed). New York: Routledge.
+\item Ionan, A. C., Polley, M.-Y. C., McShane, L. M., and Dobbin, K. K. (2014).
+Comparison of confidence interval methods for an intra-class correlation
+coefficient (ICC). BMC Medical Research Methodology, 14, 121.
+\doi{10.1186/1471-2288-14-121}
 \item Nakagawa, S., Johnson, P. C. D., and Schielzeth, H. (2017). The
 coefficient of determination R2 and intra-class correlation coefficient
 from generalized linear mixed-effects models revisited and expanded.

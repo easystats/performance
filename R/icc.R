@@ -19,7 +19,8 @@
 #' and `?brms::posterior_predict`.
 #' @param ci Confidence resp. credible interval level. For `icc()`, `r2()`, and
 #' `rmse()`, confidence intervals are based on bootstrapped samples from the
-#' ICC, R2 or RMSE value. See `iterations`.
+#' ICC, R2 or RMSE value. See `iterations`. For Bayesian models, `icc()` and
+#' `r2_nakagawa()` return credible intervals, see 'Details'.
 #' @param by_group Logical, if `TRUE`, `icc()` returns the variance components
 #' for each random-effects level (if there are multiple levels). See 'Details'.
 #' @param iterations Number of bootstrap-replicates when computing confidence
@@ -54,6 +55,10 @@
 #' @references
 #'  - Hox, J. J. (2010). Multilevel analysis: techniques and applications
 #'    (2nd ed). New York: Routledge.
+#'  - Ionan, A. C., Polley, M.-Y. C., McShane, L. M., and Dobbin, K. K. (2014).
+#'    Comparison of confidence interval methods for an intra-class correlation
+#'    coefficient (ICC). BMC Medical Research Methodology, 14, 121.
+#'    \doi{10.1186/1471-2288-14-121}
 #'  - Nakagawa, S., Johnson, P. C. D., and Schielzeth, H. (2017). The
 #'    coefficient of determination R2 and intra-class correlation coefficient
 #'    from generalized linear mixed-effects models revisited and expanded.
@@ -137,6 +142,18 @@
 #' variance of the model. For mixed models with a simple random intercept,
 #' this is identical to the classical (adjusted) ICC.
 #'
+#' ## Intervals for Bayesian models
+#' For models from **brms** and **rstanarm**, the variance components are computed
+#' for each posterior draw. The result is the equal-tailed interval of the
+#' posterior draws of the ICC (_Ionan et al. 2014_). `iterations` and `ci_method`
+#' have no effect, except for `ci_method = "analytical"`. For models with Poisson,
+#' negative binomial or beta family, the residual variance also depends on the
+#' mean of the null model (see `?insight::get_variance`). The draws of this mean
+#' come from the posterior distribution of the null model, which takes some time
+#' to fit. Credible intervals are not available for beta-binomial, zero-inflated
+#' and hurdle models, nor for binomial models with
+#' `approximation = "observation_level"`.
+#'
 #' ## Variance decomposition for brms-models
 #' If `model` is of class `brmsfit`, `icc()` might fail due to the large
 #' variety of models and families supported by the **brms** package. In such
@@ -219,6 +236,11 @@ icc <- function(
     return(NULL)
   }
 
+  # the estimate and the interval of Bayesian models need the same null model
+  if (is.null(null_model) && !is.null(ci) && !is.na(ci) && !isTRUE(by_group)) {
+    null_model <- .null_model_bayesian(model, approximation)
+  }
+
   # calculate random effect variances
   vars <- .compute_random_vars(
     model,
@@ -288,56 +310,52 @@ icc <- function(
       ICC_unadjusted = icc_unadjusted
     )
 
-    # check if CIs are requested, and compute bootstrapped CIs
+    # check if CIs are requested, and compute them from samples of the variances
     if (!is.null(ci) && !is.na(ci)) {
       # this is experimental!
       if (identical(ci_method, "analytical")) {
-        result <- .safe(.analytical_icc_ci(model, ci))
-        if (is.null(result)) {
-          icc_ci_adjusted <- icc_ci_unadjusted <- NA
-        } else {
-          icc_ci_adjusted <- result$ICC_adjusted
-          icc_ci_unadjusted <- result$ICC_unadjusted
-        }
+        result <- .safe(.analytical_icc_ci(
+          model,
+          ci,
+          null_model = null_model,
+          approximation = approximation,
+          model_component = model_component
+        ))
       } else {
-        result <- .bootstrap_icc(model, iterations, tolerance, ci_method, ...)
-        # CI for adjusted ICC
-        icc_ci_adjusted <- as.vector(result$t[, 1])
-        icc_ci_adjusted <- icc_ci_adjusted[!is.na(icc_ci_adjusted)]
-        # validation check
-        if (length(icc_ci_adjusted) > 0) {
-          icc_ci_adjusted <- bayestestR::eti(icc_ci_adjusted, ci = ci)
-        } else {
-          icc_ci_adjusted <- NA
-        }
-        # CI for unadjusted ICC
-        icc_ci_unadjusted <- as.vector(result$t[, 2])
-        icc_ci_unadjusted <- icc_ci_unadjusted[!is.na(icc_ci_unadjusted)]
-        # validation check
-        if (length(icc_ci_unadjusted) > 0) {
-          icc_ci_unadjusted <- bayestestR::eti(icc_ci_unadjusted, ci = ci)
-        } else {
-          icc_ci_unadjusted <- NA
-        }
-        if ((all(is.na(icc_ci_adjusted)) || all(is.na(icc_ci_unadjusted))) && verbose) {
-          insight::format_warning(
-            "Could not compute confidence intervals for ICC. Try `ci_method = \"simple\"."
-          )
-        }
+        samples <- .sample_variances(
+          model,
+          vars,
+          iterations = iterations,
+          tolerance = tolerance,
+          ci_method = ci_method,
+          null_model = null_model,
+          approximation = approximation,
+          model_component = model_component,
+          verbose = verbose,
+          ...
+        )
+        total <- samples$random + samples$residual
+        result <- list(
+          ICC_adjusted = .samples_ci(samples$random / total, ci),
+          ICC_unadjusted = .samples_ci(samples$random / (samples$fixed + total), ci)
+        )
+      }
+      if (is.null(result)) {
+        result <- list(
+          ICC_adjusted = .samples_ci(NA, ci),
+          ICC_unadjusted = .samples_ci(NA, ci)
+        )
+      }
+      if (anyNA(unlist(result)) && verbose && !.is_stan_model(model)) {
+        insight::format_warning(
+          "Could not compute confidence intervals for ICC.",
+          if (is.null(ci_method)) "Try `ci_method = \"boot\"`."
+        )
       }
       out_ci <- data.frame(
-        ICC_adjusted = c(
-          CI_low = icc_ci_adjusted$CI_low,
-          CI_high = icc_ci_adjusted$CI_high
-        ),
-        ICC_conditional = c(
-          CI_low = icc_ci_unadjusted$CI_low,
-          CI_high = icc_ci_unadjusted$CI_high
-        ),
-        ICC_unadjusted = c(
-          CI_low = icc_ci_unadjusted$CI_low,
-          CI_high = icc_ci_unadjusted$CI_high
-        )
+        ICC_adjusted = unlist(result$ICC_adjusted[c("CI_low", "CI_high")]),
+        ICC_conditional = unlist(result$ICC_unadjusted[c("CI_low", "CI_high")]),
+        ICC_unadjusted = unlist(result$ICC_unadjusted[c("CI_low", "CI_high")])
       )
       out <- rbind(out, out_ci)
       attr(out, "ci") <- ci
@@ -635,42 +653,6 @@ print.icc_decomposed <- function(x, digits = 2, ...) {
 
 # bootstrapping ------------------
 
-# bootstrapping using package "boot"
-.boot_icc_fun <- function(data, indices, model, tolerance) {
-  d <- data[indices, ] # allows boot to select sample
-  fit <- suppressWarnings(suppressMessages(stats::update(model, data = d)))
-  vars <- .compute_random_vars(
-    fit,
-    tolerance,
-    verbose = isTRUE(getOption("easystats_errors", FALSE))
-  )
-  if (is.null(vars) || all(is.na(vars))) {
-    return(c(NA, NA))
-  }
-  c(
-    vars$var.random / (vars$var.random + vars$var.residual),
-    vars$var.random / (vars$var.fixed + vars$var.random + vars$var.residual)
-  )
-}
-
-
-# bootstrapping using "lme4::bootMer"
-.boot_icc_fun_lme4 <- function(model) {
-  vars <- .compute_random_vars(
-    model,
-    tolerance = 1e-10,
-    verbose = isTRUE(getOption("easystats_errors", FALSE))
-  )
-  if (is.null(vars) || all(is.na(vars))) {
-    return(c(NA, NA))
-  }
-  c(
-    vars$var.random / (vars$var.random + vars$var.residual),
-    vars$var.random / (vars$var.fixed + vars$var.random + vars$var.residual)
-  )
-}
-
-
 # prepare arguments for "lme4::bootMer"
 .do_lme4_bootmer <- function(model, .boot_fun, iterations, dots) {
   insight::check_if_installed(c("lme4", "boot"))
@@ -704,32 +686,6 @@ print.icc_decomposed <- function(x, digits = 2, ...) {
   }
   # bootsrap
   do.call(lme4::bootMer, args = my_args)
-}
-
-
-# main function for bootstrapping
-.bootstrap_icc <- function(model, iterations, tolerance, ci_method = NULL, ...) {
-  if (
-    inherits(model, c("merMod", "lmerMod", "glmmTMB")) && !identical(ci_method, "boot")
-  ) {
-    result <- .do_lme4_bootmer(
-      model,
-      .boot_icc_fun_lme4,
-      iterations,
-      dots = list(...)
-    )
-  } else {
-    insight::check_if_installed("boot")
-    result <- boot::boot(
-      data = insight::get_data(model, verbose = FALSE),
-      statistic = .boot_icc_fun,
-      R = iterations,
-      sim = "ordinary",
-      model = model,
-      tolerance = tolerance
-    )
-  }
-  result
 }
 
 

@@ -110,6 +110,11 @@ r2_nakagawa <- function(
   verbose = TRUE,
   ...
 ) {
+  # the estimate and the interval of Bayesian models need the same null model
+  if (is.null(null_model) && !is.null(ci) && !is.na(ci) && !isTRUE(by_group)) {
+    null_model <- .null_model_bayesian(model, approximation)
+  }
+
   # calculate random effect variances
   vars <- .compute_random_vars(
     model,
@@ -194,55 +199,57 @@ r2_nakagawa <- function(
     names(r2_marginal) <- "Marginal R2"
     out <- list(R2_conditional = r2_conditional, R2_marginal = r2_marginal)
 
-    # check if CIs are requested, and compute bootstrapped CIs
+    # check if CIs are requested, and compute them from samples of the variances
     if (!is.null(ci) && !is.na(ci)) {
       # this is experimental!
       if (identical(ci_method, "analytical")) {
-        result <- .safe(.analytical_icc_ci(model, ci, fun = "r2_nakagawa"))
-        if (is.null(result)) {
-          r2_ci_marginal <- r2_ci_conditional <- NA
-        } else {
-          r2_ci_marginal <- result$R2_marginal
-          r2_ci_conditional <- result$R2_conditional
-        }
+        result <- .safe(.analytical_icc_ci(
+          model,
+          ci,
+          fun = "r2_nakagawa",
+          null_model = null_model,
+          approximation = approximation,
+          model_component = model_component
+        ))
       } else {
-        result <- .bootstrap_r2_nakagawa(model, iterations, tolerance, ci_method, ...)
-        # CI for marginal R2
-        r2_ci_marginal <- as.vector(result$t[, 1])
-        r2_ci_marginal <- r2_ci_marginal[!is.na(r2_ci_marginal)]
-        # validation check
-        if (length(r2_ci_marginal) > 0) {
-          r2_ci_marginal <- bayestestR::eti(r2_ci_marginal, ci = ci)
-        } else {
-          r2_ci_marginal <- NA
-        }
-
-        # CI for unadjusted R2
-        r2_ci_conditional <- as.vector(result$t[, 2])
-        r2_ci_conditional <- r2_ci_conditional[!is.na(r2_ci_conditional)]
-        # validation check
-        if (length(r2_ci_conditional) > 0) {
-          r2_ci_conditional <- bayestestR::eti(r2_ci_conditional, ci = ci)
-        } else {
-          r2_ci_conditional <- NA
-        }
-
-        if ((all(is.na(r2_ci_marginal)) || all(is.na(r2_ci_conditional))) && verbose) {
-          insight::format_warning(
-            "Could not compute confidence intervals for R2. Try `ci_method = \"simple\"."
-          )
-        }
+        samples <- .sample_variances(
+          model,
+          vars,
+          iterations = iterations,
+          tolerance = tolerance,
+          ci_method = ci_method,
+          null_model = null_model,
+          approximation = approximation,
+          model_component = model_component,
+          verbose = verbose,
+          ...
+        )
+        total <- samples$fixed + samples$random + samples$residual
+        result <- list(
+          R2_conditional = .samples_ci((samples$fixed + samples$random) / total, ci),
+          R2_marginal = .samples_ci(samples$fixed / total, ci)
+        )
+      }
+      if (is.null(result)) {
+        result <- list(
+          R2_conditional = .samples_ci(NA, ci),
+          R2_marginal = .samples_ci(NA, ci)
+        )
+      }
+      if (anyNA(unlist(result)) && verbose && !.is_stan_model(model)) {
+        insight::format_warning(
+          "Could not compute confidence intervals for R2.",
+          if (is.null(ci_method)) "Try `ci_method = \"boot\"`."
+        )
       }
 
       out$R2_marginal <- c(
         out$R2_marginal,
-        CI_low = r2_ci_marginal$CI_low,
-        CI_high = r2_ci_marginal$CI_high
+        unlist(result$R2_marginal[c("CI_low", "CI_high")])
       )
       out$R2_conditional <- c(
         out$R2_conditional,
-        CI_low = r2_ci_conditional$CI_low,
-        CI_high = r2_ci_conditional$CI_high
+        unlist(result$R2_conditional[c("CI_low", "CI_high")])
       )
 
       attr(out, "ci") <- ci
@@ -307,78 +314,4 @@ print.r2_nakagawa <- function(x, digits = 3, ...) {
   cat(out)
   cat("\n")
   invisible(x)
-}
-
-
-# bootstrapping --------------
-
-# bootstrapping using package "boot"
-.boot_r2_fun <- function(data, indices, model, tolerance) {
-  d <- data[indices, ] # allows boot to select sample
-  fit <- suppressWarnings(suppressMessages(stats::update(model, data = d)))
-  vars <- .compute_random_vars(
-    fit,
-    tolerance,
-    verbose = isTRUE(getOption("easystats_errors", FALSE))
-  )
-  if (is.null(vars) || all(is.na(vars))) {
-    return(c(NA, NA))
-  }
-  # Calculate R2 values
-  if (insight::is_empty_object(vars$var.random) || is.na(vars$var.random)) {
-    c(vars$var.fixed / (vars$var.fixed + vars$var.residual), NA)
-  } else {
-    c(
-      vars$var.fixed / (vars$var.fixed + vars$var.random + vars$var.residual),
-      (vars$var.fixed + vars$var.random) /
-        (vars$var.fixed + vars$var.random + vars$var.residual)
-    )
-  }
-}
-
-# bootstrapping using "lme4::bootMer"
-.boot_r2_fun_lme4 <- function(model) {
-  vars <- .compute_random_vars(
-    model,
-    tolerance = 1e-10,
-    verbose = isTRUE(getOption("easystats_errors", FALSE))
-  )
-  if (is.null(vars) || all(is.na(vars))) {
-    return(c(NA, NA))
-  }
-  # Calculate R2 values
-  if (insight::is_empty_object(vars$var.random) || is.na(vars$var.random)) {
-    c(vars$var.fixed / (vars$var.fixed + vars$var.residual), NA)
-  } else {
-    c(
-      vars$var.fixed / (vars$var.fixed + vars$var.random + vars$var.residual),
-      (vars$var.fixed + vars$var.random) /
-        (vars$var.fixed + vars$var.random + vars$var.residual)
-    )
-  }
-}
-
-# main bootstrap function
-.bootstrap_r2_nakagawa <- function(model, iterations, tolerance, ci_method = NULL, ...) {
-  if (
-    inherits(model, c("merMod", "lmerMod", "glmmTMB")) && !identical(ci_method, "boot")
-  ) {
-    result <- .do_lme4_bootmer(
-      model,
-      .boot_r2_fun_lme4,
-      iterations,
-      dots = list(...)
-    )
-  } else {
-    insight::check_if_installed("boot")
-    result <- boot::boot(
-      data = insight::get_data(model, verbose = FALSE),
-      statistic = .boot_r2_fun,
-      R = iterations,
-      sim = "ordinary",
-      model = model,
-      tolerance = tolerance
-    )
-  }
-  result
 }
