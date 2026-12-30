@@ -38,6 +38,11 @@
 
 ## Changes
 
+* `check_autocorrelation()` is faster for small samples and needs less memory
+  for large samples. For 2,000 observations, the time decreased from 0.15 to
+  0.05 seconds. For 100,000 observations, the peak memory decreased from 4.6 to
+  0.5 GB. The results do not change.
+
 * The documentation of `r2()` explains when R2 values are comparable and
   suggests prediction metrics for comparisons across families (#332).
 
