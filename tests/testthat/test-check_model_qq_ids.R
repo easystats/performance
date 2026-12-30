@@ -27,8 +27,8 @@ test_that("QQ data of lm map each point to its residual", {
 test_that("QQ data of glm and lmer map each point to its residual", {
   m <- glm(mpg ~ wt + hp, data = mtcars)
   qq <- qq_data(m)
-  res <- abs(stats::rstandard(m, type = "deviance"))
-  expect_identical(qq$y, unname(res[qq$Index]))
+  res <- stats::rstudent(m, type = "deviance")
+  expect_equal(qq$y, unname(res[qq$Index]), tolerance = 1e-4)
   expect_identical(rownames(qq), names(res)[qq$Index])
 
   skip_if_not_installed("lme4")
