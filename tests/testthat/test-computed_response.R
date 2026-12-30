@@ -75,13 +75,14 @@ test_that("r2() of Gaussian GLMs uses the computed response (insight, #1437)", {
 
 test_that("models without a method for model.frame() use the computed response", {
   skip_if_not_installed("nlme")
-  d <- transform(mtcars, log_mpg = log(mpg))
+  # unique name, because `get_data()` prefers global objects for these models
+  log_cars <- transform(mtcars, log_mpg = log(mpg))
   rmse <- function(x) performance_rmse(x, normalized = TRUE)
-  m1 <- nlme::gls(log(mpg) ~ wt, data = d)
-  m2 <- nlme::gls(log_mpg ~ wt, data = d)
+  m1 <- nlme::gls(log(mpg) ~ wt, data = log_cars)
+  m2 <- nlme::gls(log_mpg ~ wt, data = log_cars)
   expect_equal(rmse(m1), rmse(m2), tolerance = 1e-6)
-  m1 <- nlme::lme(log(mpg) ~ wt, random = ~ 1 | cyl, data = d)
-  m2 <- nlme::lme(log_mpg ~ wt, random = ~ 1 | cyl, data = d)
+  m1 <- nlme::lme(log(mpg) ~ wt, random = ~ 1 | cyl, data = log_cars)
+  m2 <- nlme::lme(log_mpg ~ wt, random = ~ 1 | cyl, data = log_cars)
   expect_equal(rmse(m1), rmse(m2), tolerance = 1e-6)
 })
 
