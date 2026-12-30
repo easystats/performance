@@ -335,7 +335,9 @@
 # with this name if the parameter has a formula or a fixed value
 .posterior_draws <- function(model, parameter) {
   if (!inherits(model, "brmsfit")) {
-    as.matrix(model)[, parameter]
+    draws <- as.matrix(model)
+    # rstanarm uses the name "(phi)" for the precision of beta models
+    draws[, intersect(c(parameter, sprintf("(%s)", parameter)), colnames(draws))]
   } else if (parameter %in% brms::variables(model)) {
     as.vector(as.matrix(model, variable = parameter))
   } else {

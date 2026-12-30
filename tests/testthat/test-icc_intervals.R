@@ -48,6 +48,24 @@ test_that("icc and r2_nakagawa, credible intervals of linear mixed models, #1142
     interval((fixed + random) / total),
     tolerance = 1e-3
   )
+
+  # without fixed intercept
+  m <- suppressWarnings(rstanarm::stan_glmer(
+    Reaction ~ 0 + Days + (1 | Subject),
+    data = sleepstudy,
+    family = gaussian(),
+    chains = 1,
+    iter = 200,
+    seed = 123,
+    refresh = 0
+  ))
+  samples <- .posterior_variances(m, NULL, NULL, "lognormal", verbose = FALSE)
+  expect_equal(
+    samples$random,
+    as.matrix(m)[, "Sigma[Subject:(Intercept),(Intercept)]"],
+    tolerance = 1e-6,
+    ignore_attr = TRUE
+  )
 })
 
 test_that("icc, credible intervals of count models, #1142", {
@@ -77,6 +95,92 @@ test_that("icc, credible intervals of count models, #1142", {
   out <- icc(m, ci = 0.9)
   expect_gt(out$ICC_adjusted[1], out$ICC_adjusted[2])
   expect_lt(out$ICC_adjusted[1], out$ICC_adjusted[3])
+})
+
+test_that("icc, residual variance for the families in rstanarm, #1142", {
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("mgcv")
+  set.seed(123)
+  d <- data.frame(g = gl(8, 12))
+  eta <- 0.5 + stats::rnorm(8, sd = 0.5)[d$g]
+  d$binary <- stats::rbinom(96, 1, stats::plogis(eta))
+  d$count <- stats::rnbinom(96, size = 3, mu = exp(eta))
+  d$positive <- stats::rgamma(96, shape = 4, scale = exp(eta) / 4)
+  d$proportion <- stats::rbeta(96, 10 * stats::plogis(eta), 10 * stats::plogis(-eta))
+  # models without predictors are their own null model
+  fit <- function(formula, family) {
+    suppressWarnings(rstanarm::stan_glmer(
+      formula,
+      data = d,
+      family = family,
+      chains = 1,
+      iter = 200,
+      seed = 123,
+      refresh = 0
+    ))
+  }
+  residual <- function(m, approximation = "lognormal") {
+    .posterior_variances(m, NULL, m, approximation, verbose = FALSE)$residual
+  }
+  random <- "Sigma[g:(Intercept),(Intercept)]"
+
+  m <- fit(binary ~ 1 + (1 | g), stats::binomial())
+  variances <- as.matrix(m)[, random]
+  expect_equal(
+    icc(m, ci = 0.95)$ICC_adjusted[2:3],
+    interval(variances / (variances + pi^2 / 3)),
+    tolerance = 1e-6
+  )
+
+  m <- fit(count ~ 1 + (1 | g), rstanarm::neg_binomial_2())
+  draws <- as.matrix(m)
+  mu <- exp(draws[, "(Intercept)"] + draws[, random] / 2)
+  cv2 <- unname(1 / mu + 1 / draws[, "reciprocal_dispersion"])
+  expect_equal(residual(m), log1p(cv2), tolerance = 1e-6)
+  expect_equal(residual(m, "trigamma"), trigamma(1 / cv2), tolerance = 1e-6)
+
+  m <- fit(positive ~ 1 + (1 | g), stats::Gamma("log"))
+  expect_equal(residual(m), log1p(1 / unname(as.matrix(m)[, "shape"])), tolerance = 1e-6)
+
+  m <- fit(proportion ~ 1 + (1 | g), mgcv::betar())
+  draws <- as.matrix(m)
+  mu <- unname(stats::plogis(draws[, "(Intercept)"]))
+  phi <- unname(draws[, "(phi)"])
+  expect_equal(residual(m), 1 / (mu * (1 - mu) * (1 + phi)), tolerance = 1e-6)
+  expect_equal(
+    residual(m, "trigamma"),
+    trigamma(mu * phi) + trigamma((1 - mu) * phi),
+    tolerance = 1e-6
+  )
+})
+
+test_that("icc, residual variance for the families in brms, #1142", {
+  skip_if_not_installed("brms")
+  draws <- list(sigma = c(1, 2), nu = c(4, 1.5), shape = c(2, 4))
+  mu <- c(2, 5)
+  local_mocked_bindings(
+    .posterior_draws = function(model, parameter) draws[[parameter]],
+    .posterior_null_mean = function(null_model) mu
+  )
+  d <- data.frame(y = rep(1:4, 6), g = gl(6, 4))
+  residual <- function(family) {
+    # the model is not compiled
+    m <- brms::brm(y ~ 1 + (1 | g), data = d, family = family, empty = TRUE)
+    .posterior_variance_distribution(m, NULL, m, "lognormal")
+  }
+  expect_equal(residual(brms::student()), c(2, Inf), tolerance = 1e-6)
+  expect_equal(residual(brms::skew_normal()), c(1, 4), tolerance = 1e-6)
+  expect_equal(residual(brms::lognormal()), c(1, 4), tolerance = 1e-6)
+  expect_equal(residual(stats::Gamma("log")), log1p(1 / c(2, 4)), tolerance = 1e-6)
+  expect_equal(residual(brms::geometric()), log1p(1 / mu + 1), tolerance = 1e-6)
+  expect_equal(
+    residual(brms::negbinomial()),
+    log1p(1 / mu + 1 / c(2, 4)),
+    tolerance = 1e-6
+  )
+  # not supported
+  expect_null(residual(brms::weibull()))
+  expect_null(residual(brms::hurdle_lognormal()))
 })
 
 test_that("icc, credible intervals of brms models, #1142", {
@@ -142,6 +246,17 @@ test_that("icc, intervals are missing if they are not available", {
   )
   expect_identical(out$ICC_unadjusted[2:3], c(NA_real_, NA_real_))
   expect_equal(out$ICC_adjusted[1], icc(m)$ICC_adjusted, tolerance = 1e-6)
+
+  # no analytical interval for models without predictors
+  m <- glmmTMB::glmmTMB(mpg ~ 1 + (1 | cyl), data = mtcars, family = Gamma("log"))
+  expect_warning(
+    {
+      out <- r2_nakagawa(m, ci = 0.95, ci_method = "analytical")
+    },
+    regex = "Could not compute confidence intervals"
+  )
+  expect_identical(unname(out$R2_marginal[2:3]), c(NA_real_, NA_real_))
+  expect_identical(unname(out$R2_conditional[2:3]), c(NA_real_, NA_real_))
 })
 
 test_that("intervals for models from nlme", {
