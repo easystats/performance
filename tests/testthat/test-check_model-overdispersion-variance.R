@@ -45,3 +45,28 @@ test_that("overdispersion plot variance, glm.nb", {
   out <- .model_diagnostic_overdispersion(m, residual_type = "normal")
   expect_equal(out$V, expected, tolerance = 1e-6, ignore_attr = TRUE)
 })
+
+test_that("overdispersion plot variance, pscl hurdle", {
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  for (count_dist in c("poisson", "geometric", "negbin")) {
+    for (zero_dist in c("binomial", "negbin")) {
+      m <- pscl::hurdle(
+        art ~ fem + mar + ment | ment,
+        data = bioChemists,
+        dist = count_dist,
+        zero.dist = zero_dist
+      )
+      d <- data.frame(Predicted = stats::predict(m, type = "response"))
+      expect_equal(
+        .expected_variance(m, insight::model_info(m), d),
+        .pscl_variance(m),
+        tolerance = 1e-6,
+        ignore_attr = TRUE
+      )
+    }
+  }
+  # the plot data use this variance
+  out <- .model_diagnostic_overdispersion(m)
+  expect_equal(out$V, .pscl_variance(m), tolerance = 1e-6, ignore_attr = TRUE)
+})

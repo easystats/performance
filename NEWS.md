@@ -364,6 +364,10 @@
   distribution, and for `glm.nb` models (package *MASS*). It now uses the theta
   parameter of the model.
 
+* The overdispersion plot of `check_model()` used the expected variance of a
+  zero-inflated model for `hurdle` models (package *pscl*). It now uses the
+  variance of the hurdle model.
+
 # performance 0.20.0
 
 ## Changes
