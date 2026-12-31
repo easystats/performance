@@ -881,6 +881,14 @@
     mu_c <- .fitted_rows(stats::predict(model, type = "count"), model)
     # Var(Y) = (1 - p) * Var(C) + p * (1 - p) * E[C]^2
     expected_var <- (1 - p) * .pscl_count_variance(model, mu_c) + p * (1 - p) * mu_c^2
+  } else if (inherits(model, "hurdle")) {
+    # pscl: zeros come from the zero part only, and positive counts from the
+    # zero-truncated count distribution C. `predict(type = "zero")` is the
+    # ratio r = P(Y > 0) / P(C > 0), so that P(Y = y) = r * P(C = y) for y > 0
+    # and Var(Y) = r * E[C^2] - E[Y]^2
+    r <- .get_zprob()
+    mu_c <- .fitted_rows(stats::predict(model, type = "count"), model)
+    expected_var <- r * (.pscl_count_variance(model, mu_c) + mu_c^2) - d$Predicted^2
   } else if (!faminfo$is_zero_inflated) {
     # handle models without zero-inflation component
     if (faminfo$is_poisson) {
