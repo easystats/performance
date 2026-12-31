@@ -359,6 +359,11 @@
 * Fixed `performance_roc()` to collapse tied predicted probabilities into a
   single ROC curve point, making the curve and AUC invariant to row order.
 
+* The overdispersion plot of `check_model()` used a wrong expected variance for
+  `zeroinfl` models (package *pscl*) with a negative binomial or geometric count
+  distribution, and for `glm.nb` models (package *MASS*). It now uses the theta
+  parameter of the model.
+
 # performance 0.20.0
 
 ## Changes
