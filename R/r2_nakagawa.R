@@ -110,6 +110,14 @@ r2_nakagawa <- function(
   verbose = TRUE,
   ...
 ) {
+  # R2 by group needs the null model, so we fit it once for all variances
+  if (isTRUE(by_group) && is.null(null_model)) {
+    null_model <- insight::null_model(
+      model,
+      verbose = isTRUE(getOption("easystats_errors", FALSE))
+    )
+  }
+
   # calculate random effect variances
   vars <- .compute_random_vars(
     model,
@@ -143,15 +151,10 @@ r2_nakagawa <- function(
       )
     }
 
-    # null-model
-    if (is.null(null_model)) {
-      null_model <- insight::null_model(
-        model,
-        verbose = isTRUE(getOption("easystats_errors", FALSE))
-      )
-    }
+    # the null model is its own null model
     vars_null <- insight::get_variance(
       null_model,
+      null_model = null_model,
       tolerance = tolerance,
       verbose = isTRUE(getOption("easystats_errors", FALSE))
     )

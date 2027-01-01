@@ -34,7 +34,7 @@ r2_somers <- function(model) {
   }
 
   input <- data.frame(
-    y = .recode_to_zero(insight::get_response(model, verbose = FALSE)),
+    y = .recode_to_zero(.model_response(model)),
     pred = stats::predict(model, type = "response"),
     stringsAsFactors = FALSE
   )

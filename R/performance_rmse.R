@@ -105,7 +105,7 @@ print.performance_rmse <- function(x, ...) {
   if (normalized) {
     # get response
     resp <- datawizard::to_numeric(
-      insight::get_response(model, verbose = FALSE),
+      .model_response(model),
       dummy_factors = FALSE,
       preserve_levels = TRUE
     )

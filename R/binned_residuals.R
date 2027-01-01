@@ -150,7 +150,7 @@ binned_residuals <- function(
   }
 
   # make sure response is 0/1 (and numeric)
-  y0 <- .recode_to_zero(insight::get_response(model, verbose = FALSE))
+  y0 <- .recode_to_zero(.model_response(model))
 
   # calculate residuals
   y <- switch(

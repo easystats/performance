@@ -286,15 +286,18 @@ check_predictions.stanreg <- function(
     resp_string <- insight::find_terms(model)[[resp]]$response
   }
 
-  if (
-    !is.null(resp_string) &&
-      length(resp_string) == 1 &&
-      !is.null(insight::find_transformation(resp_string))
-  ) {
-    out <- .backtransform_sims(out, resp_string)
+  # for a known transformation, such as `log(y)`, simulations and response are
+  # shown on the scale of `y`, otherwise on the scale of the model
+  response <- .model_response(model)
+  trans <- .response_transformation(resp_string)
+  if (!is.null(trans)) {
+    out[] <- lapply(out, trans$inverse)
+    # for several responses, this is a data frame with the variables
+    if (!is.data.frame(response)) {
+      response <- trans$inverse(response)
+    }
   }
 
-  response <- insight::get_response(model)
   if (is.data.frame(response)) {
     if (!is.null(resp)) {
       # the first response term is the outcome, e.g. "y" for "y | trials(n)"
@@ -551,7 +554,7 @@ pp_check.lm <- function(
   # we need the formula and the response values to check for matrix responses
   # or proportions in binomial models
   model_response <- insight::find_response(object, combine = TRUE)
-  response_values <- insight::get_response(object)
+  response_values <- .model_response(object)
 
   # if we have a matrix-response, continue here...
   if (grepl("^cbind\\((.*)\\)", model_response) || is.matrix(response_values)) {
@@ -649,17 +652,14 @@ pp_check.lm <- function(
     ))
   }
 
-  # get response data, and response term, to check for transformations
-  response <- insight::get_response(object)
+  # for a known transformation, such as `log(y)`, simulations and response are
+  # shown on the scale of `y`, otherwise on the scale of the model
+  response <- .model_response(object)
   resp_string <- insight::find_terms(object)$response
-
-  # check for transformed response, and backtransform simulations
-  if (
-    !is.null(resp_string) &&
-      length(resp_string) == 1 &&
-      !is.null(insight::find_transformation(resp_string))
-  ) {
-    out <- .backtransform_sims(out, resp_string)
+  trans <- .response_transformation(resp_string)
+  if (!is.null(trans)) {
+    out[] <- lapply(out, trans$inverse)
+    response <- trans$inverse(response)
   }
 
   # sanity check - do we have a ratio or similar?
@@ -700,7 +700,7 @@ pp_check.glm <- function(
   # we need the formula and the response values to check for matrix responses
   # or proportions in binomial models
   model_response <- insight::find_response(object, combine = TRUE)
-  response_values <- insight::get_response(object)
+  response_values <- .model_response(object)
 
   # if we have no matrix-response, continue here...
   if (!grepl("^cbind\\((.*)\\)", model_response) && !is.matrix(response_values)) {
@@ -966,12 +966,16 @@ plot.performance_pp_check <- function(x, ...) {
 }
 
 
-.backtransform_sims <- function(sims, resp_string) {
-  trans <- insight::get_transformation(resp_string)
-  if (!is.null(trans)) {
-    sims[] <- lapply(sims, trans$inverse)
+# Returns the functions for a known transformation of the response, such as
+# `log(y)`, and `NULL` for responses such as `y`, `y / 10` or `status == 2`
+.response_transformation <- function(resp_string) {
+  if (
+    length(resp_string) != 1 ||
+      identical(insight::find_transformation(resp_string), "identity")
+  ) {
+    return(NULL)
   }
-  sims
+  insight::get_transformation(resp_string, verbose = FALSE)
 }
 
 

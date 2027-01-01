@@ -208,7 +208,7 @@ r2_posterior.brmsfit <- function(model, verbose = TRUE, ...) {
             re.form = NA,
             re_formula = NA,
           )
-          y <- insight::get_response(model)
+          y <- .model_response(model)
           br2 <- list(
             R2_Bayes = as.vector(rstantools::bayes_R2(pred_cond, y = y)),
             R2_Bayes_marginal = as.vector(rstantools::bayes_R2(pred_marginal, y = y))
