@@ -22,6 +22,12 @@ May be abbreviated.}
 The p-value of the test statistics. A p-value < 0.05 indicates a
 significant deviation from normal distribution. When a test is performed,
 the \code{statistic} attribute contains the test statistic for each p-value.
+For regression models, the \code{qq} attribute contains the data for the Q-Q
+plot, the same data that \code{\link[=check_model]{check_model()}} uses: the sorted residuals (\code{y})
+and their theoretical quantiles (\code{x}). Its \code{qq_type} attribute is
+\code{"normal"} for signed residuals against normal quantiles, or
+\code{"halfnormal"} for absolute deviance residuals against half-normal
+quantiles.
 }
 \description{
 Check model for (non-)normality of residuals.
@@ -33,9 +39,10 @@ normal distribution. Note that this formal test almost always yields
 significant results for the distribution of residuals and visual inspection
 (e.g. Q-Q plots) are preferable. For generalized linear models, no formal
 statistical test is carried out. Rather, there's only a \code{plot()} method for
-GLMs. This plot shows a half-normal Q-Q plot of the absolute value of the
-standardized deviance residuals is shown (in line with changes in
-\code{plot.lm()} for R 4.3+).
+GLMs. For Gaussian models, the Q-Q plot data are the signed studentized
+residuals. For other families, they are the absolute values of the
+standardized deviance residuals against half-normal quantiles (in line with
+changes in \code{plot.lm()} for R 4.3+).
 }
 \note{
 For mixed-effects models, studentized residuals, and \emph{not}
