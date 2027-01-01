@@ -12,12 +12,12 @@
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
 #'   significant deviation from normal distribution. When a test is performed,
 #'   the `statistic` attribute contains the test statistic for each p-value.
-#'   For regression models, the `qq` attribute contains the data for the Q-Q
-#'   plot, the same data that [`check_model()`] uses: the sorted residuals (`y`)
-#'   and their theoretical quantiles (`x`). Its `qq_type` attribute is
-#'   `"normal"` for signed residuals against normal quantiles, or
-#'   `"halfnormal"` for absolute deviance residuals against half-normal
-#'   quantiles.
+#'   For regression models (with `effects = "fixed"`), the `qq` attribute
+#'   contains the data for the Q-Q plot, the same data that [`check_model()`]
+#'   uses with `residual_type = "normal"`: the sorted residuals (`y`) and their
+#'   theoretical quantiles (`x`). Its `qq_type` attribute is `"normal"` for
+#'   signed residuals against normal quantiles, or `"halfnormal"` for absolute
+#'   deviance residuals against half-normal quantiles.
 #'
 #' @note For mixed-effects models, studentized residuals, and *not*
 #' standardized residuals, are used for the test. There is also a
@@ -32,10 +32,10 @@
 #' significant results for the distribution of residuals and visual inspection
 #' (e.g. Q-Q plots) are preferable. For generalized linear models, no formal
 #' statistical test is carried out. Rather, there's only a `plot()` method for
-#' GLMs. For Gaussian models, the Q-Q plot data are the signed studentized
-#' residuals. For other families, they are the absolute values of the
-#' standardized deviance residuals against half-normal quantiles (in line with
-#' changes in `plot.lm()` for R 4.3+).
+#' GLMs. For Gaussian models, the Q-Q plot data are signed residuals against
+#' normal quantiles. For other families, they are the absolute values of the
+#' (standardized, where available) deviance residuals against half-normal
+#' quantiles (in line with changes in `plot.lm()` for R 4.3+).
 #'
 #' @examplesIf insight::check_if_installed("see", minimum_version = "0.9.1", quietly = TRUE)
 #' m <<- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
