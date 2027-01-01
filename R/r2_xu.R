@@ -33,7 +33,7 @@ r2_xu <- function(model) {
 
   .r2_xu <- 1 -
     stats::var(stats::residuals(model, verbose = FALSE)) /
-      stats::var(insight::get_response(model, verbose = FALSE))
+      stats::var(.model_response(model))
   names(.r2_xu) <- "Xu's R2"
   .r2_xu
 }

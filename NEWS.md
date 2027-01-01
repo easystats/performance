@@ -38,6 +38,21 @@
 
 ## Changes
 
+* `check_normality()` stores the data for its Q-Q plot in the `qq` attribute,
+  the same data that `check_model(residual_type = "normal")` uses: signed
+  residuals against normal quantiles for linear models, and absolute deviance
+  residuals against half-normal quantiles for other families. P-values do not
+  change (#1146).
+
+* `r2_nakagawa(by_group = TRUE)` is faster for generalized linear mixed models,
+  because it fits the null model once. Before, it fitted the null model three
+  times.
+
+* `check_autocorrelation()` is faster for small samples and needs less memory
+  for large samples. For 2,000 observations, the time decreased from 0.15 to
+  0.05 seconds. For 100,000 observations, the peak memory decreased from 4.6 to
+  0.5 GB. The results do not change.
+
 * The documentation of `r2()` explains when R2 values are comparable and
   suggests prediction metrics for comparisons across families (#332).
 
@@ -159,6 +174,10 @@
   `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
   (Browne) (#349).
 
+* `check_collinearity()` has a `check_collinearity.glmgee()` method with a
+  `vcov` argument. The default (`"robust"`) keeps the previous results.
+  `vcov = "model"` gives VIFs that match those of an equivalent `glm` (#901).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
@@ -193,12 +212,18 @@
 
 ## Bug fixes
 
-* `check_singularity()` for models from *lme4*, *robustlmm* and *glmmTMB* no
-  longer depends on the unit of the outcome. Models for outcomes with small
-  values, such as reaction times in seconds, were reported as singular, and
-  `r2()` and `icc()` then ignored their random effects. Models with many random
-  effects that have small variances are also no longer reported as singular
-  (#1138).
+* Functions that compare the response with predictions now use the response as
+  the model does (easystats/insight#1437). For a response that is computed in the
+  formula, such as `status == 2`, `factor(status)`, `I(count + 1)` or `log(y)`,
+  they used the values of the variable. The results were wrong without a message,
+  or the function stopped with an error. This affected `r2()` for Gaussian GLMs,
+  `r2_efron()`, `r2_ferrari()`, `r2_mlm()`, `r2_prediction()`, `r2_somers()`,
+  `r2_tjur()`, `r2_xu()`, `r2_zeroinflated()`, `performance_mae()`,
+  `performance_rmse()` with `normalized = TRUE`, `performance_cv()`,
+  `performance_accuracy()`, `performance_logloss()`, `performance_pcp()`,
+  `performance_score()`, `binned_residuals()`, `check_distribution()`,
+  `check_predictions()`, `check_zeroinflation()`, and the overdispersion plot of
+  `check_model()`.
 
 * `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
   likelihood that was used to fit the model by default, like `AIC()`.
@@ -256,6 +281,13 @@
   observation as reference when the test uses simulated residuals. The reference
   now includes the random effects of mixed models, so that the plot agrees with
   the test (#464).
+
+* `check_singularity()` for models from *lme4*, *robustlmm* and *glmmTMB* no
+  longer depends on the unit of the outcome. Models for outcomes with small
+  values, such as reaction times in seconds, were reported as singular, and
+  `r2()` and `icc()` then ignored their random effects. Models with many random
+  effects that have small variances are also no longer reported as singular
+  (#1138).
 
 * `check_zeroinflation()` uses the negative binomial distribution to predict
   zeros for negative binomial models from *fixest* and *glmx*. It used the
@@ -365,6 +397,15 @@
 
 * Fixed `performance_roc()` to collapse tied predicted probabilities into a
   single ROC curve point, making the curve and AUC invariant to row order.
+
+* The overdispersion plot of `check_model()` used a wrong expected variance for
+  `zeroinfl` models (package *pscl*) with a negative binomial or geometric count
+  distribution, and for `glm.nb` models (package *MASS*). It now uses the theta
+  parameter of the model.
+
+* The overdispersion plot of `check_model()` used the expected variance of a
+  zero-inflated model for `hurdle` models (package *pscl*). It now uses the
+  variance of the hurdle model.
 
 # performance 0.20.0
 

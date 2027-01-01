@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.56
+Version: 0.20.0.60
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -78,7 +78,7 @@ Depends:
     R (>= 4.0)
 Imports:
     bayestestR (>= 0.20.0),
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     datawizard (>= 1.5.0),
     stats,
     methods,
@@ -117,6 +117,7 @@ Suggests:
     ggdag,
     glmmTMB (>= 1.1.12),
     glmnet,
+    glmtoolbox,
     glmx,
     GPArotation,
     graphics,
@@ -185,4 +186,4 @@ Config/Needs/website:
     easystats/easystatstemplate
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
-Remotes: easystats/bayestestR, florianhartig/DHARMa/DHARMa
+Remotes: easystats/insght, easystats/parameters, easystats/bayestestR, florianhartig/DHARMa/DHARMa

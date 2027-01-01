@@ -68,7 +68,7 @@ performance_pcp <- function(model, ci = 0.95, method = "Herron", verbose = TRUE)
     )
   }
 
-  resp <- insight::get_response(model, verbose = verbose)
+  resp <- .model_response(model, verbose = verbose)
 
   if (!is.null(ncol(resp)) && ncol(resp) > 1) {
     if (verbose) {
@@ -93,9 +93,9 @@ performance_pcp <- function(model, ci = 0.95, method = "Herron", verbose = TRUE)
   }
 
   m0 <- suppressWarnings(stats::glm(
-    formula = stats::as.formula(sprintf("%s ~ 1", insight::find_response(model))),
+    response ~ 1,
     family = stats::binomial(link = "logit"),
-    data = insight::get_data(model, verbose = FALSE),
+    data = data.frame(response = resp, stringsAsFactors = TRUE),
     weights = stats::weights(model)
   ))
 
@@ -160,8 +160,8 @@ as.data.frame.performance_pcp <- function(x, row.names = NULL, ...) {
 # utilities --------------------------------------
 
 .performance_pcp <- function(model, m0, ci, method, verbose = TRUE) {
-  y_full <- .recode_to_zero(insight::get_response(model, verbose = verbose))
-  y_null <- .recode_to_zero(insight::get_response(m0, verbose = verbose))
+  y_full <- .recode_to_zero(.model_response(model, verbose = verbose))
+  y_null <- .recode_to_zero(.model_response(m0, verbose = verbose))
 
   n_full <- suppressWarnings(insight::n_obs(model))
   n_null <- suppressWarnings(insight::n_obs(m0))

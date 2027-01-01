@@ -50,7 +50,7 @@ r2_zeroinflated <- function(model, method = "default") {
 
 .r2_zi_correlation <- function(model) {
   r2_zi <- stats::cor(
-    insight::get_response(model, verbose = FALSE),
+    .model_response(model),
     stats::predict(model, type = "response")
   )^2
   names(r2_zi) <- "R2 for ZI-models"
@@ -62,7 +62,7 @@ r2_zeroinflated <- function(model, method = "default") {
   n <- insight::n_obs(model)
   k <- length(insight::find_parameters(model)[["conditional"]])
 
-  y <- insight::get_response(model, verbose = FALSE)
+  y <- .model_response(model)
 
   var_fixed <- sum((stats::fitted(model) - mean(y))^2)
   var_resid <- sum(stats::residuals(model, type = "pearson")^2)
