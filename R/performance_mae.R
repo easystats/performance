@@ -28,7 +28,7 @@ performance_mae.default <- function(model, verbose = TRUE, ...) {
 
   pred <- .safe(insight::get_predicted(model, ci = NULL, verbose = verbose, ...))
 
-  observed <- insight::get_response(model)
+  observed <- .model_response(model, verbose = verbose)
   mean(abs(observed - pred))
 }
 

@@ -74,16 +74,14 @@ r2_mlm.mlm <- function(model, verbose = TRUE, ...) {
   if (length(intercept_col) > 0) {
     mm <- mm[, -intercept_col, drop = FALSE]
   }
-  rho2_vec <- 1 -
-    stats::cancor(
-      mm,
-      insight::get_response(model)
-    )$cor^2
+  # the response matrix of the model, e.g. for `cbind(log(y1), y2)`
+  response <- stats::model.response(stats::model.frame(model))
+  rho2_vec <- 1 - stats::cancor(mm, response)$cor^2
   R_xy <- 1 - Reduce(`*`, rho2_vec, 1)
 
   resid_cov <- stats::cov(residuals(model))
-  resp_cov <- stats::cov(insight::get_response(model))
-  qq <- ncol(insight::get_response(model))
+  resp_cov <- stats::cov(response)
+  qq <- ncol(response)
   V_xy <- qq - sum(diag(solve(resp_cov) %*% resid_cov))
   P_xy <- V_xy / qq
 

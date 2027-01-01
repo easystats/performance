@@ -1,6 +1,57 @@
 # performance (devel)
 
+## New functions
+
+* New function `r2_prediction()` calculates R2 from predicted and observed values.
+  It gives the same value for models with and without an intercept term in
+  the formula (#491).
+
+* New function `test_clusters()` uses the `matchednull` package to compare a
+  selected cluster count with the counts obtained from matched-null data that
+  keep the observed margins and approximately the observed correlations. It
+  reports one of three outcomes (no detected excess, departure from the
+  reference model, below the reference range) and validates the return values of
+  the clustering function.
+
+* New function `test_random()` tests each random effects term of `lmerMod`,
+  `glmerMod` and `glmmTMB` models with a likelihood ratio test against the model
+  without the term, and reports p-values that account for the boundary of the
+  parameter space (#88).
+
+* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
+  model is below tolerance thresholds (equivalence test) (#614).
+
+* New function `r2_multilevel()`, which returns the proportional reduction in
+  variance at level 1 and level 2 of linear mixed models with one grouping
+  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
+  (#334).
+
+* New function `test_r2()`, which compares the R2 of nested linear models in
+  sequential order. It returns the change in R2, a bootstrap confidence interval
+  of the change, and the F-test (#28).
+
+* New function `item_guttman()` computes Guttman's lambda 1 to 6 reliability
+  coefficients (lambda 3 is Cronbach's alpha) for a set of items (#96).
+
+* New `sqrt()` methods for the output of `r2()` and `model_performance()`
+  transform R2 values into multiple correlations R (#371).
+
 ## Changes
+
+* `check_normality()` stores the data for its Q-Q plot in the `qq` attribute,
+  the same data that `check_model(residual_type = "normal")` uses: signed
+  residuals against normal quantiles for linear models, and absolute deviance
+  residuals against half-normal quantiles for other families. P-values do not
+  change (#1146).
+
+* `r2_nakagawa(by_group = TRUE)` is faster for generalized linear mixed models,
+  because it fits the null model once. Before, it fitted the null model three
+  times.
+
+* `check_autocorrelation()` is faster for small samples and needs less memory
+  for large samples. For 2,000 observations, the time decreased from 0.15 to
+  0.05 seconds. For 100,000 observations, the peak memory decreased from 4.6 to
+  0.5 GB. The results do not change.
 
 * The documentation of `r2()` explains when R2 values are comparable and
   suggests prediction metrics for comparisons across families (#332).
@@ -12,8 +63,8 @@
   multivariate normality, multivariate outliers (Mahalanobis distance), and
   standardized residual covariances (#128).
 
-* `performance_cv()` supports `glm` models and has a new metric `"Deviance"`, the
-  mean deviance of the held-out observations (#413).
+* `performance_cv()` supports `glm` models and has a new metric `"Deviance"`,
+  the mean deviance of the held-out observations (#413).
 
 * `check_predictions()` and `check_model()` work for *sdmTMB* models, and
   `check_overdispersion()` supports them using simulated residuals (#800).
@@ -22,17 +73,14 @@
   `insight::standardize_column_order()`. This needs a version of *insight* that
   has the method for `compare_performance` objects (#502).
 
-* New function `test_rmsea_equivalence()` tests whether the RMSEA of a *lavaan*
-  model is below tolerance thresholds (equivalence test) (#614).
-
-* The QQ data of `check_model()` have an `Index` column with the position of
-  the observation of each residual in the model data, and the row names are the
-  observation names of the residuals. Before, the row names came from the
-  sorted fitted values (#849).
+* The QQ data of `check_model()` have an `Index` column with the position of the
+  observation of each residual in the model data, and the row names are the
+  observation names of the residuals. Before, the row names came from the sorted
+  fitted values (#849).
 
 * `check_autocorrelation()` stores the residual autocorrelation function in the
-  `acf` attribute and gains a `maximum_lag` argument. `plot()` draws the residual
-  autocorrelogram with the *see* package (#274).
+  `acf` attribute and gains a `maximum_lag` argument. `plot()` draws the
+  residual autocorrelogram with the *see* package (#274).
 
 * `check_predictions()` supports models fit with *parsnip* by checking the
   underlying model (easystats/easystats#452).
@@ -53,16 +101,10 @@
   check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
   fitted with `log_lik = TRUE` (#412).
 
+* `check_zeroinflation()` gets a `weighted` argument that weights observed and
+  predicted zero counts by the prior weights of the model (#475).
+
 * The package license changed from GPL-3 to MIT (#368).
-
-* New function `r2_multilevel()`, which returns the proportional reduction in
-  variance at level 1 and level 2 of linear mixed models with one grouping
-  factor, using the measures of Snijders and Bosker and of Raudenbush and Bryk
-  (#334).
-
-* New function `test_r2()`, which compares the R2 of nested linear models in
-  sequential order. It returns the change in R2, a bootstrap confidence
-  interval of the change, and the F-test (#28).
 
 * `check_model()` for *brms* models that cannot be converted to frequentist
   models now also returns the outlier check, which uses Pareto k values from
@@ -71,8 +113,8 @@
 
 * `test_vuong()` gives an informative error for mixed models. Vuong's test
   assumes independent observations, and it previously failed with an error from
-  `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For mixed
-  models, it skips Vuong's test and reports the Bayes factor only (#186).
+  `CompQuadForm::imhof()`. `test_performance()` has no `test` argument. For
+  mixed models, it skips Vuong's test and reports the Bayes factor only (#186).
 
 * `r2_nagelkerke()` for `DirichletRegModel` models uses an intercept-only null
   model for all components (requires a version of *insight* with `null_model()`
@@ -81,15 +123,15 @@
   because the log-likelihood is a log density. Use `r2_coxsnell()` instead
   (#683).
 
-* `r2()` for `DirichletRegModel` models returns the pseudo-R2 of Riera et al. (2025),
-  the squared correlation between observed and fitted proportions, averaged
-  across response categories. The values per category are returned as
+* `r2()` for `DirichletRegModel` models returns the pseudo-R2 of Riera et al.
+  (2025), the squared correlation between observed and fitted proportions,
+  averaged across response categories. The values per category are returned as
   `R2_categories`. `r2_mcfadden()` supports `DirichletRegModel` models (#683).
 
 * `r2_mcfadden()` returns `NA` with a warning when the log-likelihood of the
-  model or of the null model is not negative, because McFadden's R2 is
-  undefined then. This affects models with positive log-likelihoods, such as
-  Dirichlet or Gaussian models with small residual variance (#683).
+  model or of the null model is not negative, because McFadden's R2 is undefined
+  then. This affects models with positive log-likelihoods, such as Dirichlet or
+  Gaussian models with small residual variance (#683).
 
 * `model_performance()`, `performance_logloss()`, `performance_score()`,
   `r2_tjur()`, and `binned_residuals()` work for binary models from
@@ -98,20 +140,12 @@
   for `lrm` models.
 
 * `check_predictions()` and the `"pp_check"` panel of `check_model()` support
-  linear mixed models from package *nlme* (`lme`). Responses are simulated
-  from the fixed effects, new random effects and the residual variance.
-  Models with `correlation` or `weights` structures give an error (#499).
+  linear mixed models from package *nlme* (`lme`). Responses are simulated from
+  the fixed effects, new random effects and the residual variance. Models with
+  `correlation` or `weights` structures give an error (#499).
 * `check_model()` stops with an informative error naming the model class when no
   check can be computed, e.g., for `glmnet` models, instead of failing with a
   viewport error (#301).
-
-* `r2()` and `model_performance()` for quantile regression models from package
-  *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
-  compares the check loss of the model with that of the intercept-only model at
-  the same quantile. They previously reported a squared-error R2, which is not
-  a quantile regression measure. `rqs` objects give one value per quantile.
-  The value is returned as `R2`, so that functions that use the `R2` column find
-  it, and the printed output labels it R1.
 
 * `check_normality()` supports `stanreg` and `brmsfit` models (#354). For
   `stanreg`, the residuals are based on the posterior medians of the
@@ -121,6 +155,37 @@
 * `check_model()` no longer refits Bayesian models with `prior_PD = TRUE` and no
   longer requires prior samples for `brmsfit` objects. The refit result was not
   used by any plot (#354).
+
+* `r2()` and `model_performance()` for quantile regression models from package
+  *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
+  compares the check loss of the model with that of the intercept-only model at
+  the same quantile. They previously reported a squared-error R2, which is not a
+  quantile regression measure. `rqs` objects give one value per quantile. The
+  value is returned as `R2`, so that functions that use the `R2` column find it,
+  and the printed output labels it R1.
+
+* `r2()` and `model_performance()` for `svyglm` models no longer report an
+  adjusted R2, because the design degrees of freedom gave invalid values (e.g.,
+  -3.3), and no adjusted R2 is defined for design-based fits. AICc and BIC are
+  omitted, because they have no design-based definition without a maximal model.
+  `Sigma` is the square root of the dispersion once *insight* returns that
+  value for `svyglm` models.
+
+* `model_performance()` accepts a named list of functions in `metrics`. Each
+  function is called with the model and adds columns to the result (#254).
+
+* `test_wald()` gains arguments `f2` and `ci` to report partial Cohen's f2 and
+  its confidence interval for nested models, computed from the F-statistic with
+  *effectsize* (#197).
+
+* `r2()` for linear models gets an `adjust` argument that selects the estimator
+  of the adjusted R2: `"traditional"` (default, unchanged), `"olkin-pratt"`,
+  `"pratt"`, `"population"` (positive-part Pratt), and `"cross-validity"`
+  (Browne) (#349).
+
+* `check_collinearity()` has a `check_collinearity.glmgee()` method with a
+  `vcov` argument. The default (`"robust"`) keeps the previous results.
+  `vcov = "model"` gives VIFs that match those of an equivalent `glm` (#901).
 
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
@@ -132,20 +197,13 @@
 * `performance_accuracy()` can report held-out R2 for linear models with
   `metric = "r2"` (#364).
 
-* New function `test_clusters()` uses the `matchednull` package to compare a
-  selected cluster count with the counts obtained from matched-null data that
-  keep the observed margins and approximately the observed correlations. It
-  reports one of three outcomes (no detected excess, departure from the
-  reference model, below the reference range) and validates the return values
-  of the clustering function.
-
-* The `ci` argument in `binned_residuals()` is now recognized for
-  `ci_method = "exact"`.
+* The `ci` argument in `binned_residuals()` is now recognized for `ci_method =
+  "exact"`.
 
 * Support `stats::binomial("cloglog")` link in `r2_mckelvey()`.
 
-* Use `model_performance(model, metrics = "F")` to report the overall F test
-  for a univariate linear model (#174).
+* Use `model_performance(model, metrics = "F")` to report the overall F test for
+  a univariate linear model (#174).
 
 * Skip fitted-value diagnostics for constant predictions in `check_model()`.
 
@@ -162,6 +220,31 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* Functions that compare the response with predictions now use the response as
+  the model does (easystats/insight#1437). For a response that is computed in the
+  formula, such as `status == 2`, `factor(status)`, `I(count + 1)` or `log(y)`,
+  they used the values of the variable. The results were wrong without a message,
+  or the function stopped with an error. This affected `r2()` for Gaussian GLMs,
+  `r2_efron()`, `r2_ferrari()`, `r2_mlm()`, `r2_prediction()`, `r2_somers()`,
+  `r2_tjur()`, `r2_xu()`, `r2_zeroinflated()`, `performance_mae()`,
+  `performance_rmse()` with `normalized = TRUE`, `performance_cv()`,
+  `performance_accuracy()`, `performance_logloss()`, `performance_pcp()`,
+  `performance_score()`, `binned_residuals()`, `check_distribution()`,
+  `check_predictions()`, `check_zeroinflation()`, and the overdispersion plot of
+  `check_model()`.
+
+* `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
+  likelihood that was used to fit the model by default, like `AIC()`.
+  `test_likelihoodratio()` now detects *glmmTMB* and *nlme* models that were
+  fitted by REML. It compares their REML likelihoods if the models have the same
+  fixed effects. In all other cases, the output says that the ML log-likelihood
+  was computed at the REML estimates (#1134).
+
+* `performance_rmse()` with `ci_method = "analytical"` uses the residual degrees
+  of freedom, not the number of observations. The intervals were too narrow, and
+  they did not contain the RMSE for mixed models or with `normalized = TRUE`. For
+  mixed and non-linear models, no analytical intervals are returned anymore.
 
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
@@ -193,20 +276,20 @@
 * `test_performance()` fixed an inverted `insight::formula_ok()` check when
   checking multiple models.
 
-* Additional minor bug fixes for `as.dag()` (missing backtick in error
-  message), `check_htest()` (avoiding duplicate `solve()` calls in `.MVN_hz()`),
+* Additional minor bug fixes for `as.dag()` (missing backtick in error message),
+  `check_htest()` (avoiding duplicate `solve()` calls in `.MVN_hz()`),
   `check_model_diagnostics()` (removing duplicate zero-inflated negative
   binomial branch), `check_overdispersion()` (typo in default error message),
   `check_singularity()` (removing unused variable), `item_reliability()`
   (respecting `verbose = FALSE` when fewer than three columns are passed),
-  `simulate_residuals()` (removing dead `NULL` branch in `.simres_statistics()`),
-  and `.recode_to_zero()` (vectorized subtraction).
+  `simulate_residuals()` (removing dead `NULL` branch in
+  `.simres_statistics()`), and `.recode_to_zero()` (vectorized subtraction).
 
 * The overdispersion panel of `check_model()` and `plot()` for
   `check_overdispersion()` use the mean squared simulated residual of each
-  observation as reference when the test uses simulated residuals. The
-  reference now includes the random effects of mixed models, so that the plot
-  agrees with the test (#464).
+  observation as reference when the test uses simulated residuals. The reference
+  now includes the random effects of mixed models, so that the plot agrees with
+  the test (#464).
 
 * `check_zeroinflation()` uses the negative binomial distribution to predict
   zeros for negative binomial models from *fixest* and *glmx*. It used the
@@ -214,22 +297,22 @@
   reported zero-inflation for models that fit the zeros.
 
 * `performance_pcp()` returns `NULL` for binomial models with a proportion
-  response instead of a meaningless percentage. `model_performance()` omits `PCP`
-  for these models.
+  response instead of a meaningless percentage. `model_performance()` omits
+  `PCP` for these models.
 
-* `model_performance()` no longer fails for multivariate *brms* models with
-  "$ operator is invalid for atomic vectors". It returns one row per response
-  with the R2 of that response, and the marginal R2 for mixed models.
+* `model_performance()` no longer fails for multivariate *brms* models with "$
+  operator is invalid for atomic vectors". It returns one row per response with
+  the R2 of that response, and the marginal R2 for mixed models.
 
 * `plot()` for `check_overdispersion()` results no longer fails when the test
   did not use simulated residuals, for example for Poisson `glm()` models.
 
-* `check_model()` falls back to model residuals for the default Q-Q plot if
-  it cannot simulate residuals, as with some ordered categorical GAMs (#794).
+* `check_model()` falls back to model residuals for the default Q-Q plot if it
+  cannot simulate residuals, as with some ordered categorical GAMs (#794).
 
-* `print()` for `check_heteroscedasticity()` results of non-Gaussian `glm()`
-  and `glmmTMB` models no longer fails. These results have no test, and
-  `print()` now says to use `plot()`.
+* `print()` for `check_heteroscedasticity()` results of non-Gaussian `glm()` and
+  `glmmTMB` models no longer fails. These results have no test, and `print()`
+  now says to use `plot()`.
 
 * `r2_coxsnell()` and `r2_nagelkerke()` now compute pseudo-$R^2$ values from
   model log-likelihoods (`stats::logLik()`) rather than unscaled deviances
@@ -240,13 +323,19 @@
 * `binned_residuals()` now uses the fitted observations for models fitted with
   `na.action = na.exclude` (#1038).
 
-* `check_model()` no longer shows the Homogeneity of Variance panel for
-  binomial models with a binary outcome. For these models, the panel's
-  reference line is curved even when the model is correct, so earlier plots
-  were misleading. Asking for the panel by name gives a message pointing to the
-  binned residuals panel, or an error when no other requested check can be
-  shown. Models with `cbind()` or proportion outcomes, and count models, still
-  show the panel (#1003).
+* `check_model()` builds the Homogeneity of Variance panel of non-Gaussian
+  models from simulated quantile residuals when `residual_type = "simulated"`.
+  The reference line is flat for a correctly specified model, also for
+  binomial models with few trials and for Poisson and negative binomial models
+  with small counts (#1003).
+
+* `check_model()` no longer shows the Homogeneity of Variance panel for binomial
+  models with a binary outcome. For these models, the panel's reference line is
+  curved even when the model is correct, so earlier plots were misleading.
+  Asking for the panel by name gives a message pointing to the binned residuals
+  panel, or an error when no other requested check can be shown. Models with
+  `cbind()` or proportion outcomes, and count models, still show the panel
+  (#1003).
 
 * `performance_hosmer()` returned wrong results for models with a
   `cbind(successes, failures)` response, or with proportions and the number of
@@ -256,10 +345,10 @@
 
 * `check_homogeneity()` now gives an informative error when a group formed by
   the predictors has fewer than 2 observations, as with continuous predictors,
-  or when the model has no predictors. Before, the Bartlett test failed with
-  an unclear error, and the Fligner-Killeen test returned a p-value that was
-  not valid, because each value of a continuous predictor was treated as its
-  own group.
+  or when the model has no predictors. Before, the Bartlett test failed with an
+  unclear error, and the Fligner-Killeen test returned a p-value that was not
+  valid, because each value of a continuous predictor was treated as its own
+  group.
 
 * `performance_hosmer()` no longer fails with "'breaks' are not unique" when
   fitted values are tied. It now uses each tied cut point once, bases the
@@ -275,19 +364,19 @@
 * `check_outliers()` for `fixest_multi` objects now passes `method` and
   `threshold` on to each model. Before, both arguments were ignored.
 
-* The documentation of `variance_decomposition()` no longer suggests
-  `robust = TRUE` for negative variance ratios, since it is already the
-  default. It now explains that a negative ratio can be interpreted as 0,
-  because it arises from a random effect variance close to zero (#204).
+* The documentation of `variance_decomposition()` no longer suggests `robust =
+  TRUE` for negative variance ratios, since it is already the default. It now
+  explains that a negative ratio can be interpreted as 0, because it arises from
+  a random effect variance close to zero (#204).
 
-* `performance_cv()` with `method = "loo"` no longer uses the hat-value
-  shortcut for models where it is not exact (e.g. mixed models from *lme4*,
-  robust regression, or Gaussian models with a non-identity link). For mixed
-  models, the shortcut over-stated out-of-sample accuracy, because the hat
-  values condition on variance parameters estimated with the left-out
-  observation included. These models are now refitted for each
-  left-out observation. The shortcut is still used for `lm()` and Gaussian
-  `glm()` with identity link, where it is exact.
+* `performance_cv()` with `method = "loo"` no longer uses the hat-value shortcut
+  for models where it is not exact (e.g. mixed models from *lme4*, robust
+  regression, or Gaussian models with a non-identity link). For mixed models,
+  the shortcut over-stated out-of-sample accuracy, because the hat values
+  condition on variance parameters estimated with the left-out observation
+  included. These models are now refitted for each left-out observation. The
+  shortcut is still used for `lm()` and Gaussian `glm()` with identity link,
+  where it is exact.
 
 * Fix self-distance and sampling bugs, and performance-improvements in
   `check_clusterstructure()`.
@@ -310,6 +399,15 @@
 
 * Fixed `performance_roc()` to collapse tied predicted probabilities into a
   single ROC curve point, making the curve and AUC invariant to row order.
+
+* The overdispersion plot of `check_model()` used a wrong expected variance for
+  `zeroinfl` models (package *pscl*) with a negative binomial or geometric count
+  distribution, and for `glm.nb` models (package *MASS*). It now uses the theta
+  parameter of the model.
+
+* The overdispersion plot of `check_model()` used the expected variance of a
+  zero-inflated model for `hurdle` models (package *pscl*). It now uses the
+  variance of the hurdle model.
 
 # performance 0.20.0
 

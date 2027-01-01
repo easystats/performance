@@ -92,7 +92,7 @@ simulate_residuals <- function(x, iterations = 250, ...) {
 .simulate_residuals_sdmtmb <- function(x, iterations, ...) {
   out <- DHARMa::createDHARMa(
     simulatedResponse = as.matrix(stats::simulate(x, nsim = iterations, ...)),
-    observedResponse = insight::get_response(x, verbose = FALSE),
+    observedResponse = .model_response(x),
     fittedPredictedResponse = stats::predict(x, type = "response")$est,
     integerResponse = isTRUE(insight::model_info(x, verbose = FALSE)$is_count)
   )
@@ -115,7 +115,7 @@ print.performance_simres <- function(x, ...) {
     x$nSim,
     " simulations. Use `check_residuals()` to check",
     " uniformity of residuals or `residuals()` to extract simulated residuals.",
-    " It is recommended to refer to `?DHARMa::simulateResiudals` and",
+    " It is recommended to refer to `?DHARMa::simulateResiduals` and",
     " `vignette(\"DHARMa\")` for more information about different settings",
     " in particular situations or for particular models.\n"
   )

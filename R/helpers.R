@@ -61,7 +61,10 @@
   }
   REML <- identical(estimator, "REML")
 
-  if (inherits(x, c("vgam", "vglm"))) {
+  if (inherits(x, "svyglm")) {
+    # design-based BIC requires a maximal model, see `survey::BIC()`
+    out <- NULL
+  } else if (inherits(x, c("vgam", "vglm"))) {
     insight::check_if_installed("VGAM")
     out <- .adjust_ic_jacobian(x, VGAM::BIC(x))
   } else if (inherits(x, "bayesx")) {
@@ -96,6 +99,52 @@
   } else {
     stats::fitted(model)
   }
+}
+
+
+# The response as the model uses it. `insight::get_response()` returns the
+# variables, for example `status` if the response is `status == 2`, while
+# predictions and residuals refer to the computed response. With `data`, the
+# response is computed for new data. A response with several columns is then a
+# matrix.
+.model_response <- function(model, data = NULL, verbose = FALSE) {
+  # not `.safe()`, which lets errors through with `easystats_errors = TRUE`
+  try_or_null <- function(code) tryCatch(code, error = function(e) NULL)
+  out <- NULL
+
+  model_formula <- try_or_null(insight::find_formula(model, verbose = FALSE)$conditional)
+  if (is.call(try_or_null(model_formula[[2]]))) {
+    out <- try_or_null(stats::model.response(
+      if (is.null(data)) {
+        stats::model.frame(model)
+      } else {
+        # the terms of the model include, for example, the mean for `scale(y)`
+        stats::model.frame(stats::terms(model), data, na.action = stats::na.pass)
+      }
+    ))
+    # classes without `model.frame()`, such as models from nlme and fixest
+    if (is.null(out) && is.null(data)) {
+      out <- try_or_null(stats::model.response(stats::model.frame(
+        stats::update(model_formula, . ~ 1),
+        insight::get_data(model, verbose = FALSE),
+        na.action = stats::na.pass
+      )))
+    }
+  }
+
+  # plain variables, and responses with several columns, such as `cbind()`
+  if (is.null(data) && (is.null(out) || !is.null(dim(out)))) {
+    return(insight::get_response(model, verbose = verbose))
+  }
+  if (is.null(out)) {
+    return(as.data.frame(data)[[insight::find_response(model)[1]]])
+  }
+  if (!is.null(dim(out))) {
+    return(out)
+  }
+
+  # drop names and classes such as "pseries", but keep the levels of factors
+  if (is.factor(out)) unname(out) else as.vector(out)
 }
 
 

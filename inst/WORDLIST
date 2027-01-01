@@ -72,6 +72,7 @@ Durbin
 Dxy
 Döring
 EFA
+effectsize
 ELPD
 EQS
 Econometrica
@@ -108,6 +109,8 @@ Gnanadesikan
 Graham
 Gregorich
 Guilford
+Guttman
+Guttman's
 GVIF
 GVIFs
 Hartig
@@ -244,6 +247,7 @@ Ruxton
 Saez
 sdmTMB
 SEM
+Shieh
 Snijders
 SRMR
 Savalei
@@ -263,6 +267,7 @@ Specifity
 Sphericity
 Springer
 Stata
+Stram
 Strohmaier
 Subscales
 TLI
@@ -308,6 +313,8 @@ analyse
 aov
 arXiv
 autocorrelated
+autocorrelogram
+backtick
 bartlett
 bayesplot
 bayestestR
@@ -347,6 +354,7 @@ gjo
 glm
 glmmTMB
 glmrob
+glmtoolbox
 grey
 heteroskedasticity
 homoscedasticity
@@ -383,6 +391,7 @@ multivariable
 nbinom
 nd
 noncentral
+nonmissing
 nonnest
 nonnormality
 overfitted

@@ -12,6 +12,12 @@
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
 #'   significant deviation from normal distribution. When a test is performed,
 #'   the `statistic` attribute contains the test statistic for each p-value.
+#'   For regression models (with `effects = "fixed"`), the `qq` attribute
+#'   contains the data for the Q-Q plot, the same data that [`check_model()`]
+#'   uses with `residual_type = "normal"`: the sorted residuals (`y`) and their
+#'   theoretical quantiles (`x`). Its `qq_type` attribute is `"normal"` for
+#'   signed residuals against normal quantiles, or `"halfnormal"` for absolute
+#'   deviance residuals against half-normal quantiles.
 #'
 #' @note For mixed-effects models, studentized residuals, and *not*
 #' standardized residuals, are used for the test. There is also a
@@ -26,9 +32,10 @@
 #' significant results for the distribution of residuals and visual inspection
 #' (e.g. Q-Q plots) are preferable. For generalized linear models, no formal
 #' statistical test is carried out. Rather, there's only a `plot()` method for
-#' GLMs. This plot shows a half-normal Q-Q plot of the absolute value of the
-#' standardized deviance residuals is shown (in line with changes in
-#' `plot.lm()` for R 4.3+).
+#' GLMs. For Gaussian models, the Q-Q plot data are signed residuals against
+#' normal quantiles. For other families, they are the absolute values of the
+#' (standardized, where available) deviance residuals against half-normal
+#' quantiles (in line with changes in `plot.lm()` for R 4.3+).
 #'
 #' @examplesIf insight::check_if_installed("see", minimum_version = "0.9.1", quietly = TRUE)
 #' m <<- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
@@ -71,6 +78,7 @@ check_normality.default <- function(x, ...) {
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "effects") <- "fixed"
+  attr(p.val, "qq") <- .normality_qq_data(x)
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   p.val
@@ -117,6 +125,7 @@ check_normality.glm <- function(x, ...) {
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(out, "effects") <- "fixed"
   attr(out, "model_info") <- insight::model_info(x)
+  attr(out, "qq") <- .normality_qq_data(x, attr(out, "model_info"))
   class(out) <- unique(c("check_normality", "see_check_normality", class(out)))
 
   insight::format_alert(
@@ -320,6 +329,9 @@ check_normality.merMod <- function(x, effects = "fixed", ...) {
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "effects") <- effects
+  if (effects == "fixed") {
+    attr(p.val, "qq") <- .normality_qq_data(x, info)
+  }
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   p.val
@@ -372,6 +384,7 @@ check_normality.afex_aov <- function(x, ...) {
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "qq") <- .normality_qq_data(x)
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   invisible(p.val)
@@ -384,10 +397,30 @@ check_normality.BFBayesFactor <- check_normality.afex_aov
 
 # helper ---------------------
 
+# Data for the Q-Q plot, the same as in `check_model()`: signed residuals
+# against normal quantiles for linear models, or absolute deviance residuals
+# against half-normal quantiles for other GLMs (see `attr(, "qq_type")`).
+# NULL if the residuals cannot be extracted.
+.normality_qq_data <- function(model, model_info = NULL) {
+  if (is.null(model_info)) {
+    model_info <- .safe(insight::model_info(model, verbose = FALSE))
+  }
+  .safe(suppressMessages(suppressWarnings(
+    .model_diagnostic_qq(model, model_info = model_info, verbose = FALSE)
+  )))
+}
+
 .check_normality <- function(x, model, type = "residuals") {
   ts_result <- .safe({
     if (length(x) >= 5000) {
-      suppressWarnings(stats::ks.test(x, y = "pnorm", alternative = "two.sided"))
+      # we compare two normal distributions with same center and scale
+      suppressWarnings(stats::ks.test(
+        x,
+        y = "pnorm",
+        alternative = "two.sided",
+        mean = mean(x, na.rm = TRUE),
+        sd = stats::sd(x, na.rm = TRUE)
+      ))
     } else {
       stats::shapiro.test(x)
     }

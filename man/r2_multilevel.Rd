@@ -49,7 +49,7 @@ interpreted with caution when those predictors are not meaningfully centered
 (e.g., group-mean or grand-mean centered).
 }
 \examples{
-\dontshow{if (insight::check_if_installed("lme4")) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("lme4", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 model <- lme4::lmer(Sepal.Length ~ Petal.Length + (1 | Species), data = iris)
 r2_multilevel(model)
 \dontshow{\}) # examplesIf}

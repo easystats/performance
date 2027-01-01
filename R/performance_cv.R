@@ -82,7 +82,7 @@ performance_cv <- function(
         "`glm` models need a response that is a single column of the model data."
       )
     }
-    resp_ref <- model_data[[resp.name]]
+    resp_ref <- .model_response(model)
     if (is.factor(resp_ref)) {
       resp_ref <- levels(resp_ref)[1]
       to_num <- function(y) if (is.factor(y)) as.numeric(y != resp_ref) else y
@@ -94,7 +94,7 @@ performance_cv <- function(
   if (!is.null(data)) {
     method <- "holdout"
     stack <- TRUE # Stacking is implicit for a single test set
-    test_resp <- to_num(data[, resp.name])
+    test_resp <- to_num(.model_response(model, data))
     test_pred <- insight::get_predicted(model, ci = NULL, data = data)
     test_resd <- test_resp - test_pred
 
@@ -109,7 +109,7 @@ performance_cv <- function(
 
     # Re-fit model on training data and predict on the holdout (test) data
     model_upd <- stats::update(model, data = model_data[train_i, ])
-    test_resp <- to_num(model_data[-train_i, resp.name])
+    test_resp <- to_num(.model_response(model_upd, model_data[-train_i, ]))
     test_pred <- insight::get_predicted(
       model_upd,
       ci = NULL,
@@ -122,7 +122,7 @@ performance_cv <- function(
     # Shortcut for exact LOO MSE using hat values (leverage), avoiding the
     # need to refit the model N times. Exact only when the fit is a linear
     # smoother whose hat matrix does not depend on y (see helper below).
-    model_response <- insight::get_response(model)
+    model_response <- .model_response(model)
     MSE <- mean(
       insight::get_residuals(model, weighted = TRUE)^2 / (1 - stats::hatvalues(model))^2
     )
@@ -167,9 +167,11 @@ performance_cv <- function(
       cv_folds,
       models_upd
     )
-    test_resp <- lapply(cv_folds, function(.x) {
-      as.data.frame(model_data[.x$test, ])[[resp.name]]
-    })
+    test_resp <- Map(
+      function(.x, .y) .model_response(.y, model_data[.x$test, ]),
+      cv_folds,
+      models_upd
+    )
   }
 
   # 5. Aggregate Metrics (Stacking vs Averaging)

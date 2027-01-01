@@ -15,9 +15,10 @@
 #' @param estimator Only for linear models. Corresponds to the different
 #'   estimators for the standard deviation of the errors. If `estimator = "ML"`
 #'   (default, except for `performance_aic()` when the model object is of class
-#'   `lmerMod`), the scaling is done by `n` (the biased ML estimator), which is
-#'   then equivalent to using `AIC(logLik())`. Setting it to `"REML"` will give
-#'   the same results as `AIC(logLik(..., REML = TRUE))`.
+#'   `lmerMod`, or of class `glmmTMB` and fitted by REML), the scaling is done by
+#'   `n` (the biased ML estimator), which is then equivalent to using
+#'   `AIC(logLik())`. Setting it to `"REML"` will give the same results as
+#'   `AIC(logLik(..., REML = TRUE))`.
 #' @param verbose Toggle warnings.
 #' @param ... Currently not used.
 #'
@@ -142,6 +143,30 @@ performance_aic.lmerMod <- function(x, estimator = "REML", verbose = TRUE, ...) 
 }
 
 
+#' @export
+performance_aic.glmmTMB <- function(x, estimator = NULL, verbose = TRUE, ...) {
+  performance_aic.default(
+    x,
+    estimator = .glmmTMB_estimator(x, estimator, ...),
+    verbose = verbose,
+    ...
+  )
+}
+
+
+# The default for glmmTMB models is the likelihood that was used to fit the model,
+# as for `AIC()`
+.glmmTMB_estimator <- function(x, estimator = NULL, ...) {
+  if (isFALSE(list(...)$REML)) {
+    "ML"
+  } else if (is.null(estimator)) {
+    if (.is_reml_fit(x)) "REML" else "ML"
+  } else {
+    estimator
+  }
+}
+
+
 # VGAM models ------------------------------------
 
 #' @export
@@ -242,6 +267,12 @@ performance_aicc.default <- function(x, estimator = "ML", ...) {
 
 
 #' @export
+performance_aicc.glmmTMB <- function(x, estimator = NULL, ...) {
+  performance_aicc.default(x, estimator = .glmmTMB_estimator(x, estimator, ...), ...)
+}
+
+
+#' @export
 performance_aicc.lmerMod <- function(x, estimator = "REML", ...) {
   REML <- identical(estimator, "REML")
   if (isFALSE(list(...)$REML)) {
@@ -253,6 +284,16 @@ performance_aicc.lmerMod <- function(x, estimator = "REML", ...) {
   k <- attr(ll, "df")
 
   -2 * as.vector(ll) + 2 * k * (n / (n - k - 1))
+}
+
+
+# The design-based AIC of `survey::AIC()` uses an effective number of
+# parameters (Lumley & Scott, 2015). A small-sample correction with n is not
+# defined for it, and the pseudo log-likelihood is not a likelihood.
+
+#' @export
+performance_aicc.svyglm <- function(x, ...) {
+  NA_real_
 }
 
 

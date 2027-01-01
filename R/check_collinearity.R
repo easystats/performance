@@ -20,6 +20,13 @@
 #' (`component = "all"`). Following model-classes are currently supported:
 #' `hurdle`, `zeroinfl`, `zerocount`, `MixMod` and `glmmTMB`.
 #' @param ci Confidence Interval (CI) level for VIF and tolerance values.
+#' @param vcov Only for models of class `glmgee` (package *glmtoolbox*). The
+#'   type of variance-covariance matrix used to compute the VIFs. Can be
+#'   `"robust"` (default), `"df-adjusted"`, `"model"`, `"bias-corrected"` or
+#'   `"jackknife"`, see [`insight::get_varcov()`]. The VIFs of a `glm` match
+#'   the model-based matrix (`"model"`). The robust (sandwich) matrix also
+#'   depends on the residual variation and the working correlation, so the VIFs
+#'   can differ from the VIFs of an equivalent `glm`.
 #' @param verbose Toggle off warnings or messages.
 #' @param ... Currently not used.
 #'
@@ -197,6 +204,29 @@ check_collinearity.default <- function(x, ci = 0.95, verbose = TRUE, ...) {
 
 
 # methods -------------------------------------------
+
+#' @rdname check_collinearity
+#' @export
+check_collinearity.glmgee <- function(
+  x,
+  ci = 0.95,
+  vcov = "robust",
+  verbose = TRUE,
+  ...
+) {
+  .is_model_valid(x)
+  vcov <- insight::validate_argument(
+    vcov,
+    c("robust", "df-adjusted", "model", "bias-corrected", "jackknife")
+  )
+  .check_collinearity(
+    x,
+    component = "conditional",
+    ci = ci,
+    vcov = vcov,
+    verbose = verbose
+  )
+}
 
 #' @export
 print.check_collinearity <- function(x, ...) {
@@ -540,8 +570,17 @@ check_collinearity.zerocount <- function(
 }
 
 
-.check_collinearity <- function(x, component, ci = 0.95, verbose = TRUE) {
-  v <- .safe(insight::get_varcov(x, component = component, verbose = FALSE))
+.check_collinearity <- function(x, component, ci = 0.95, vcov = NULL, verbose = TRUE) {
+  if (is.null(vcov)) {
+    v <- .safe(insight::get_varcov(x, component = component, verbose = FALSE))
+  } else {
+    v <- .safe(insight::get_varcov(
+      x,
+      component = component,
+      verbose = FALSE,
+      vcov = vcov
+    ))
+  }
 
   # fix class for fixest, which returns a "fixest_vcov" here
   if (inherits(v, "fixest_vcov")) {
@@ -886,7 +925,11 @@ check_collinearity.zerocount <- function(
   }
 
   # check for interactions, VIF might be inflated...
-  if (!is.null(insight::find_interactions(x)) && any(result^(1 / n_coef) > 10) && isTRUE(verbose)) {
+  if (
+    !is.null(insight::find_interactions(x)) &&
+      any(result^(1 / n_coef) > 10) &&
+      isTRUE(verbose)
+  ) {
     insight::format_alert(
       "Model has interaction terms. VIFs might be inflated.",
       "Try to center the variables used for the interaction, or check multicollinearity among predictors of a model without interaction terms." # nolint
