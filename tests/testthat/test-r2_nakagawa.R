@@ -126,3 +126,33 @@ test_that("r2_nakagawa and icc, uncorrelated random slopes", {
   )
   expect_equal(icc(m)$ICC_adjusted, 0.7162178, tolerance = 1e-3)
 })
+
+test_that("r2_nakagawa, by_group fits the null model once", {
+  data(sleepstudy, package = "lme4")
+  sleepstudy$count <- round(sleepstudy$Reaction / 10)
+  m <- lme4::glmer(
+    count ~ Days + (1 | Subject),
+    data = sleepstudy,
+    family = poisson()
+  )
+  m0 <- lme4::glmer(
+    count ~ 1 + (1 | Subject),
+    data = sleepstudy,
+    family = poisson()
+  )
+  n_fits <- 0
+  local_mocked_bindings(
+    null_model = function(...) {
+      n_fits <<- n_fits + 1
+      m0
+    },
+    .package = "insight"
+  )
+  out <- r2_nakagawa(m, by_group = TRUE)
+  expect_identical(n_fits, 1)
+  expect_equal(
+    out$R2[2],
+    1 - lme4::VarCorr(m)$Subject[1] / lme4::VarCorr(m0)$Subject[1],
+    tolerance = 1e-4
+  )
+})

@@ -873,14 +873,33 @@
     .fitted_rows(stats::predict(model, type = ptype), model)
   }
 
-  # handle models without zero-inflation component
-  if (!faminfo$is_zero_inflated) {
+  if (inherits(model, "zeroinfl")) {
+    # pscl: the count distribution and theta are stored in the model object.
+    # `model_info()` reports "geometric" as Poisson, and `get_sigma()` does not
+    # return theta
+    p <- .get_zprob()
+    mu_c <- .fitted_rows(stats::predict(model, type = "count"), model)
+    # Var(Y) = (1 - p) * Var(C) + p * (1 - p) * E[C]^2
+    expected_var <- (1 - p) * .pscl_count_variance(model, mu_c) + p * (1 - p) * mu_c^2
+  } else if (inherits(model, "hurdle")) {
+    # pscl: zeros come from the zero part only, and positive counts from the
+    # zero-truncated count distribution C. `predict(type = "zero")` is the
+    # ratio r = P(Y > 0) / P(C > 0), so that P(Y = y) = r * P(C = y) for y > 0
+    # and Var(Y) = r * E[C^2] - E[Y]^2
+    r <- .get_zprob()
+    mu_c <- .fitted_rows(stats::predict(model, type = "count"), model)
+    expected_var <- r * (.pscl_count_variance(model, mu_c) + mu_c^2) - d$Predicted^2
+  } else if (!faminfo$is_zero_inflated) {
+    # handle models without zero-inflation component
     if (faminfo$is_poisson) {
       expected_var <- d$Predicted * .quasipoisson_dispersion(model, faminfo)
     } else if (isTRUE(faminfo$family == "nbinom1")) {
       expected_var <- d$Predicted * (1 + .get_disp())
     } else if (isTRUE(faminfo$family == "nbinom2")) {
       expected_var <- d$Predicted * (1 + d$Predicted / .get_disp())
+    } else if (inherits(model, "negbin")) {
+      # MASS::glm.nb(): `get_sigma()` does not return theta
+      expected_var <- d$Predicted * (1 + d$Predicted / model$theta)
     } else if (faminfo$is_negbin) {
       expected_var <- d$Predicted * (1 + d$Predicted / insight::get_sigma(model))
     } else if (faminfo$is_tweedie) {
@@ -969,6 +988,26 @@
   }
 
   expected_var
+}
+
+
+# variance of the untruncated count distribution of `zeroinfl` and `hurdle`
+# models (package pscl), for the mean `mu` of that distribution
+.pscl_count_variance <- function(model, mu) {
+  count_dist <- model$dist
+  theta <- model$theta
+  # `hurdle` models store one entry for the count and one for the zero part
+  if (is.list(count_dist)) {
+    count_dist <- count_dist$count
+    theta <- theta["count"]
+  }
+  switch(
+    count_dist,
+    poisson = mu,
+    # negative binomial with theta = 1
+    geometric = mu * (1 + mu),
+    negbin = mu * (1 + mu / unname(theta))
+  )
 }
 
 
