@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">performance</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.58</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0.59</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,7 +88,13 @@ May be abbreviated.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The p-value of the test statistics. A p-value &lt; 0.05 indicates a
 significant deviation from normal distribution. When a test is performed,
-the <code>statistic</code> attribute contains the test statistic for each p-value.</p>
+the <code>statistic</code> attribute contains the test statistic for each p-value.
+For regression models (with <code>effects = "fixed"</code>), the <code>qq</code> attribute
+contains the data for the Q-Q plot, the same data that <code><a href="check_model.html">check_model()</a></code>
+uses with <code>residual_type = "normal"</code>: the sorted residuals (<code>y</code>) and their
+theoretical quantiles (<code>x</code>). Its <code>qq_type</code> attribute is <code>"normal"</code> for
+signed residuals against normal quantiles, or <code>"halfnormal"</code> for absolute
+deviance residuals against half-normal quantiles.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -98,9 +104,10 @@ normal distribution. Note that this formal test almost always yields
 significant results for the distribution of residuals and visual inspection
 (e.g. Q-Q plots) are preferable. For generalized linear models, no formal
 statistical test is carried out. Rather, there's only a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method for
-GLMs. This plot shows a half-normal Q-Q plot of the absolute value of the
-standardized deviance residuals is shown (in line with changes in
-<code>plot.lm()</code> for R 4.3+).</p>
+GLMs. For Gaussian models, the Q-Q plot data are signed residuals against
+normal quantiles. For other families, they are the absolute values of the
+(standardized, where available) deviance residuals against half-normal
+quantiles (in line with changes in <code>plot.lm()</code> for R 4.3+).</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
