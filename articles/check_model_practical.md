@@ -362,10 +362,11 @@ What does this mean for our inference?
 `#> Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed`\
 `#>   using a Wald z-distribution approximation.`
 
-Obviously, although we might have found the best fitting model,
-coefficients for the *zero-inflation* component of our model look rather
-spurious. We have *very* high coefficients here. We still might find a
-better distributional family for our model, and try `nbinom2` now.
+Although `model3` fits the data well overall, the coefficients for its
+*zero-inflation* component look rather spurious, with *very* large
+estimates and standard errors. To see whether a different
+parameterization of the negative binomial distribution yields more
+stable estimates, let us try `nbinom2`.
 
 \
 `model4`` ``<-`` ``glmmTMB``::`[`glmmTMB`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)`(`\
@@ -398,7 +399,10 @@ plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 `#>   Predicted zeros: 385`\
 `#>             Ratio: 0.99`\
 `#> Model seems ok, ratio of observed and predicted zeros is within the`\
-`#>   tolerance range (p = 0.840).`\
+`#>   tolerance range (p = 0.840).`
+
+Let us compare `model4` with `model3`.
+
 \
 [`test_likelihoodratio`](https://easystats.github.io/performance/reference/test_performance.md)`(``model3``, ``model4``)`\
 `#> Some of the nested models seem to be identical and probably only vary in`\
@@ -408,7 +412,60 @@ plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 `#> Name   |   Model | df | df_diff | Criterion |  Chi2 |      p`\
 `#> ------------------------------------------------------------`\
 `#> model3 | glmmTMB | 18 |         |   1617.66 |       |       `\
-`#> model4 | glmmTMB | 18 |       0 |   1634.30 | 16.64 | < .001`\
+`#> model4 | glmmTMB | 18 |       0 |   1634.30 | 16.64 | < .001`
+
+Because `model3` and `model4` are non-nested (and have the same degrees
+of freedom), the likelihood-ratio test is not appropriate here. Instead,
+let us compare their fit indices and inspect the plots.
+
+\
+`comparisons`` ``<-`` `[`compare_performance`](https://easystats.github.io/performance/reference/compare_performance.md)`(``model3``, ``model4``)`\
+`#> Some of the nested models seem to be identical and probably only vary in`\
+`#>   their random effects.`\
+`comparisons`\
+`#> # Comparison of Model Performance Indices`\
+`#> `\
+`#> Name   |   Model |  AIC (weights) | AICc (weights) |  BIC (weights)`\
+`#> -------------------------------------------------------------------`\
+`#> model3 | glmmTMB | 1653.7 (>.999) | 1654.8 (>.999) | 1734.1 (>.999)`\
+`#> model4 | glmmTMB | 1670.3 (<.001) | 1671.4 (<.001) | 1750.7 (<.001)`\
+`#> `\
+`#> Name   | R2 (cond.) | R2 (marg.) |   ICC |  RMSE | Sigma | Score_log | Score_spherical`\
+`#> --------------------------------------------------------------------------------------`\
+`#> model3 |      0.531 |      0.444 | 0.157 | 2.194 | 2.024 |    -1.275 |           0.032`\
+`#> model4 |      0.517 |      0.434 | 0.147 | 2.191 | 1.512 |    -1.328 |           0.032`\
+\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``comparisons``)`
+
+![](check_model_practical_files/figure-html/unnamed-chunk-16-1.png)
+
+Both the table and the radar plot show that `model3` is favored by most
+fit indices, including `AIC`, `AICc`, `BIC`, marginal and conditional
+`R2`, and `Score_log` (with `Score_spherical` tied at `0.032`). While
+`model4` has a slightly lower `RMSE` (`2.191` vs. `2.194`) and a smaller
+`Sigma` (`1.512` vs. `2.024`), note that the dispersion parameter
+`Sigma` is parameterized differently in `nbinom1` and `nbinom2` and is
+therefore not directly comparable across the two models.
+
+\
+[`test_performance`](https://easystats.github.io/performance/reference/test_performance.md)`(``model3``, ``model4``)`\
+`#> Some of the nested models seem to be identical and probably only vary in`\
+`#>   their random effects.`\
+`#> Name   |   Model |      BF`\
+`#> --------------------------`\
+`#> model3 | glmmTMB |        `\
+`#> model4 | glmmTMB | < 0.001`\
+`#> Models were detected as nested (in terms of fixed parameters) and are compared in sequential order.`
+
+Consistent with its lower `BIC` (`1734.1` vs. `1750.7`), the Bayes
+factor comparison also strongly favors `model3` (`BF < 0.001` for
+`model4` relative to `model3`). Note that
+[`test_performance()`](https://easystats.github.io/performance/reference/test_performance.md)
+treats the two models as nested because they share the same
+fixed-effects formula, even though they differ in their distributional
+family (`nbinom1` vs. `nbinom2`). Now let us inspect the parameters of
+`model4`:
+
 \
 [`model_parameters`](https://easystats.github.io/parameters/reference/model_parameters.html)`(``model4``)`\
 `#> # Fixed Effects (Count Model)`\
@@ -452,7 +509,11 @@ plots.](check_model_practical_files/figure-html/unnamed-chunk-14-1.png)
 `#> Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed`\
 `#>   using a Wald z-distribution approximation.`
 
-Based on these results, we might even go with `model4`.
+Unlike `model3`, `model4` produces much more plausible and numerically
+stable estimates in the zero-inflation component, without extreme
+coefficients or inflated standard errors. Despite slightly weaker
+overall fit indices, we might therefore prefer `model4` for substantive
+inference.
 
 ## Conclusion
 
