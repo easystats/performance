@@ -38,6 +38,12 @@
 
 ## Changes
 
+* `check_normality()` stores the data for its Q-Q plot in the `qq` attribute,
+  the same data that `check_model(residual_type = "normal")` uses: signed
+  residuals against normal quantiles for linear models, and absolute deviance
+  residuals against half-normal quantiles for other families. P-values do not
+  change (#1146).
+
 * `r2_nakagawa(by_group = TRUE)` is faster for generalized linear mixed models,
   because it fits the null model once. Before, it fitted the null model three
   times.
