@@ -85,6 +85,9 @@ auxiliary regression of each term on the other terms (Kelley 2007).</p>
 <span><span class="co"># Default S3 method</span></span>
 <span><span class="fu">check_collinearity</span><span class="op">(</span><span class="va">x</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'glmgee'</span></span>
+<span><span class="fu">check_collinearity</span><span class="op">(</span><span class="va">x</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, vcov <span class="op">=</span> <span class="st">"robust"</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'glmmTMB'</span></span>
 <span><span class="fu">check_collinearity</span><span class="op">(</span><span class="va">x</span>, component <span class="op">=</span> <span class="st">"all"</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -111,6 +114,16 @@ possible, also to <code><a href="https://rdrr.io/r/stats/model.matrix.html" clas
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>Toggle off warnings or messages.</p></dd>
+
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Only for models of class <code>glmgee</code> (package <em>glmtoolbox</em>). The
+type of variance-covariance matrix used to compute the VIFs. Can be
+<code>"robust"</code> (default), <code>"df-adjusted"</code>, <code>"model"</code>, <code>"bias-corrected"</code> or
+<code>"jackknife"</code>, see <code><a href="https://easystats.github.io/insight/reference/get_varcov.html" class="external-link">insight::get_varcov()</a></code>. The VIFs of a <code>glm</code> match
+the model-based matrix (<code>"model"</code>). The robust (sandwich) matrix also
+depends on the residual variation and the working correlation, so the VIFs
+can differ from the VIFs of an equivalent <code>glm</code>.</p></dd>
 
 
 <dt id="arg-component">component<a class="anchor" aria-label="anchor" href="#arg-component"></a></dt>

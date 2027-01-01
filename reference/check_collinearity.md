@@ -20,6 +20,9 @@ multicollinearity(x, ...)
 # Default S3 method
 check_collinearity(x, ci = 0.95, verbose = TRUE, ...)
 
+# S3 method for class 'glmgee'
+check_collinearity(x, ci = 0.95, vcov = "robust", verbose = TRUE, ...)
+
 # S3 method for class 'glmmTMB'
 check_collinearity(x, component = "all", ci = 0.95, verbose = TRUE, ...)
 
@@ -47,6 +50,18 @@ check_concurvity(x, ...)
 - verbose:
 
   Toggle off warnings or messages.
+
+- vcov:
+
+  Only for models of class `glmgee` (package *glmtoolbox*). The type of
+  variance-covariance matrix used to compute the VIFs. Can be `"robust"`
+  (default), `"df-adjusted"`, `"model"`, `"bias-corrected"` or
+  `"jackknife"`, see
+  [`insight::get_varcov()`](https://easystats.github.io/insight/reference/get_varcov.html).
+  The VIFs of a `glm` match the model-based matrix (`"model"`). The
+  robust (sandwich) matrix also depends on the residual variation and
+  the working correlation, so the VIFs can differ from the VIFs of an
+  equivalent `glm`.
 
 - component:
 
