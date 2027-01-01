@@ -59,7 +59,7 @@ check_autocorrelation.default <- function(x, nsim = 1000, maximum_lag = NULL, ..
 
   # One QR decomposition is enough for the residuals of all simulated responses.
   # Blocks of responses need less memory than one matrix with `nsim` columns.
-  decomposition <- qr(insight::get_modelmatrix(x))
+  decomposition <- stats::qr(insight::get_modelmatrix(x))
   mu <- as.vector(stats::fitted(x))
   n_larger <- 0
   for (block in split(seq_len(nsim), ceiling(seq_len(nsim) / 50))) {
