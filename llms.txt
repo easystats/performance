@@ -49,6 +49,10 @@ Once you have downloaded the package, you can then load it using:
 >
 > To stay updated, use `easystats::install_latest()`.
 
+**Using Python?**
+[checkmodel](https://github.com/pablo-legeren/checkmodel) is an
+independent Python port of performance, validated against it.
+
 ## Citation
 
 To cite performance in publications use:
