@@ -1,7 +1,7 @@
 Type: Package
 Package: performance
 Title: Assessment of Regression Models Performance
-Version: 0.20.0.55
+Version: 0.20.0.57
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -78,7 +78,7 @@ Depends:
     R (>= 4.0)
 Imports:
     bayestestR (>= 0.20.0),
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     datawizard (>= 1.5.0),
     stats,
     methods,

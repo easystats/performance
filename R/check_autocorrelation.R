@@ -57,13 +57,19 @@ check_autocorrelation.default <- function(x, nsim = 1000, maximum_lag = NULL, ..
   n <- length(.residuals)
   dw <- .durbWats(.residuals)
 
-  X <- insight::get_modelmatrix(x)
-  mu <- stats::fitted(x)
-  Y <- matrix(sample(.residuals, n * nsim, replace = TRUE), n, nsim) + matrix(mu, n, nsim)
-  E <- stats::residuals(stats::lm(Y ~ X - 1))
-  DW <- rbind(apply(E, 2, .durbWats))
+  # One QR decomposition is enough for the residuals of all simulated responses.
+  # Blocks of responses need less memory than one matrix with `nsim` columns.
+  decomposition <- qr(insight::get_modelmatrix(x))
+  mu <- as.vector(stats::fitted(x))
+  n_larger <- 0
+  for (block in split(seq_len(nsim), ceiling(seq_len(nsim) / 50))) {
+    Y <- matrix(sample(.residuals, n * length(block), replace = TRUE), n) + mu
+    E <- qr.resid(decomposition, Y)
+    DW <- colSums(diff(E)^2) / colSums(E^2)
+    n_larger <- n_larger + sum(dw < DW, na.rm = TRUE)
+  }
 
-  p <- (sum(dw < DW[1, ], na.rm = TRUE)) / nsim
+  p <- n_larger / nsim
   p.val <- 2 * (min(p, 1 - p))
 
   attr(p.val, "statistic") <- c(DW = dw)

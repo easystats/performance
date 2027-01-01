@@ -42,6 +42,11 @@
   because it fits the null model once. Before, it fitted the null model three
   times.
 
+* `check_autocorrelation()` is faster for small samples and needs less memory
+  for large samples. For 2,000 observations, the time decreased from 0.15 to
+  0.05 seconds. For 100,000 observations, the peak memory decreased from 4.6 to
+  0.5 GB. The results do not change.
+
 * The documentation of `r2()` explains when R2 values are comparable and
   suggests prediction metrics for comparisons across families (#332).
 
@@ -362,6 +367,15 @@
 
 * Fixed `performance_roc()` to collapse tied predicted probabilities into a
   single ROC curve point, making the curve and AUC invariant to row order.
+
+* The overdispersion plot of `check_model()` used a wrong expected variance for
+  `zeroinfl` models (package *pscl*) with a negative binomial or geometric count
+  distribution, and for `glm.nb` models (package *MASS*). It now uses the theta
+  parameter of the model.
+
+* The overdispersion plot of `check_model()` used the expected variance of a
+  zero-inflated model for `hurdle` models (package *pscl*). It now uses the
+  variance of the hurdle model.
 
 # performance 0.20.0
 
