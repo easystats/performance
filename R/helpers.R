@@ -105,7 +105,8 @@
 # The response as the model uses it. `insight::get_response()` returns the
 # variables, for example `status` if the response is `status == 2`, while
 # predictions and residuals refer to the computed response. With `data`, the
-# response is computed for new data.
+# response is computed for new data. A response with several columns is then a
+# matrix.
 .model_response <- function(model, data = NULL, verbose = FALSE) {
   # not `.safe()`, which lets errors through with `easystats_errors = TRUE`
   try_or_null <- function(code) tryCatch(code, error = function(e) NULL)
@@ -132,11 +133,14 @@
   }
 
   # plain variables, and responses with several columns, such as `cbind()`
-  if (is.null(out) || !is.null(dim(out))) {
-    if (is.null(data)) {
-      return(insight::get_response(model, verbose = verbose))
-    }
+  if (is.null(data) && (is.null(out) || !is.null(dim(out)))) {
+    return(insight::get_response(model, verbose = verbose))
+  }
+  if (is.null(out)) {
     return(as.data.frame(data)[[insight::find_response(model)[1]]])
+  }
+  if (!is.null(dim(out))) {
+    return(out)
   }
 
   # drop names and classes such as "pseries", but keep the levels of factors

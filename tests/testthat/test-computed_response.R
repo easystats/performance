@@ -67,6 +67,32 @@ test_that("indices use the computed response of the model", {
   expect_equal(unname(r2_prediction(m)$R2), summary(m)$r.squared, tolerance = 1e-6)
 })
 
+test_that("performance_mae() uses the computed response of the model", {
+  models <- computed_response_models()
+  expect_same_results(models, c("binary", "reversed", "count", "log"), performance_mae)
+  # the mean absolute error is the mean absolute residual
+  m1 <- models$computed$log
+  m2 <- stats::lm(scale(mpg) ~ wt, data = mtcars)
+  expect_equal(performance_mae(m1), mean(abs(stats::residuals(m1))), tolerance = 1e-6)
+  expect_equal(performance_mae(m2), mean(abs(stats::residuals(m2))), tolerance = 1e-6)
+})
+
+test_that(".model_response() computes the response for new data", {
+  new_data <- mtcars[1:5, ]
+  m <- stats::lm(scale(mpg) ~ wt, data = mtcars)
+  expect_equal(
+    .model_response(m, new_data),
+    (new_data$mpg - mean(mtcars$mpg)) / stats::sd(mtcars$mpg),
+    tolerance = 1e-6
+  )
+  m <- stats::glm(cbind(carb, 8 - carb) ~ wt, data = mtcars, family = stats::binomial())
+  expect_equal(
+    .model_response(m, new_data),
+    cbind(new_data$carb, 8 - new_data$carb),
+    ignore_attr = TRUE
+  )
+})
+
 test_that("r2() of Gaussian GLMs uses the computed response (insight, #1437)", {
   m1 <- stats::glm(I(mpg / 10) ~ wt, data = mtcars)
   m2 <- stats::lm(mpg ~ wt, data = mtcars)
