@@ -50,7 +50,7 @@ r2_efron.default <- function(model) {
 
   y_hat <- stats::predict(model, type = "response")
   y <- datawizard::to_numeric(
-    insight::get_response(model, verbose = FALSE),
+    .model_response(model),
     dummy_factors = FALSE,
     preserve_levels = TRUE,
     lowest = 0

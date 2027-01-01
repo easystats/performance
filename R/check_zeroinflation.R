@@ -88,7 +88,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
   }
 
   # get actual zero of response
-  is_zero <- insight::get_response(x, verbose = FALSE) == 0L
+  is_zero <- .model_response(x) == 0L
   if (weighted) {
     w <- insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
   } else {
@@ -166,7 +166,7 @@ check_zeroinflation.default <- function(x, tolerance = 0.05, weighted = FALSE, .
 #' @export
 check_zeroinflation.zeroinfl <- function(x, tolerance = 0.1, weighted = FALSE, ...) {
   # observed zeros
-  is_zero <- insight::get_response(x, verbose = FALSE) == 0L
+  is_zero <- .model_response(x) == 0L
   if (weighted) {
     w <- insight::get_weights(x, remove_na = TRUE, null_as_ones = TRUE)
   } else {

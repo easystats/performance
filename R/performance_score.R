@@ -85,7 +85,7 @@ performance_score <- function(model, verbose = TRUE, ...) {
     return(list(logarithmic = NA, quadratic = NA, spherical = NA))
   }
 
-  resp <- insight::get_response(model, verbose = verbose)
+  resp <- .model_response(model, verbose = verbose)
 
   if (!is.null(ncol(resp)) && ncol(resp) > 1) {
     if (verbose) {
