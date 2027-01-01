@@ -207,7 +207,13 @@ check_collinearity.default <- function(x, ci = 0.95, verbose = TRUE, ...) {
 
 #' @rdname check_collinearity
 #' @export
-check_collinearity.glmgee <- function(x, ci = 0.95, vcov = "robust", verbose = TRUE, ...) {
+check_collinearity.glmgee <- function(
+  x,
+  ci = 0.95,
+  vcov = "robust",
+  verbose = TRUE,
+  ...
+) {
   .is_model_valid(x)
   vcov <- insight::validate_argument(
     vcov,
@@ -217,8 +223,8 @@ check_collinearity.glmgee <- function(x, ci = 0.95, vcov = "robust", verbose = T
     x,
     component = "conditional",
     ci = ci,
-    verbose = verbose,
-    vcov = vcov
+    vcov = vcov,
+    verbose = verbose
   )
 }
 
@@ -564,11 +570,16 @@ check_collinearity.zerocount <- function(
 }
 
 
-.check_collinearity <- function(x, component, ci = 0.95, verbose = TRUE, vcov = NULL) {
+.check_collinearity <- function(x, component, ci = 0.95, vcov = NULL, verbose = TRUE) {
   if (is.null(vcov)) {
     v <- .safe(insight::get_varcov(x, component = component, verbose = FALSE))
   } else {
-    v <- .safe(insight::get_varcov(x, component = component, verbose = FALSE, vcov = vcov))
+    v <- .safe(insight::get_varcov(
+      x,
+      component = component,
+      verbose = FALSE,
+      vcov = vcov
+    ))
   }
 
   # fix class for fixest, which returns a "fixest_vcov" here
@@ -914,7 +925,11 @@ check_collinearity.zerocount <- function(
   }
 
   # check for interactions, VIF might be inflated...
-  if (!is.null(insight::find_interactions(x)) && any(result^(1 / n_coef) > 10) && isTRUE(verbose)) {
+  if (
+    !is.null(insight::find_interactions(x)) &&
+      any(result^(1 / n_coef) > 10) &&
+      isTRUE(verbose)
+  ) {
     insight::format_alert(
       "Model has interaction terms. VIFs might be inflated.",
       "Try to center the variables used for the interaction, or check multicollinearity among predictors of a model without interaction terms." # nolint
