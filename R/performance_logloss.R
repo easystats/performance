@@ -32,7 +32,7 @@ performance_logloss <- function(model, verbose = TRUE, ...) {
 performance_logloss.default <- function(model, verbose = TRUE, ...) {
   .is_model_valid(model)
 
-  resp <- .recode_to_zero(insight::get_response(model, verbose = verbose))
+  resp <- .recode_to_zero(.model_response(model, verbose = verbose))
   ll <- suppressWarnings(mean(log(1 - abs(resp - .fitted_response(model))) * -1))
 
   if (is.na(ll)) {
@@ -49,7 +49,7 @@ performance_logloss.default <- function(model, verbose = TRUE, ...) {
 #' @export
 performance_logloss.brmsfit <- function(model, verbose = TRUE, ...) {
   yhat <- stats::fitted(object = model, summary = TRUE, ...)[, "Estimate"]
-  resp <- .recode_to_zero(insight::get_response(model, verbose = verbose))
+  resp <- .recode_to_zero(.model_response(model, verbose = verbose))
   ll <- suppressWarnings(mean(log(1 - abs(resp - yhat)) * -1))
 
   if (is.na(ll)) {

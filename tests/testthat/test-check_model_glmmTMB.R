@@ -117,13 +117,13 @@ test_that("check_model, glmmTMB outlier panel is skipped with a reason for unsup
     )
   ))
   for (reason in names(fits)) {
-    msgs <- capture_messages(
+    msgs <- capture_messages({
       out <- suppressWarnings(check_model(
         fits[[reason]],
         check = "outliers",
         verbose = TRUE
       ))
-    )
+    })
     expect_null(out$INFLUENTIAL)
     expect_match(
       gsub("\\s+", " ", msgs),
@@ -141,9 +141,9 @@ test_that("check_model, glmmTMB outlier panel is skipped with a reason for unsup
     dispformula = ~ 1 + offset(off),
     data = d
   )
-  msgs <- capture_messages(
+  msgs <- capture_messages({
     out <- suppressWarnings(check_model(m, check = "outliers", verbose = TRUE))
-  )
+  })
   expect_null(out$INFLUENTIAL)
   expect_match(
     gsub("\\s+", " ", msgs),
@@ -197,7 +197,9 @@ test_that("check_model, glmmTMB outlier panel alerts when hat values fail", {
     stop("failed", call. = FALSE)
   })
   m <- glmmTMB::glmmTMB(count ~ mined + (1 | site), family = poisson, data = Salamanders)
-  msgs <- capture_messages(out <- check_model(m, check = "outliers", verbose = TRUE))
+  msgs <- capture_messages({
+    out <- check_model(m, check = "outliers", verbose = TRUE)
+  })
   expect_null(out$INFLUENTIAL)
   expect_match(
     gsub("\\s+", " ", msgs),
@@ -226,14 +228,8 @@ test_that("check_model, glmmTMB outlier panel is skipped when the threshold fail
 })
 
 
-## FIXME: Test return wrong results?
 test_that("check_model, glmmTMB nbinom1 overdispersion data use V = mu (1 + phi)", {
-  skip("Test not working as expected")
-  m <- glmmTMB::glmmTMB(
-    count ~ mined + (1 | site),
-    family = glmmTMB::nbinom1,
-    data = Salamanders
-  )
-  out <- .model_diagnostic_overdispersion(m)
-  expect_equal(out$V, out$Predicted * (1 + stats::sigma(m)), tolerance = 1e-3)
+  m <- glmmTMB::glmmTMB(count ~ mined + (1 | site), family = glmmTMB::nbinom1, data = Salamanders)
+  out <- .model_diagnostic_overdispersion(m, residual_type = "normal")
+  expect_equal(out$V, out$Predicted * (1 + stats::sigma(m)), tolerance = 1e-10)
 })
