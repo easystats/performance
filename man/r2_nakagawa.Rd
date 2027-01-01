@@ -34,7 +34,8 @@ decrease the tolerance-level. See also \code{\link[=check_singularity]{check_sin
 
 \item{ci}{Confidence resp. credible interval level. For \code{icc()}, \code{r2()}, and
 \code{rmse()}, confidence intervals are based on bootstrapped samples from the
-ICC, R2 or RMSE value. See \code{iterations}.}
+ICC, R2 or RMSE value. See \code{iterations}. For Bayesian models, \code{icc()} and
+\code{r2_nakagawa()} return credible intervals, see 'Details'.}
 
 \item{iterations}{Number of bootstrap-replicates when computing confidence
 intervals for the ICC, R2, RMSE etc.}

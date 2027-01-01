@@ -193,6 +193,26 @@
 
 ## Bug fixes
 
+* `icc()` and `r2_nakagawa()` with `ci` now return credible intervals for models
+  from *brms* and *rstanarm*, based on the posterior draws of the variance
+  components. Before, `icc(model, ci = 0.95)` stopped with an error for *brms*
+  models (#1142).
+
+* The bootstrapped confidence intervals of `icc()` and `r2_nakagawa()` now use
+  the values of `approximation` and `model_component`. Before, they always
+  referred to the default values, so that the interval did not always include
+  the estimate.
+
+* For models from *lme4* with Poisson or negative binomial family, the
+  bootstrapped confidence intervals of `icc()` and `r2_nakagawa()` ignored the
+  uncertainty of the residual variance, because the null model of each bootstrap
+  sample was fitted to the original response. It is now fitted to the simulated
+  response.
+
+* `icc()` no longer stops with an error if the confidence intervals could not be
+  computed. The intervals are `NA` in this case. The intervals now also work for
+  models from *nlme* if this package is not attached.
+
 * `performance_aic()` and `performance_aicc()` for *glmmTMB* models use the
   likelihood that was used to fit the model by default, like `AIC()`.
   `test_likelihoodratio()` now detects *glmmTMB* and *nlme* models that were
