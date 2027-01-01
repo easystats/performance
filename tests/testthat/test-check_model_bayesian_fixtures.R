@@ -18,6 +18,12 @@ test_that("check_model() and check_normality() work for Bayesian fixtures", {
     expect_gte(as.vector(out), 0)
     expect_lte(as.vector(out), 1)
 
+    if (name == "stanreg_lm_1") {
+      qq <- attributes(out)$qq
+      expect_identical(attributes(qq)$qq_type, "normal")
+      expect_equal(qq$y, sort(stats::residuals(m)), ignore_attr = TRUE)
+    }
+
     if (name == "brms_1") {
       model_residuals <- stats::residuals(m, method = "posterior_epred")[, "Estimate"]
       expected <- stats::shapiro.test(model_residuals)$p.value

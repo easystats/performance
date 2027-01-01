@@ -367,6 +367,10 @@ check_normality.stanreg <- function(x, ...) {
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "effects") <- "fixed"
+  # not for brms, because `residuals()` returns a matrix with intervals
+  if (!inherits(x, "brmsfit")) {
+    attr(p.val, "qq") <- .normality_qq_data(x)
+  }
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   p.val
