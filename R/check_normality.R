@@ -367,6 +367,9 @@ check_normality.afex_aov <- function(x, effects = "fixed", ...) {
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(p.val, "effects") <- effects
+  if (effects == "fixed") {
+    attr(p.val, "qq") <- .normality_qq_data(x)
+  }
   class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
 
   invisible(p.val)
