@@ -38,6 +38,10 @@
 
 ## Changes
 
+* `r2_nakagawa(by_group = TRUE)` is faster for generalized linear mixed models,
+  because it fits the null model once. Before, it fitted the null model three
+  times.
+
 * `check_autocorrelation()` is faster for small samples and needs less memory
   for large samples. For 2,000 observations, the time decreased from 0.15 to
   0.05 seconds. For 100,000 observations, the peak memory decreased from 4.6 to
