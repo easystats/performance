@@ -175,10 +175,10 @@ r2.default <- function(model, ci = NULL, verbose = TRUE, ...) {
   out <- tryCatch(
     {
       if (minfo$is_binomial) {
-        resp <- .recode_to_zero(insight::get_response(model, verbose = FALSE))
+        resp <- .recode_to_zero(.model_response(model))
       } else {
         resp <- datawizard::to_numeric(
-          insight::get_response(model, verbose = FALSE),
+          .model_response(model),
           dummy_factors = FALSE,
           preserve_levels = TRUE
         )

@@ -46,7 +46,7 @@ r2_tjur.default <- function(model, ...) {
     return(NULL)
   }
 
-  y <- .recode_to_zero(insight::get_response(model, verbose = FALSE))
+  y <- .recode_to_zero(.model_response(model))
   if (inherits(model, "lrm")) {
     pred <- .fitted_response(model)
   } else {

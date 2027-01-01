@@ -726,7 +726,7 @@
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+    d$Residuals <- .model_response(model) - as.vector(d$Predicted)
     d$Res2 <- d$Residuals^2
     d$V <- .expected_variance(model, faminfo, d)
     d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
@@ -740,7 +740,7 @@
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+    d$Residuals <- .model_response(model) - as.vector(d$Predicted)
     d$Res2 <- d$Residuals^2
     d$V <- .expected_variance(model, faminfo, d)
     d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)
@@ -751,7 +751,7 @@
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+    d$Residuals <- .model_response(model) - as.vector(d$Predicted)
     d$Res2 <- d$Residuals^2
     if (inherits(model, "glmmTMB")) {
       ptype <- "zprob"
@@ -768,7 +768,7 @@
     d <- data.frame(
       Predicted = .fitted_rows(stats::predict(model, type = "response"), model)
     )
-    d$Residuals <- insight::get_response(model) - as.vector(d$Predicted)
+    d$Residuals <- .model_response(model) - as.vector(d$Predicted)
     d$Res2 <- d$Residuals^2
     d$V <- .expected_variance(model, faminfo, d)
     d$StdRes <- .fitted_rows(insight::get_residuals(model, type = "pearson"), model)

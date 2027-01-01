@@ -84,7 +84,7 @@ check_distribution.default <- function(model) {
 
   # Extract features
   x <- datawizard::to_numeric(
-    insight::get_response(model, verbose = FALSE),
+    .model_response(model),
     dummy_factors = FALSE,
     preserve_levels = TRUE
   )

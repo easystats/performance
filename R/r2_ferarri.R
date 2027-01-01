@@ -32,7 +32,7 @@ r2_ferrari.default <- function(model, correct_bounds = FALSE, ...) {
   # on the reponse scale, beta regression link doesn't workd
   predictions <- stats::predict(model, type = "response")
   eta <- insight::link_function(model)(predictions)
-  y <- insight::get_response(model)
+  y <- .model_response(model)
 
   # for ordered beta, fix 0 and 1 to specific bounds
   if (correct_bounds) {

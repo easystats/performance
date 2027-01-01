@@ -52,9 +52,6 @@ performance_accuracy <- function(
   # Refitting may look up an original formula argument named `formula`.
   formula <- stats::formula(model) # nolint: object_overwrite_linter.
 
-  # get name of response
-  resp.name <- insight::find_response(model)
-
   # model data, for cross validation
   model_data <- insight::get_data(model, verbose = FALSE)
 
@@ -95,9 +92,11 @@ performance_accuracy <- function(
         models
       )
 
-      response <- lapply(bootstr, function(.x) {
-        as.data.frame(model_data[.x, ])[[resp.name]]
-      })
+      response <- Map(
+        function(.x, .y) .model_response(.y, model_data[.x, ]),
+        bootstr,
+        models
+      )
     } else {
       # accuracy linear models with cross validation
 
@@ -119,9 +118,11 @@ performance_accuracy <- function(
         models
       )
 
-      response <- lapply(cv, function(.x) {
-        as.data.frame(model_data[.x$test, ])[[resp.name]]
-      })
+      response <- Map(
+        function(.x, .y) .model_response(.y, model_data[.x$test, ]),
+        cv,
+        models
+      )
     }
 
     if (use_r2) {
@@ -163,9 +164,11 @@ performance_accuracy <- function(
         models
       )
 
-      response <- lapply(bootstr, function(.x) {
-        .recode_to_zero(as.data.frame(model_data[.x, ])[[resp.name]])
-      })
+      response <- Map(
+        function(.x, .y) .recode_to_zero(.model_response(.y, model_data[.x, ])),
+        bootstr,
+        models
+      )
 
       accuracy <- simplify2array(
         Map(
@@ -198,9 +201,11 @@ performance_accuracy <- function(
         models
       )
 
-      response <- lapply(cv, function(.x) {
-        .recode_to_zero(as.data.frame(model_data[.x$test, ])[[resp.name]])
-      })
+      response <- Map(
+        function(.x, .y) .recode_to_zero(.model_response(.y, model_data[.x$test, ])),
+        cv,
+        models
+      )
 
       accuracy <- simplify2array(
         Map(

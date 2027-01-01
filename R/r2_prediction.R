@@ -59,7 +59,7 @@ r2_prediction.default <- function(
   method <- insight::validate_argument(method, c("variance", "correlation"))
 
   y <- datawizard::to_numeric(
-    insight::get_response(model, verbose = FALSE),
+    .model_response(model),
     dummy_factors = FALSE,
     preserve_levels = TRUE
   )
