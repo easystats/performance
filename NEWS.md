@@ -213,12 +213,12 @@
 ## Bug fixes
 
 * `check_normality()` and `check_homogeneity()` returned wrong p-values for
-  two-sample `t.test()` results with `var.equal = TRUE`, and `check_normality()`
-  also did for `var.test()` with a formula. The p-values could be far too small.
-  `check_normality()` for Welch and paired t-tests, and `check_symmetry()` for
-  paired `wilcox.test()`, no longer fail with an error. When `check_normality()`
-  tests each group separately, the `statistic` attribute now has one value per
-  p-value, not only the first.
+  two-sample `t.test()` results with `var.equal = TRUE`. `check_normality()` also
+  returned wrong p-values for `var.test()` results with a formula. The p-values
+  could be far too small. `check_normality()` for Welch and paired t-tests, and
+  `check_symmetry()` for paired `wilcox.test()`, stopped with an error and now
+  work. When `check_normality()` tests each group separately, the `statistic`
+  attribute has one value per p-value, not only the first.
 
 * Functions that compare the response with predictions now use the response as
   the model does (easystats/insight#1437). For a response that is computed in the
