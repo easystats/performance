@@ -182,6 +182,10 @@
   `vcov` argument. The default (`"robust"`) keeps the previous results.
   `vcov = "model"` gives VIFs that match those of an equivalent `glm` (#901).
 
+* `model_performance()` and `r2()` support models from package *earth*
+  (`earth::earth()`), and `model_performance()` supports results of
+  `StepReg::stepwise()` (#891).
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
