@@ -88,7 +88,10 @@ calculate the central tendency of the variances.}
 \value{
 A list with two values, the adjusted ICC and the unadjusted ICC. For
 \code{variance_decomposition()}, a list with two values, the decomposed
-ICC as well as the credible intervals for this ICC.
+ICC as well as the credible intervals for this ICC. For multivariate \code{brms}
+models, \code{variance_decomposition()} returns a named list with one such
+result per response that has random effects. The variances are computed
+separately for each response.
 }
 \description{
 This function calculates the intraclass-correlation coefficient (ICC) -
