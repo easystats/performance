@@ -261,6 +261,9 @@
   they did not contain the RMSE for mixed models or with `normalized = TRUE`. For
   mixed and non-linear models, no analytical intervals are returned anymore.
 
+* `performance_mae()` no longer returns `NA` for models with `na.action =
+  na.exclude` and missing values.
+
 * `binned_residuals()` now handles missing values when selecting bin indices.
 
 * `check_autocorrelation()` now handles missing values (`na.rm = TRUE`) when

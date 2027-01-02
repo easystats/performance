@@ -75,6 +75,11 @@ test_that("performance_mae() uses the computed response of the model", {
   m2 <- stats::lm(scale(mpg) ~ wt, data = mtcars)
   expect_equal(performance_mae(m1), mean(abs(stats::residuals(m1))), tolerance = 1e-6)
   expect_equal(performance_mae(m2), mean(abs(stats::residuals(m2))), tolerance = 1e-6)
+  # missing residuals are ignored, as in performance_rmse()
+  m3 <- stats::lm(Ozone ~ Wind, data = airquality)
+  m4 <- stats::lm(Ozone ~ Wind, data = airquality, na.action = stats::na.exclude)
+  expect_equal(performance_mae(m4), performance_mae(m3), tolerance = 1e-6)
+  expect_equal(performance_rmse(m4), performance_rmse(m3), tolerance = 1e-6)
 })
 
 test_that(".model_response() computes the response for new data", {
