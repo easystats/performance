@@ -105,6 +105,11 @@
   check, and `model_performance()` reports ELPD, LOOIC and WAIC for models
   fitted with `log_lik = TRUE` (#412).
 
+* `check_model()` supports `rma.uni` models from package *metafor*. It shows the
+  Q-Q plot, the normal curve of the standardized residuals, the influential
+  observations plot, and, with at least two moderators, the VIFs, using
+  *metafor*'s `rstandard()`, `hatvalues()`, `cooks.distance()`, and `vif()` (#1111).
+
 * `check_zeroinflation()` gets a `weighted` argument that weights observed and
   predicted zero counts by the prior weights of the model (#475).
 
