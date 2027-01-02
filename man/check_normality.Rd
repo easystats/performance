@@ -15,7 +15,11 @@ check_normality(x, ...)
 \item{...}{Currently not used.}
 
 \item{effects}{Should normality for residuals (\code{"fixed"}) or random
-effects (\code{"random"}) be tested? Only applies to mixed-effects models.
+effects (\code{"random"}) be tested? Only applies to mixed-effects models and
+to ANOVAs from package \emph{afex} with within-subjects factors. For the latter,
+the random deviations are the residuals of the error strata of the
+underlying \code{aov()} fit, which requires \code{include_aov = TRUE} when fitting
+the model. Each stratum (like \code{id}, \code{id:phase}) is tested separately.
 May be abbreviated.}
 }
 \value{
