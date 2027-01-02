@@ -145,6 +145,15 @@
     }
   )
 
+  # smooth terms of `gamm4::gamm4()` models are random effects of the mixed
+  # model component. They are no random effects of the model.
+  if (inherits(model, "merMod") && all(c("X", "Xr") %in% names(model@frame))) {
+    re <- re[!grepl("^Xr(\\.[0-9]+)?$", names(re))]
+    if (!length(re)) {
+      return(NULL)
+    }
+  }
+
   # get attribute name
   if (inherits(model, "glmmTMB")) {
     var_attr <- "condVar"
