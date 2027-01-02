@@ -98,6 +98,12 @@ the full model (<code>"model"</code>, the default), or per random effects term (
     <p>If a model is "singular", this means that some dimensions of the
 variance-covariance matrix have been estimated as exactly zero. This
 often occurs for mixed models with complex random effects structures.</p>
+<p>For models from packages <strong>lme4</strong>, <strong>robustlmm</strong> and <strong>glmmTMB</strong>,
+<code>check_singularity()</code> compares the smallest eigenvalue of each
+variance-covariance matrix with <code>tolerance</code>. In linear mixed models, these
+matrices are divided by the residual variance, and in other models with
+identity link by the variance of the outcome. Thus, the result does not
+depend on the unit of the outcome.</p>
 <p>"While singular models are statistically well defined (it is theoretically
 sensible for the true maximum likelihood estimate to correspond to a singular
 fit), there are real concerns that (1) singular fits correspond to overfitted
