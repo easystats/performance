@@ -14,16 +14,21 @@ test_that("check_normality | t-test, equal variances", {
   expect_s3_class(out, "check_normality")
   expect_equal(as.vector(out), 0.8766907, tolerance = 1e-5)
   expect_same_p(out, shapiro_p(rstandard(m)))
-  expect_identical(nrow(attributes(out)$qq), nrow(mtcars))
+  expect_shape(attributes(out)$qq, nrow = nrow(mtcars))
 
   # two vectors, also with different lengths
-  d <- data.frame(y = c(mtcars$mpg, mtcars$hp), g = rep(c("a", "b"), each = 32))
+  d <- data.frame(
+    y = c(mtcars$mpg, mtcars$hp),
+    g = rep(c("a", "b"), each = 32),
+    stringsAsFactors = FALSE
+  )
   out <- check_normality(t.test(mtcars$mpg, mtcars$hp, var.equal = TRUE))
   expect_same_p(out, shapiro_p(rstandard(lm(y ~ g, data = d))))
 
   d <- data.frame(
     y = c(mtcars$mpg[1:12], mtcars$qsec),
-    g = rep(c("a", "b"), times = c(12, 32))
+    g = rep(c("a", "b"), times = c(12, 32)),
+    stringsAsFactors = FALSE
   )
   out <- check_normality(t.test(mtcars$mpg[1:12], mtcars$qsec, var.equal = TRUE))
   expect_same_p(out, shapiro_p(rstandard(lm(y ~ g, data = d))))
