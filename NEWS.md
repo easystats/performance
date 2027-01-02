@@ -38,6 +38,10 @@
 
 ## Changes
 
+* `check_normality()` for `afex_aov` objects gets an `effects` argument. With
+  `effects = "random"`, it tests the normality of the random deviations of each
+  error stratum of ANOVAs with within-subjects factors (#577).
+
 * `check_normality()` stores the data for its Q-Q plot in the `qq` attribute,
   the same data that `check_model(residual_type = "normal")` uses: signed
   residuals against normal quantiles for linear models, and absolute deviance
