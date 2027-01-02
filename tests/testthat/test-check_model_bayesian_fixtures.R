@@ -19,17 +19,39 @@ test_that("check_model() and check_normality() work for Bayesian fixtures", {
     expect_lte(as.vector(out), 1)
 
     if (name == "stanreg_lm_1") {
-      qq <- attributes(out)$qq
-      expect_identical(attributes(qq)$qq_type, "normal")
-      expect_equal(qq$y, sort(stats::residuals(m)), ignore_attr = TRUE)
-    }
-
-    if (name == "brms_1") {
+      model_residuals <- stats::residuals(m)
+    } else {
       model_residuals <- stats::residuals(m, method = "posterior_epred")[, "Estimate"]
       expected <- stats::shapiro.test(model_residuals)$p.value
       for (seed in c(73, 139)) {
         expect_identical(withr::with_seed(seed, as.numeric(check_normality(m))), expected)
       }
     }
+    qq <- attributes(out)$qq
+    expect_identical(attributes(qq)$qq_type, "normal")
+    expect_equal(qq$y, sort(model_residuals), ignore_attr = TRUE)
   }
+})
+
+test_that("check_normality() for Bayesian models, results that are not available", {
+  m <- insight::download_model("stanreg_lm_1")
+  skip_if(is.null(m))
+  # random effects are not supported
+  expect_message(
+    {
+      out <- check_normality(m, effects = "random")
+    },
+    regexp = "random effects is not supported"
+  )
+  expect_null(out)
+  expect_error(check_normality(m, effects = "none"), regexp = "effects")
+  # no test for constant residuals
+  m$residuals[] <- 0
+  expect_output(
+    {
+      out <- check_normality(m)
+    },
+    regexp = "does not support"
+  )
+  expect_null(out)
 })
