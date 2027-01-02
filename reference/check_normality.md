@@ -24,8 +24,12 @@ check_normality(x, effects = "fixed", ...)
 - effects:
 
   Should normality for residuals (`"fixed"`) or random effects
-  (`"random"`) be tested? Only applies to mixed-effects models. May be
-  abbreviated.
+  (`"random"`) be tested? Only applies to mixed-effects models and to
+  ANOVAs from package *afex* with within-subjects factors. For the
+  latter, the random deviations are the residuals of the error strata of
+  the underlying [`aov()`](https://rdrr.io/r/stats/aov.html) fit, which
+  requires `include_aov = TRUE` when fitting the model. Each stratum
+  (like `id`, `id:phase`) is tested separately. May be abbreviated.
 
 ## Value
 

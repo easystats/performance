@@ -80,7 +80,11 @@
 
 <dt id="arg-effects">effects<a class="anchor" aria-label="anchor" href="#arg-effects"></a></dt>
 <dd><p>Should normality for residuals (<code>"fixed"</code>) or random
-effects (<code>"random"</code>) be tested? Only applies to mixed-effects models.
+effects (<code>"random"</code>) be tested? Only applies to mixed-effects models and
+to ANOVAs from package <em>afex</em> with within-subjects factors. For the latter,
+the random deviations are the residuals of the error strata of the
+underlying <code><a href="https://rdrr.io/r/stats/aov.html" class="external-link">aov()</a></code> fit, which requires <code>include_aov = TRUE</code> when fitting
+the model. Each stratum (like <code>id</code>, <code>id:phase</code>) is tested separately.
 May be abbreviated.</p></dd>
 
 </dl></div>
