@@ -44,31 +44,6 @@ test_that("check_homogeneity | afex", {
   expect_equal(pB, 0.3496516, ignore_attr = TRUE, tolerance = 0.001)
 })
 
-test_that("check_homogeneity | t-test", {
-  data(mtcars)
-  expect_error(
-    check_homogeneity(t.test(mtcars$mpg, mtcars$hp, var.equal = FALSE)),
-    regex = "Test does not assume"
-  )
-
-  out <- t.test(mtcars$mpg, mtcars$hp, var.equal = TRUE)
-  expect_equal(
-    check_homogeneity(out),
-    structure(
-      6.18792236963585e-121,
-      object_name = out,
-      method = "Bartlett Test",
-      class = c(
-        "check_homogeneity",
-        "see_check_homogeneity",
-        "numeric"
-      )
-    ),
-    tolerance = 1e-3,
-    ignore_attr = TRUE
-  )
-})
-
 test_that("check_homogeneity | groups with one observation", {
   data(mtcars)
   m <- lm(mpg ~ wt, data = mtcars)

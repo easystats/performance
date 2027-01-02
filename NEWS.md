@@ -38,6 +38,10 @@
 
 ## Changes
 
+* `check_normality()` for `afex_aov` objects gets an `effects` argument. With
+  `effects = "random"`, it tests the normality of the random deviations of each
+  error stratum of ANOVAs with within-subjects factors (#577).
+
 * `check_normality()` stores the data for its Q-Q plot in the `qq` attribute,
   the same data that `check_model(residual_type = "normal")` uses: signed
   residuals against normal quantiles for linear models, and absolute deviance
@@ -220,6 +224,17 @@
   attributes `observed` and `expected` (#578).
 
 ## Bug fixes
+
+* `check_normality()` and `check_homogeneity()` returned wrong p-values for
+  t-tests with `var.equal = TRUE`. `check_normality()` also returned wrong
+  p-values for `var.test()` with a formula. The p-values could be far too small.
+
+* `check_normality()` now works for Welch and paired t-tests, and
+  `check_symmetry()` for paired Wilcoxon tests. Before, they stopped with an
+  error.
+
+* `check_normality()` returns one `statistic` per group for tests with one
+  p-value per group. Before, it only returned the first.
 
 * Functions that compare the response with predictions now use the response as
   the model does (easystats/insight#1437). For a response that is computed in the
