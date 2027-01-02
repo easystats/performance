@@ -31,7 +31,7 @@ performance_mae.default <- function(model, verbose = TRUE, ...) {
     return(NA_real_)
   }
 
-  mean(abs(res))
+  mean(abs(res), na.rm = TRUE)
 }
 
 
