@@ -142,3 +142,29 @@ test_that("check_singularity does not depend on the unit of the outcome, glmmTMB
   )
   expect_false(check_singularity(m))
 })
+
+
+test_that("check_singularity does not depend on the unit of the outcome, Gamma", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  set.seed(4)
+  d <- data.frame(
+    g = factor(rep(1:20, each = 15)),
+    h = factor(rep(1:5, 60)),
+    x = rnorm(300)
+  )
+  mu <- 20 + 2 * d$x + rnorm(20, sd = 3)[d$g]
+  outcome <- rgamma(300, shape = 25, rate = 25 / mu)
+
+  # sigma() is a dispersion parameter, which does not have the unit of `y`
+  for (unit in c(1, 1e-3, 1e-6)) {
+    d$y <- outcome * unit
+    m <- suppressWarnings(suppressMessages(lme4::glmer(
+      y ~ x + (1 | g) + (1 | h),
+      data = d,
+      family = Gamma(link = "identity"),
+      start = list(fixef = c(20, 2) * unit)
+    )))
+    expect_identical(check_singularity(m, check = "terms"), c(g = FALSE, h = TRUE))
+  }
+})

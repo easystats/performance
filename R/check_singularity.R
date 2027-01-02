@@ -20,8 +20,9 @@
 #' For models from packages **lme4**, **robustlmm** and **glmmTMB**,
 #' `check_singularity()` compares the smallest eigenvalue of each
 #' variance-covariance matrix with `tolerance`. In linear mixed models, these
-#' matrices are divided by the residual variance, so the result does not depend
-#' on the unit of the outcome.
+#' matrices are divided by the residual variance, and in other models with
+#' identity link by the variance of the outcome. Thus, the result does not
+#' depend on the unit of the outcome.
 #'
 #' "While singular models are statistically well defined (it is theoretically
 #' sensible for the true maximum likelihood estimate to correspond to a singular
@@ -257,21 +258,30 @@ check_singularity.default <- function(x, ...) {
 }
 
 
-# In linear mixed models, the variances of the random effects have the squared
-# unit of the outcome. Dividing them by the residual variance removes this unit,
-# as in `lme4::isSingular()`. Other link functions have no such unit.
+# In models with identity link, the variances of the random effects have the
+# squared unit of the outcome. Dividing them by a variance with the same unit
+# removes this unit, as in `lme4::isSingular()`. Other link functions have no
+# such unit.
 .residual_variance <- function(x) {
-  if (!identical(insight::get_family(x)$link, "identity")) {
+  fam <- insight::get_family(x)
+  if (!identical(fam$link, "identity")) {
     return(1)
   }
-  if (
-    inherits(x, "glmmTMB") &&
-      !identical(insight::safe_deparse(stats::formula(x, component = "disp")), "~1")
-  ) {
-    # the residual variance is not constant, or fixed close to zero
-    out <- stats::var(as.numeric(stats::model.response(stats::model.frame(x))))
-  } else {
+  constant_variance <- identical(fam$family, "gaussian") &&
+    (!inherits(x, "glmmTMB") ||
+      identical(insight::safe_deparse(stats::formula(x, component = "disp")), "~1"))
+  if (constant_variance) {
     out <- stats::sigma(x)^2
+  } else {
+    # For families like Gamma, `sigma()` is a dispersion parameter that does not
+    # have the unit of the outcome. In Gaussian models with `dispformula`, the
+    # residual variance is not constant, or fixed close to zero.
+    y <- stats::model.response(stats::model.frame(x))
+    # e.g. binomial models, where the outcome has no unit
+    if (!is.numeric(y) || is.matrix(y)) {
+      return(1)
+    }
+    out <- stats::var(as.numeric(y))
   }
   if (isTRUE(out > 0)) out else 1
 }

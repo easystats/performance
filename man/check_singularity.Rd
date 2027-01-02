@@ -35,8 +35,9 @@ often occurs for mixed models with complex random effects structures.
 For models from packages \strong{lme4}, \strong{robustlmm} and \strong{glmmTMB},
 \code{check_singularity()} compares the smallest eigenvalue of each
 variance-covariance matrix with \code{tolerance}. In linear mixed models, these
-matrices are divided by the residual variance, so the result does not depend
-on the unit of the outcome.
+matrices are divided by the residual variance, and in other models with
+identity link by the variance of the outcome. Thus, the result does not
+depend on the unit of the outcome.
 
 "While singular models are statistically well defined (it is theoretically
 sensible for the true maximum likelihood estimate to correspond to a singular
