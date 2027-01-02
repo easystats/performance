@@ -2,6 +2,9 @@
 
 ## New functions
 
+* New function `check_smooth()` checks the basis dimension of the smooth terms
+  of `mgcv::gam()` models with `mgcv::k.check()` (#405).
+
 * New function `r2_prediction()` calculates R2 from predicted and observed values.
   It gives the same value for models with and without an intercept term in
   the formula (#491).
