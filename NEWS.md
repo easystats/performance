@@ -216,6 +216,17 @@
 
 ## Bug fixes
 
+* `check_normality()` and `check_homogeneity()` returned wrong p-values for
+  t-tests with `var.equal = TRUE`. `check_normality()` also returned wrong
+  p-values for `var.test()` with a formula. The p-values could be far too small.
+
+* `check_normality()` now works for Welch and paired t-tests, and
+  `check_symmetry()` for paired Wilcoxon tests. Before, they stopped with an
+  error.
+
+* `check_normality()` returns one `statistic` per group for tests with one
+  p-value per group. Before, it only returned the first.
+
 * Functions that compare the response with predictions now use the response as
   the model does (easystats/insight#1437). For a response that is computed in the
   formula, such as `status == 2`, `factor(status)`, `I(count + 1)` or `log(y)`,

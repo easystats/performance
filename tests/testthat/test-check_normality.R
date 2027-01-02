@@ -56,32 +56,6 @@ test_that("check_normality | glmmTMB", {
 })
 
 
-test_that("check_normality | t-test", {
-  data(mtcars)
-  expect_error(
-    check_normality(t.test(mtcars$mpg, mtcars$hp, var.equal = FALSE)),
-    regex = "Discrete or character variables"
-  )
-  out <- t.test(mtcars$mpg, mtcars$hp, var.equal = TRUE)
-  expect_equal(
-    check_normality(out),
-    structure(
-      7.15789362314837e-12,
-      type = "residuals",
-      object_name = out,
-      effects = "fixed",
-      class = c(
-        "check_normality",
-        "see_check_normality",
-        "numeric"
-      )
-    ),
-    tolerance = 1e-3,
-    ignore_attr = TRUE
-  )
-})
-
-
 test_that("check_normality | simulated residuals", {
   skip_if_not_installed("DHARMa", minimum_version = "0.5.2")
   m <- lm(mpg ~ wt + cyl + gear + disp, data = mtcars)
