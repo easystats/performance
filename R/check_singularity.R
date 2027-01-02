@@ -251,7 +251,7 @@ check_singularity.default <- function(x, ...) {
 # many dimensions with variances below 1.
 .is_singular_matrix <- function(x, tolerance) {
   x <- as.matrix(x)
-  if (!length(x) || !all(is.finite(x))) {
+  if (length(x) == 0L || !all(is.finite(x))) {
     return(FALSE)
   }
   min(eigen(x, symmetric = TRUE, only.values = TRUE)$values) < tolerance
