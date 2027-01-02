@@ -101,6 +101,21 @@
 #'  outliers are detected). This only works for frequentist models. For Bayesian
 #'  models, see `pareto`.
 #'
+#'    For structural equation models from package **lavaan**, the generalized
+#'    Cook's distance (Pek & MacCallum, 2011) is computed with
+#'    `semfindr::lavaan_rerun()` and `semfindr::est_change()`. The model is
+#'    refit once per row, leaving out that row, and the distance is the
+#'    quadratic form of the change in all estimated parameters, weighted by the
+#'    inverse of their asymptotic covariance matrix. Computation time grows with
+#'    the number of observations.
+#'    The distance is not divided by the number of parameters, so the default
+#'    threshold is `p * qf(0.5, p, n - p)`. Rows where the refit fails, does not
+#'    converge or is not admissible get a missing distance and are not counted
+#'    as outliers by this method. This also applies if the fit itself is not
+#'    admissible, which can leave all rows without a distance. Only models with
+#'    a single group, a single level and no sampling weights are supported.
+#'    Row numbers refer to the observations used to fit the model.
+#'
 #'    For models from package **glmmTMB**, Cook's distance is computed for the
 #'    fixed effects of the conditional model by refitting the model once per
 #'    row, leaving out that row (by giving it a weight of zero, so that terms
@@ -326,6 +341,10 @@
 #' Tools for detecting influential data in mixed effects models. *The R
 #' Journal*, *4*(2), 38-47. \doi{10.32614/RJ-2012-011}
 #'
+#' - Pek, J., and MacCallum, R. C. (2011). Sensitivity analysis in structural
+#' equation models: Cases and their influence. *Multivariate Behavioral
+#' Research*, *46*(2), 202-228. \doi{10.1080/00273171.2011.561068}
+#'
 #' - Liu, F. T., Ting, K. M., and Zhou, Z. H. (2008, December). Isolation forest.
 #' In 2008 Eighth IEEE International Conference on Data Mining (pp. 413-422).
 #' IEEE.
@@ -483,7 +502,11 @@ check_outliers.default <- function(
   method_requested <- method
 
   # Get model information
-  m_info <- insight::model_info(x)
+  m_info <- insight::model_info(x, verbose = FALSE)
+  if (is.null(m_info) && inherits(x, "lavaan")) {
+    # lavaan models have no model information
+    m_info <- list(is_bayesian = FALSE, is_binomial = FALSE)
+  }
 
   # Cook's distance threshold from the model, found before the data is checked
   # so that a model with too few observations gives this error first
@@ -719,7 +742,7 @@ check_outliers.default <- function(
 
   # Composite outlier score
   votes <- my_df[grepl("Outlier_", names(my_df), fixed = TRUE)]
-  if (inherits(x, "glmmTMB") && "Outlier_Cook" %in% names(votes)) {
+  if (inherits(x, c("glmmTMB", "lavaan")) && "Outlier_Cook" %in% names(votes)) {
     # rows where the refit failed have no Cook's distance, so they don't vote
     votes$Outlier_Cook[is.na(my_df$Distance_Cook)] <- NA
     my_df$Outlier <- rowMeans(votes, na.rm = TRUE)
@@ -744,7 +767,8 @@ check_outliers.default <- function(
       my_df,
       thresholds$cook
     )
-  } else {
+  } else if (!inherits(x, "lavaan")) {
+    # lavaan models have no hat values, so there is no plot data
     attr(outlier, "influential_obs") <- .safe(.model_diagnostic_outlier(
       x,
       threshold = thresholds$cook
@@ -2002,6 +2026,54 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 }
 
 
+# Generalized Cook's distance of a lavaan model (Pek & MacCallum, 2011).
+# semfindr::lavaan_rerun() refits the model once per row, leaving out that row,
+# with the options of the original fit. semfindr::est_change() computes the
+# distance. Rows where the refit fails, does not converge or is not admissible
+# get NA.
+.cooks_distance_lavaan <- function(x, verbose = TRUE) {
+  insight::check_if_installed("semfindr", "to compute Cook's distance for SEM models")
+  if (
+    lavaan::lavInspect(x, "ngroups") > 1 ||
+      lavaan::lavInspect(x, "nlevels") > 1 ||
+      length(x@Data@sampling.weights) > 0
+  ) {
+    insight::format_error(
+      "Cook's distance is only supported for lavaan models with a single group, a single level and no sampling weights."
+    )
+  }
+  gcd <- function(...) {
+    # lavaan prints a variable table before some errors, hence capture.output()
+    utils::capture.output(suppressMessages(suppressWarnings({
+      reruns <- semfindr::lavaan_rerun(x, ..., progress = FALSE, allow_inadmissible = TRUE)
+      out <- semfindr::est_change(reruns)[, "gcd"]
+    })))
+    out
+  }
+  d <- tryCatch(gcd(), error = function(e) {
+    # lavaan_rerun() stops at the first refit that throws an error, so refit
+    # the rows one by one
+    rows <- sort(lavaan::lavInspect(x, "case.idx"))
+    d <- vapply(rows, function(i) .safe(gcd(to_rerun = i), NA_real_), numeric(1))
+    if (all(is.na(d))) {
+      insight::format_error(
+        paste0("Cook's distance could not be computed for the lavaan model: ", conditionMessage(e))
+      )
+    }
+    d
+  })
+  d <- as.numeric(d)
+  if (verbose && anyNA(d)) {
+    insight::format_alert(paste0(
+      "Cook's distance could not be computed for ",
+      sum(is.na(d)),
+      " rows, because the model refit without these rows failed, did not converge or is not admissible."
+    ))
+  }
+  d
+}
+
+
 # Default Cook's distance threshold of a model: the median of the F
 # distribution with p and n - p degrees of freedom (Bollen, 1985). p is the
 # number of estimated fixed effects of the conditional model (aliased or mapped
@@ -2009,6 +2081,15 @@ check_outliers.DHARMa <- check_outliers.performance_simres
 # observations used to fit the model. Returns NULL if p or n cannot be found, so
 # that the threshold from the data columns is used.
 .check_outliers_cook_threshold <- function(x) {
+  if (inherits(x, "lavaan")) {
+    n_params <- lavaan::fitMeasures(x, "npar")[[1]]
+    n_obs <- lavaan::lavInspect(x, "ntotal")
+    if (n_obs - n_params < 1) {
+      return(NULL)
+    }
+    # generalized Cook's distance of SEM models is not divided by p
+    return(n_params * stats::qf(0.5, n_params, n_obs - n_params))
+  }
   n_params <- .safe(ncol(suppressWarnings(as.matrix(
     insight::get_varcov(x, component = "conditional")
   ))))
@@ -2395,6 +2476,8 @@ check_outliers.DHARMa <- check_outliers.performance_simres
         " returned different fixed-effect terms."
       ))
     }
+  } else if (inherits(x, "lavaan")) {
+    d <- .cooks_distance_lavaan(x, verbose = verbose)
   } else if (inherits(x, "nls")) {
     d <- .cooks_distance_nls(x)
   } else {
@@ -2404,7 +2487,7 @@ check_outliers.DHARMa <- check_outliers.performance_simres
   out$Distance_Cook <- d
 
   # Filter
-  if (inherits(x, "glmmTMB")) {
+  if (inherits(x, c("glmmTMB", "lavaan"))) {
     out$Outlier_Cook <- as.numeric(!is.na(d) & d > threshold)
   } else {
     out$Outlier_Cook <- as.numeric(d > threshold)
