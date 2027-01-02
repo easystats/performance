@@ -151,6 +151,15 @@
   check can be computed, e.g., for `glmnet` models, instead of failing with a
   viewport error (#301).
 
+* `check_normality()` supports `stanreg` and `brmsfit` models (#354). For
+  `stanreg`, the residuals are based on the posterior medians of the
+  coefficients, and for `brmsfit`, on the posterior mean of the expected
+  response. Before, `check_normality()` failed for `brmsfit` objects.
+
+* `check_model()` no longer refits Bayesian models with `prior_PD = TRUE` and no
+  longer requires prior samples for `brmsfit` objects. The refit result was not
+  used by any plot (#354).
+
 * `r2()` and `model_performance()` for quantile regression models from package
   *quantreg* (`rq` and `rqs`) report the R1 of Koenker and Machado (1999), which
   compares the check loss of the model with that of the intercept-only model at

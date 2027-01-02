@@ -48,6 +48,8 @@
     res_ <- stats::residuals(model, type = "pearson")
   } else if (inherits(model, "glmmTMB")) {
     res_ <- stats::residuals(model, type = "deviance")
+  } else if (inherits(model, c("stanreg", "brmsfit"))) {
+    res_ <- .residuals_stan(model)
   } else {
     res_ <- .safe(stats::rstudent(model))
     if (is.null(res_)) {

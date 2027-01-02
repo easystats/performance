@@ -10,7 +10,7 @@
 #'   the random deviations are the residuals of the error strata of the
 #'   underlying `aov()` fit, which requires `include_aov = TRUE` when fitting
 #'   the model. Each stratum (like `id`, `id:phase`) is tested separately.
-#'   May be abbreviated.
+#'   Random effects of Bayesian models are not supported. May be abbreviated.
 #' @param ... Currently not used.
 #'
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
@@ -351,6 +351,46 @@ check_normality.lmerModLmerTest <- check_normality.merMod
 
 
 #' @export
+check_normality.stanreg <- function(x, effects = "fixed", ...) {
+  effects <- insight::validate_argument(effects, c("fixed", "random"))
+
+  if (effects == "random") {
+    insight::format_alert(
+      "Checking normality of random effects is not supported for Bayesian models.",
+      "Instead, please use `bayestestR::bayesian_as_frequentist()` to refit the model, and check the random effects of the refitted model." # nolint
+    )
+    return(NULL)
+  }
+
+  if (!insight::model_info(x, verbose = FALSE)$is_linear) {
+    insight::format_alert(
+      "Checking normality of residuals is only appropriate for linear models.",
+      "Instead, please use `simulate_residuals()` and `check_residuals()` to test whether quantile residuals follow a uniform distribution." # nolint
+    )
+    return(NULL)
+  }
+
+  p.val <- .check_normality(.residuals_stan(x), x)
+  # the test is not available, e.g. for constant residuals
+  if (is.null(p.val)) {
+    return(NULL)
+  }
+
+  attr(p.val, "data") <- x
+  attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
+  attr(p.val, "effects") <- "fixed"
+  attr(p.val, "qq") <- .normality_qq_data(x)
+  class(p.val) <- unique(c("check_normality", "see_check_normality", class(p.val)))
+
+  p.val
+}
+
+
+#' @export
+check_normality.brmsfit <- check_normality.stanreg
+
+
+#' @export
 check_normality.afex_aov <- function(x, effects = "fixed", ...) {
   effects <- insight::validate_argument(effects, c("fixed", "random"))
 
@@ -439,6 +479,18 @@ check_normality.BFBayesFactor <- function(x, ...) {
 
 
 # helper ---------------------
+
+# Residuals of Bayesian models. `residuals()` returns a matrix with intervals for
+# brms models. They use expected predictions, so the residuals do not depend on
+# the random seed.
+.residuals_stan <- function(model) {
+  if (inherits(model, "brmsfit")) {
+    res <- insight::get_residuals(model, method = "posterior_epred", verbose = FALSE)
+  } else {
+    res <- insight::get_residuals(model, verbose = FALSE)
+  }
+  as.vector(res)
+}
 
 # Data for the Q-Q plot, the same as in `check_model()`: signed residuals
 # against normal quantiles for linear models, or absolute deviance residuals

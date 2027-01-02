@@ -20,7 +20,7 @@ to ANOVAs from package \emph{afex} with within-subjects factors. For the latter,
 the random deviations are the residuals of the error strata of the
 underlying \code{aov()} fit, which requires \code{include_aov = TRUE} when fitting
 the model. Each stratum (like \code{id}, \code{id:phase}) is tested separately.
-May be abbreviated.}
+Random effects of Bayesian models are not supported. May be abbreviated.}
 }
 \value{
 The p-value of the test statistics. A p-value < 0.05 indicates a
