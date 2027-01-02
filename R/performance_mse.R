@@ -31,32 +31,11 @@ mse <- performance_mse
 
 #' @export
 performance_mse.default <- function(model, verbose = TRUE, ...) {
-  res <- .safe(insight::get_residuals(model, verbose = verbose, type = "response", ...))
+  .is_model_valid(model)
+  res <- .extract_model_error(model, verbose, ...)
 
-  if (is.null(res)) {
-    res <- .safe({
-      def_res <- insight::get_residuals(model, verbose = FALSE, ...)
-      if (verbose) {
-        insight::format_alert(
-          "Response residuals not available to calculate mean square error. (R)MSE is probably not reliable."
-        )
-      }
-      def_res
-    })
-  }
-
-  if (is.null(res) || all(is.na(res))) {
-    return(NA)
-  }
-
-  # for multivariate response models...
-  if (is.data.frame(res)) {
-    if (verbose) {
-      insight::format_warning(
-        "Multiple response variables detected. Cannot reliably compute (R)MSE."
-      )
-    }
-    return(NA)
+  if (all(is.na(res))) {
+    return(NA_real_)
   }
 
   mean(res^2, na.rm = TRUE)
@@ -96,3 +75,38 @@ performance_mse.betamfx <- performance_mse.logitor
 
 #' @export
 performance_mse.model_fit <- performance_mse.logitor
+
+
+# helper ----------------------------------------
+
+.extract_model_error <- function(model, verbose = TRUE, ...) {
+  res <- .safe(insight::get_residuals(model, verbose = verbose, type = "response", ...))
+
+  if (is.null(res)) {
+    res <- .safe({
+      def_res <- insight::get_residuals(model, verbose = FALSE, ...)
+      if (verbose) {
+        insight::format_alert(
+          "Response residuals not available to calculate mean square error. (R)MSE is probably not reliable."
+        )
+      }
+      def_res
+    })
+  }
+
+  if (is.null(res) || all(is.na(res))) {
+    return(NA)
+  }
+
+  # for multivariate response models...
+  if (is.data.frame(res)) {
+    if (verbose) {
+      insight::format_warning(
+        "Multiple response variables detected. Cannot reliably compute (R)MSE."
+      )
+    }
+    return(NA)
+  }
+
+  res
+}
