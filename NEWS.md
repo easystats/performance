@@ -182,6 +182,11 @@
   `vcov` argument. The default (`"robust"`) keeps the previous results.
   `vcov = "model"` gives VIFs that match those of an equivalent `glm` (#901).
 
+* `r2()` supports models from package *spaMM* (class `HLfit`). It returns Nakagawa's
+  R2 for Gaussian mixed models with random intercepts and the pseudo-R2 of
+  `spaMM::pseudoR2()` otherwise (#422). `model_performance()` returns one row for
+  these models, with the marginal AIC.
+
 * `check_zeroinflation()` and `check_overdispersion()` support `zeroinfl` and
   `hurdle` models from package *pscl* (#825).
 
