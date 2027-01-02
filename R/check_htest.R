@@ -60,6 +60,10 @@ check_normality.htest <- function(x, ...) {
     )
   }
 
+  if (is.null(out)) {
+    return(NULL)
+  }
+
   attr(out, "object_name") <- substitute(x)
   attr(out, "data") <- NULL
   out
@@ -185,14 +189,22 @@ print.check_normality_binom <- function(x, ...) {
 }
 
 
-# Checks each sample separately and returns one p-value and statistic for each
+# Checks each sample separately and returns one p-value and statistic for each.
+# Samples without a test, for example with two values, are left out
 .check_normality_samples <- function(samples) {
   outs <- lapply(samples, function(i) check_normality(stats::lm(i ~ 1)))
+  group_names <- paste0("Group", seq_along(outs))
+  available <- lengths(outs) > 0
+  outs <- outs[available]
+
+  if (length(outs) == 0L) {
+    return(NULL)
+  }
 
   out <- unlist(lapply(outs, as.vector), use.names = FALSE)
   attributes(out) <- attributes(outs[[1]])
   attr(out, "statistic") <- unlist(unname(lapply(outs, attr, "statistic")))
-  attr(out, "units") <- paste0("Group", seq_along(outs))
+  attr(out, "units") <- group_names[available]
   # the data for the Q-Q plot would only describe the first sample
   attr(out, "qq") <- NULL
   out

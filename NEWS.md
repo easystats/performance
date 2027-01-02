@@ -216,6 +216,12 @@
 
 ## Bug fixes
 
+* `check_normality()` returns `NULL` with a message if the test is not available,
+  for example for random effects of a grouping factor with two levels, or for
+  identical values. Before, it stopped with the error "attempt to set an
+  attribute on NULL". If only some of the random effects had a test, the p-values
+  could get the label of another grouping factor.
+
 * `check_normality()` and `check_homogeneity()` returned wrong p-values for
   t-tests with `var.equal = TRUE`. `check_normality()` also returned wrong
   p-values for `var.test()` with a formula. The p-values could be far too small.

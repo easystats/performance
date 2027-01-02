@@ -217,3 +217,51 @@ test_that("check_normality | no Q-Q data attribute for other inputs", {
   out <- check_normality(simulate_residuals(m))
   expect_null(attributes(out)$qq)
 })
+
+
+test_that("check_normality | returns NULL if the test is not available", {
+  msg <- "test for normality is not available"
+  # fewer than three values, or identical values
+  m <- lm(mpg ~ 1, data = mtcars[1:2, ])
+  expect_message(expect_null(check_normality(m)), msg)
+  expect_message(expect_null(check_normality(c(1, 2))), msg)
+  expect_message(expect_null(check_normality(rep(1, 10))), msg)
+
+  # a grouping factor with two levels
+  skip_if_not_installed("lme4")
+  m <- suppressMessages(lme4::lmer(mpg ~ wt + (1 | am), data = mtcars))
+  expect_message(
+    expect_null(check_normality(m, effects = "random")),
+    "am:\\s+\\(Intercept\\)"
+  )
+  expect_s3_class(check_normality(m), "check_normality")
+})
+
+
+test_that("check_normality | labels if a test is not available for some random effects", {
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  data(sleepstudy, package = "lme4")
+  sleepstudy$half <- factor(sleepstudy$Days > 4)
+  m <- suppressWarnings(glmmTMB::glmmTMB(
+    Reaction ~ Days + (1 | half) + (1 | Subject),
+    data = sleepstudy
+  ))
+  expect_message(
+    {
+      out <- check_normality(m, effects = "random")
+    },
+    "half:\\s+\\(Intercept\\)"
+  )
+  re <- glmmTMB::ranef(m)$cond$Subject[[1]]
+  expect_equal(as.vector(out), stats::shapiro.test(re)$p.value, tolerance = 1e-6)
+  expect_identical(attributes(out)$re_groups, "Subject: (Intercept)")
+  expect_length(attributes(out)$statistic, 1)
+
+  # model without random effects
+  m <- glmmTMB::glmmTMB(Reaction ~ Days, data = sleepstudy)
+  expect_message(
+    expect_null(check_normality(m, effects = "random")),
+    "random effects of the model are not available"
+  )
+})

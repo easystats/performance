@@ -16,6 +16,8 @@
 #' @return The p-value of the test statistics. A p-value < 0.05 indicates a
 #'   significant deviation from normal distribution. When a test is performed,
 #'   the `statistic` attribute contains the test statistic for each p-value.
+#'   If the test is not available, for example for fewer than three or for
+#'   identical values, the function returns `NULL` with a message.
 #'   For regression models (with `effects = "fixed"`), the `qq` attribute
 #'   contains the data for the Q-Q plot, the same data that [`check_model()`]
 #'   uses with `residual_type = "normal"`: the sorted residuals (`y`) and their
@@ -78,6 +80,9 @@ check_normality.default <- function(x, ...) {
 
   # check for normality of residuals
   p.val <- .check_normality(stats::rstandard(x), x)
+  if (is.null(p.val)) {
+    return(NULL)
+  }
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
@@ -94,6 +99,9 @@ check_normality.default <- function(x, ...) {
 check_normality.parameters_efa <- function(x, ...) {
   # check for normality of residuals
   p.val <- .check_normality(insight::get_residuals(x), x)
+  if (is.null(p.val)) {
+    return(NULL)
+  }
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
@@ -146,6 +154,9 @@ check_normality.performance_simres <- function(x, ...) {
   # check for normality of residuals
   res <- stats::residuals(x, quantile_function = stats::qnorm)
   p.val <- .check_normality(res[!is.infinite(res) & !is.na(res)], x)
+  if (is.null(p.val)) {
+    return(NULL)
+  }
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
@@ -162,6 +173,9 @@ check_normality.performance_simres <- function(x, ...) {
 check_normality.numeric <- function(x, ...) {
   # check for normality of residuals
   p.val <- .check_normality(x, NULL, type = "raw")
+  if (is.null(p.val)) {
+    return(NULL)
+  }
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse(substitute(x))
@@ -229,7 +243,7 @@ print.check_normality <- function(x, ...) {
       }
     }
   } else {
-    if (length(x) > 1 && "units" %in% names(attributes(x))) {
+    if ("units" %in% names(attributes(x))) {
       type <- attributes(x)$units
     }
     for (i in seq_along(x)) {
@@ -303,31 +317,46 @@ check_normality.merMod <- function(x, effects = "fixed", ...) {
       }
     )
 
+    if (length(re) == 0L) {
+      insight::format_alert("The random effects of the model are not available.")
+      return(NULL)
+    }
+
     p.val <- statistics <- re_groups <- NULL
 
-    if (!is.null(re)) {
-      for (i in names(re)) {
-        for (j in colnames(re[[i]])) {
-          re_groups <- c(re_groups, paste0(i, ": ", j))
-          test <- .check_normality(re[[i]][[j]], x, "random effects")
+    for (i in names(re)) {
+      for (j in colnames(re[[i]])) {
+        group <- paste0(i, ": ", j)
+        test <- .check_normality(re[[i]][[j]], x, "random effects", group = group)
+        if (!is.null(test)) {
+          re_groups <- c(re_groups, group)
           p.val <- c(p.val, test)
           statistics <- c(statistics, attr(test, "statistic"))
         }
       }
-      attr(p.val, "re_qq") <- .model_diagnostic_ranef_qq(
-        x,
-        level = 0.95,
-        model_info = info
-      )
-      attr(p.val, "type") <- "random effects"
-      attr(p.val, "re_groups") <- re_groups
-      attr(p.val, "statistic") <- statistics
     }
+
+    if (is.null(p.val)) {
+      return(NULL)
+    }
+
+    attr(p.val, "re_qq") <- .model_diagnostic_ranef_qq(
+      x,
+      level = 0.95,
+      model_info = info
+    )
+    attr(p.val, "type") <- "random effects"
+    attr(p.val, "re_groups") <- re_groups
+    attr(p.val, "statistic") <- statistics
   } else if (inherits(x, "glmmTMB")) {
     p.val <- .check_normality(stats::residuals(x, type = "deviance"), x)
   } else {
     # check for normality of residuals
     p.val <- .check_normality(stats::rstudent(x), x)
+  }
+
+  if (is.null(p.val)) {
+    return(NULL)
   }
 
   attr(p.val, "data") <- x
@@ -356,12 +385,13 @@ check_normality.afex_aov <- function(x, effects = "fixed", ...) {
 
   if (effects == "random") {
     p.val <- .check_normality_afex_random(x)
-    if (is.null(p.val)) {
-      return(NULL)
-    }
   } else {
     r <- suppressMessages(stats::residuals(x, append = FALSE))
     p.val <- .check_normality(r, x)
+  }
+
+  if (is.null(p.val)) {
+    return(NULL)
   }
 
   attr(p.val, "data") <- x
@@ -380,6 +410,9 @@ check_normality.afex_aov <- function(x, effects = "fixed", ...) {
 check_normality.BFBayesFactor <- function(x, ...) {
   r <- suppressMessages(stats::residuals(x, append = FALSE))
   p.val <- .check_normality(r, x)
+  if (is.null(p.val)) {
+    return(NULL)
+  }
 
   attr(p.val, "data") <- x
   attr(p.val, "object_name") <- insight::safe_deparse_symbol(substitute(x))
@@ -419,7 +452,12 @@ check_normality.BFBayesFactor <- function(x, ...) {
       colnames(long_data)
     )]
     first_row <- !duplicated(groups)
-    test <- .check_normality(strata[[i]][first_row, "Residuals"], x, "random effects")
+    test <- .check_normality(
+      strata[[i]][first_row, "Residuals"],
+      x,
+      "random effects",
+      group = i
+    )
     if (!is.null(test)) {
       re_groups <- c(re_groups, i)
       p.val <- c(p.val, test)
@@ -453,8 +491,25 @@ check_normality.BFBayesFactor <- function(x, ...) {
   )))
 }
 
-.check_normality <- function(x, model, type = "residuals") {
-  ts_result <- .safe({
+# Returns the p-value with its attributes, or `NULL` with a message if the test is
+# not available. `group` names the random effects in this message.
+.check_normality <- function(x, model, type = "residuals", group = NULL) {
+  # the residuals are extracted here, and some classes have no method for this
+  x <- .safe(x)
+
+  if (is.null(x)) {
+    insight::print_color(
+      sprintf(
+        "`check_normality()` does not support models of class `%s`.\n",
+        class(model)[1]
+      ),
+      "red"
+    )
+    return(NULL)
+  }
+
+  # the test fails for fewer than three values and for identical values
+  ts_result <- tryCatch(
     if (length(x) >= 5000) {
       # we compare two normal distributions with same center and scale
       suppressWarnings(stats::ks.test(
@@ -466,17 +521,18 @@ check_normality.BFBayesFactor <- function(x, ...) {
       ))
     } else {
       stats::shapiro.test(x)
-    }
-  })
+    },
+    error = conditionMessage
+  )
 
-  if (is.null(ts_result)) {
-    insight::print_color(
-      sprintf(
-        "`check_normality()` does not support models of class `%s`.\n",
-        class(model)[1]
-      ),
-      "red"
-    )
+  if (is.character(ts_result)) {
+    insight::format_alert(paste0(
+      "The test for normality is not available",
+      if (!is.null(group)) paste0(" for random effects '", group, "'"),
+      ": ",
+      ts_result,
+      "."
+    ))
     return(NULL)
   }
 

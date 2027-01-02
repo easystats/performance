@@ -63,6 +63,33 @@ test_that("check_normality | Welch t-test", {
 })
 
 
+test_that("check_normality | samples with two values", {
+  data(mtcars)
+  msg <- "test for normality is not available"
+  expect_message(
+    {
+      out <- check_normality(t.test(mtcars$hp[3:4], mtcars$mpg))
+    },
+    msg
+  )
+  expect_same_p(out, shapiro_p(mtcars$mpg))
+  expect_length(attributes(out)$statistic, 1)
+  expect_identical(
+    capture.output(print(out)),
+    "OK: Group2 appear as normally distributed (p = 0.123)."
+  )
+
+  expect_message(
+    expect_message(
+      expect_null(check_normality(t.test(mtcars$hp[3:4], mtcars$mpg[3:4]))),
+      msg
+    ),
+    msg
+  )
+  expect_message(expect_null(check_normality(t.test(mtcars$hp[3:4]))), msg)
+})
+
+
 test_that("check_normality | one-sample and paired t-test", {
   data(mtcars)
   out <- check_normality(t.test(mtcars$mpg))
