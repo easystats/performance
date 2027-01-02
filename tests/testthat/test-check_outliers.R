@@ -505,3 +505,30 @@ test_that("check_outliers with psych", {
   out <- check_outliers(pc, threshold = 0.02)
   expect_equal(which(as.numeric(out) == 1), c(3, 5, 6, 8))
 })
+
+
+test_that("check_outliers row-wise distances handle missing values", {
+  d <- data.frame(
+    a = c(1, 2, 3, 4, 50, NA, 3, 2),
+    b = c(2, 1, 4, 3, 2, NA, NA, 90)
+  )
+  z <- performance:::.check_outliers_zscore(d, robust = FALSE)$data_zscore
+  zs <- abs(scale(d))
+  expected <- suppressWarnings(apply(zs, 1, max, na.rm = TRUE))
+  expected[is.na(zs[, 1]) & is.na(zs[, 2])] <- NA
+  expect_equal(z$Distance_Zscore, expected, ignore_attr = TRUE)
+  expect_true(is.na(z$Outlier_Zscore[6]))
+
+  i <- performance:::.check_outliers_iqr(d)$data_iqr
+  expect_true(is.na(i$Outlier_IQR[6]))
+  expect_identical(i$Outlier_IQR[c(5, 8)], c(1, 1))
+  expect_identical(performance:::.row_max(d[0, ]), numeric(0))
+  missing <- data.frame(a = c(NaN, NA_real_, 8), b = c(NA_real_, NaN, NaN))
+  expect_identical(performance:::.row_max(missing), c(NA_real_, NA_real_, 8))
+
+  constant <- data.frame(a = rep(1, 8))
+  for (robust in c(FALSE, TRUE)) {
+    z <- performance:::.check_outliers_zscore(constant, robust = robust)$data_zscore
+    expect_identical(z$Distance_Zscore, rep(NA, nrow(constant)))
+  }
+})
