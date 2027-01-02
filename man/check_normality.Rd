@@ -26,6 +26,8 @@ May be abbreviated.}
 The p-value of the test statistics. A p-value < 0.05 indicates a
 significant deviation from normal distribution. When a test is performed,
 the \code{statistic} attribute contains the test statistic for each p-value.
+If the test is not available, for example for fewer than three or for
+identical values, the function returns \code{NULL} with a message.
 For regression models (with \code{effects = "fixed"}), the \code{qq} attribute
 contains the data for the Q-Q plot, the same data that \code{\link[=check_model]{check_model()}}
 uses with \code{residual_type = "normal"}: the sorted residuals (\code{y}) and their
