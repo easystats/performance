@@ -17,6 +17,13 @@
 #' variance-covariance matrix have been estimated as exactly zero. This
 #' often occurs for mixed models with complex random effects structures.
 #'
+#' For models from packages **lme4**, **robustlmm** and **glmmTMB**,
+#' `check_singularity()` compares the smallest eigenvalue of each
+#' variance-covariance matrix with `tolerance`. In linear mixed models, these
+#' matrices are divided by the residual variance, and in other models with
+#' identity link by the variance of the outcome. Thus, the result does not
+#' depend on the unit of the outcome.
+#'
 #' "While singular models are statistically well defined (it is theoretically
 #' sensible for the true maximum likelihood estimate to correspond to a singular
 #' fit), there are real concerns that (1) singular fits correspond to overfitted
@@ -138,13 +145,11 @@ check_singularity.merMod <- function(x, tolerance = 1e-5, check = "model", ...) 
   insight::check_if_installed(c("lme4", "reformulas"))
 
   check <- insight::validate_argument(check, c("model", "terms"))
-  result <- list()
-  vv <- lme4::VarCorr(x)
-
   result <- vapply(
-    vv,
-    function(x) det(x) < tolerance,
-    FUN.VALUE = logical(1)
+    lme4::VarCorr(x),
+    .is_singular_matrix,
+    FUN.VALUE = logical(1),
+    tolerance = tolerance * .residual_variance(x)
   )
 
   switch(
@@ -166,6 +171,9 @@ check_singularity.glmmTMB <- function(x, tolerance = 1e-5, check = "model", ...)
   check <- insight::validate_argument(check, c("model", "terms"))
   result <- list()
   vv <- lme4::VarCorr(x)
+  # only the random effects of the conditional model can have the unit of the
+  # outcome, all other components have a log or logit link
+  scaling <- c(cond = .residual_variance(x), zi = 1, disp = 1)
 
   for (component in c("cond", "zi", "disp")) {
     re_names <- vapply(
@@ -175,8 +183,9 @@ check_singularity.glmmTMB <- function(x, tolerance = 1e-5, check = "model", ...)
     )
     result[[component]] <- vapply(
       vv[[component]],
-      function(x) det(x) < tolerance,
-      FUN.VALUE = logical(1)
+      .is_singular_matrix,
+      FUN.VALUE = logical(1),
+      tolerance = tolerance * scaling[[component]]
     )
     names(result[[component]]) <- re_names
   }
@@ -234,6 +243,47 @@ check_singularity.lme <- function(x, tolerance = 1e-5, ...) {
 #' @export
 check_singularity.default <- function(x, ...) {
   FALSE
+}
+
+
+# A covariance matrix is singular if its smallest eigenvalue is zero. The
+# determinant is no suitable measure, because it also gets small if a matrix has
+# many dimensions with variances below 1.
+.is_singular_matrix <- function(x, tolerance) {
+  x <- as.matrix(x)
+  if (length(x) == 0L || !all(is.finite(x))) {
+    return(FALSE)
+  }
+  min(eigen(x, symmetric = TRUE, only.values = TRUE)$values) < tolerance
+}
+
+
+# In models with identity link, the variances of the random effects have the
+# squared unit of the outcome. Dividing them by a variance with the same unit
+# removes this unit, as in `lme4::isSingular()`. Other link functions have no
+# such unit.
+.residual_variance <- function(x) {
+  fam <- insight::get_family(x)
+  if (!identical(fam$link, "identity")) {
+    return(1)
+  }
+  constant_variance <- identical(fam$family, "gaussian") &&
+    (!inherits(x, "glmmTMB") ||
+      identical(insight::safe_deparse(stats::formula(x, component = "disp")), "~1"))
+  if (constant_variance) {
+    out <- stats::sigma(x)^2
+  } else {
+    # For families like Gamma, `sigma()` is a dispersion parameter that does not
+    # have the unit of the outcome. In Gaussian models with `dispformula`, the
+    # residual variance is not constant, or fixed close to zero.
+    y <- stats::model.response(stats::model.frame(x))
+    # e.g. binomial models, where the outcome has no unit
+    if (!is.numeric(y) || is.matrix(y)) {
+      return(1)
+    }
+    out <- stats::var(as.numeric(y))
+  }
+  if (isTRUE(out > 0)) out else 1
 }
 
 

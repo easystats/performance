@@ -83,3 +83,88 @@ test_that("check_singularity", {
     )
   )
 })
+
+
+test_that("check_singularity does not depend on the unit of the outcome", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  data(sleepstudy, package = "lme4")
+  sleepstudy$g <- factor(rep(1:5, 36))
+
+  for (unit in c(1e-6, 1e-3, 1, 1000)) {
+    sleepstudy$y <- sleepstudy$Reaction * unit
+    slopes <- lme4::lmer(y ~ Days + (Days | Subject), data = sleepstudy)
+    expect_false(check_singularity(slopes))
+    zero <- suppressMessages(
+      lme4::lmer(y ~ Days + (1 | Subject) + (1 | g), data = sleepstudy)
+    )
+    expect_identical(
+      check_singularity(zero, check = "terms"),
+      c(Subject = FALSE, g = TRUE)
+    )
+  }
+
+  # three correlated random effects with small variances, not singular
+  sleepstudy$y <- sleepstudy$Reaction / 1000
+  m <- lme4::lmer(y ~ Days + (poly(Days, 2) | Subject), data = sleepstudy)
+  expect_identical(check_singularity(m), lme4::isSingular(m))
+
+  # R2 and ICC use the same check
+  ms <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+  s <- lme4::lmer(y ~ Days + (Days | Subject), data = sleepstudy)
+  expect_equal(r2(s), r2(ms), tolerance = 1e-4)
+  expect_equal(icc(s), icc(ms), tolerance = 1e-4)
+})
+
+
+test_that("check_singularity does not depend on the unit of the outcome, glmmTMB", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  data(sleepstudy, package = "lme4")
+  sleepstudy$y <- sleepstudy$Reaction / 1000
+
+  m <- glmmTMB::glmmTMB(y ~ Days + (Days | Subject), data = sleepstudy)
+  expect_false(check_singularity(m))
+  # the residual variance is not constant
+  m <- glmmTMB::glmmTMB(
+    y ~ Days + (Days | Subject),
+    dispformula = ~Days,
+    data = sleepstudy
+  )
+  expect_false(check_singularity(m))
+  # the residual variance is fixed close to zero
+  sleepstudy$obs <- factor(seq_len(nrow(sleepstudy)))
+  m <- glmmTMB::glmmTMB(
+    y ~ Days + (Days | Subject) + (1 | obs),
+    dispformula = ~0,
+    data = sleepstudy
+  )
+  expect_false(check_singularity(m))
+})
+
+
+test_that("check_singularity does not depend on the unit of the outcome, Gamma", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  set.seed(4)
+  d <- data.frame(
+    g = factor(rep(1:20, each = 15)),
+    h = factor(rep(1:5, 60)),
+    x = rnorm(300)
+  )
+  mu <- 20 + 2 * d$x + rnorm(20, sd = 3)[d$g]
+  outcome <- rgamma(300, shape = 25, rate = 25 / mu)
+
+  # sigma() is a dispersion parameter, which does not have the unit of `y`
+  for (unit in c(1, 1e-3, 1e-6)) {
+    d$y <- outcome * unit
+    m <- suppressWarnings(suppressMessages(lme4::glmer(
+      y ~ x + (1 | g) + (1 | h),
+      data = d,
+      family = Gamma(link = "identity"),
+      start = list(fixef = c(20, 2) * unit)
+    )))
+    expect_identical(check_singularity(m, check = "terms"), c(g = FALSE, h = TRUE))
+  }
+})

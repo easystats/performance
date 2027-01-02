@@ -297,6 +297,13 @@
   now includes the random effects of mixed models, so that the plot agrees with
   the test (#464).
 
+* `check_singularity()` for models from *lme4*, *robustlmm* and *glmmTMB* no
+  longer depends on the unit of the outcome. Models for outcomes with small
+  values, such as reaction times in seconds, were reported as singular, and
+  `r2()` and `icc()` then ignored their random effects. Models with many random
+  effects that have small variances are also no longer reported as singular
+  (#1138).
+
 * `check_zeroinflation()` uses the negative binomial distribution to predict
   zeros for negative binomial models from *fixest* and *glmx*. It used the
   Poisson distribution before, which underestimates the expected zeros and
