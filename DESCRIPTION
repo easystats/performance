@@ -98,6 +98,7 @@ Suggests:
     car,
     carData,
     cluster,
+    clusterGeneration,
     CompQuadForm,
     correlation (>= 0.8.8),
     cplm,

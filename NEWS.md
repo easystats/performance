@@ -2,6 +2,12 @@
 
 ## New functions
 
+* New function `dynamic_fit_cutoffs()` computes model-specific cutoffs for the
+  CFI, RMSEA, RMSEA upper confidence limit and SRMR of **lavaan** models. It
+  implements the direct discrepancy dynamic fit index method of McNeish
+  and Wolf (2024). The cutoffs depend on the model, sample size, missing data
+  and ordered indicators (#627).
+
 * New function `r2_prediction()` calculates R2 from predicted and observed values.
   It gives the same value for models with and without an intercept term in
   the formula (#491).
