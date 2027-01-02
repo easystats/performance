@@ -12,23 +12,9 @@ check_normality.htest <- function(x, ...) {
     grepl("Welch", method, fixed = TRUE) ||
       grepl("F test to compare two variances", method, fixed = TRUE)
   ) {
-    # sanity check
-    if (!is.numeric(model_data[[2]])) {
-      insight::format_error(
-        "Discrete or character variables are not supported for this test. Please use a continuous variable for the second argument."
-      )
-    }
-    m1 <- stats::lm(model_data[[1]] ~ 1)
-    m2 <- stats::lm(model_data[[2]] ~ 1)
-
-    out <- check_normality(m1)
-    out[2] <- check_normality(m2)[1]
-    attr(out, "units") <- c("Group1", "Group2")
+    out <- .check_normality_samples(.htest_samples(x, model_data))
   } else if (grepl("Two Sample t-test", method, fixed = TRUE)) {
-    m <- stats::lm(
-      formula = value ~ factor(name),
-      data = datawizard::data_to_long(model_data)
-    )
+    m <- stats::lm(model_data[[1]] ~ factor(model_data[[2]]))
 
     out <- check_normality(m)
   } else if (grepl("One Sample t-test", method, fixed = TRUE)) {
@@ -36,12 +22,8 @@ check_normality.htest <- function(x, ...) {
 
     out <- check_normality(m)
   } else if (grepl("Paired t-test", method, fixed = TRUE)) {
-    if (!is.numeric(model_data[[2]])) {
-      insight::format_error(
-        "Discrete or character variables are not supported for this test. Please use a continuous variable for the second argument."
-      )
-    }
-    d <- model_data[[1]] - model_data[[2]]
+    samples <- .htest_samples(x, model_data)
+    d <- samples[[1]] - samples[[2]]
     m <- stats::lm(d ~ 1)
 
     out <- check_normality(m)
@@ -52,14 +34,7 @@ check_normality.htest <- function(x, ...) {
       fixed = TRUE
     )
   ) {
-    model_data <- split(model_data, model_data[[2]])
-    outs <- lapply(model_data, function(d) {
-      check_normality(stats::lm(d[[1]] ~ 1))
-    })
-
-    out <- unlist(outs)
-    attributes(out) <- attributes(outs[[1]])
-    attr(out, "units") <- paste0("Group", seq_along(outs))
+    out <- .check_normality_samples(.htest_samples(x, model_data))
   } else if (grepl("One-way analysis of means", method, fixed = TRUE)) {
     m <- stats::aov(model_data[[1]] ~ factor(model_data[[2]]))
 
@@ -110,12 +85,10 @@ check_homogeneity.htest <- function(x, ...) {
     )
   }
 
-  if (grepl("Two Sample t-test", method, fixed = TRUE)) {
-    m <- stats::lm(
-      formula = value ~ factor(name),
-      data = datawizard::data_to_long(model_data)
-    )
-  } else if (grepl("One-way analysis of means", method, fixed = TRUE)) {
+  if (
+    grepl("Two Sample t-test", method, fixed = TRUE) ||
+      grepl("One-way analysis of means", method, fixed = TRUE)
+  ) {
     m <- stats::aov(
       stats::reformulate(names(model_data)[2], response = names(model_data)[1]),
       data = model_data
@@ -146,7 +119,8 @@ check_symmetry.htest <- function(x, ...) {
 
   if (grepl("signed rank", method, fixed = TRUE)) {
     if (ncol(model_data) > 1) {
-      out <- check_symmetry(model_data[[1]] - model_data[[2]])
+      samples <- .htest_samples(x, model_data)
+      out <- check_symmetry(samples[[1]] - samples[[2]])
     } else {
       out <- check_symmetry(model_data[[1]])
     }
@@ -196,6 +170,34 @@ print.check_normality_binom <- function(x, ...) {
 
 
 # Utils -------------------------------------------------------------------
+
+# Returns a list with the values of each sample. `insight::get_data()` returns
+# the values in the first and the group in the second column, except for
+# `var.test(x, y)`, where each sample has its own column.
+.htest_samples <- function(x, model_data) {
+  if (
+    grepl("F test to compare two variances", x$method, fixed = TRUE) &&
+      !grepl(" by ", x$data.name, fixed = TRUE)
+  ) {
+    return(as.list(model_data))
+  }
+  split(model_data[[1]], model_data[[2]])
+}
+
+
+# Checks each sample separately and returns one p-value and statistic for each
+.check_normality_samples <- function(samples) {
+  outs <- lapply(samples, function(i) check_normality(stats::lm(i ~ 1)))
+
+  out <- unlist(lapply(outs, as.vector), use.names = FALSE)
+  attributes(out) <- attributes(outs[[1]])
+  attr(out, "statistic") <- unlist(unname(lapply(outs, attr, "statistic")))
+  attr(out, "units") <- paste0("Group", seq_along(outs))
+  # the data for the Q-Q plot would only describe the first sample
+  attr(out, "qq") <- NULL
+  out
+}
+
 
 .MVN_hz <- function(data, cov = TRUE, tol = 1e-25) {
   # from MVN:::hz

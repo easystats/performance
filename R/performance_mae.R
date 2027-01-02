@@ -25,11 +25,13 @@ mae <- performance_mae
 #' @export
 performance_mae.default <- function(model, verbose = TRUE, ...) {
   .is_model_valid(model)
+  res <- .extract_model_error(model, verbose, ...)
 
-  pred <- .safe(insight::get_predicted(model, ci = NULL, verbose = verbose, ...))
+  if (all(is.na(res))) {
+    return(NA_real_)
+  }
 
-  observed <- .model_response(model, verbose = verbose)
-  mean(abs(observed - pred))
+  mean(abs(res))
 }
 
 
